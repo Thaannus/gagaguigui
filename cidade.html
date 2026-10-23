@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="light">
+<title>Cidade Nova — gagaguigui gamers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{ color-scheme:light; --ink:#4a3b5c; --cream:#fff6ef;
+    --pink:#ff6b8a; --yellow:#ffd23f; --green:#7ad08f; --purple:#b98cff; --blue:#5ec6e6;
+    --shadow:0 6px 0 rgba(74,59,92,.18); --shadow-lg:0 10px 0 rgba(74,59,92,.2); }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;}
+  html,body{margin:0;padding:0;}
+  body{font-family:'Fredoka',sans-serif;color:var(--ink);
+    background:radial-gradient(120% 80% at 85% -10%, #ffe3ef 0%, transparent 55%),
+      radial-gradient(120% 90% at -10% 110%, #d8f0ff 0%, transparent 55%), var(--cream);
+    min-height:100vh;overflow-x:hidden;}
+  h1,.display{font-family:'Baloo 2',cursive;font-weight:800;line-height:1.05;}
+  .wrap{max-width:560px;margin:0 auto;padding:12px 12px 22px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+  .back{font-family:'Baloo 2';font-weight:700;font-size:15px;text-decoration:none;color:var(--ink);
+    background:#fff;border:3px solid var(--ink);border-radius:14px;padding:7px 13px;box-shadow:var(--shadow);cursor:pointer;}
+  .back:active{transform:translateY(3px);box-shadow:none;}
+  .logo{font-family:'Baloo 2';font-weight:800;font-size:18px;color:var(--purple);}
+  .title{text-align:center;font-size:30px;margin:6px 0 2px;}
+  .title .a{color:var(--pink);} .title .b{color:var(--blue);}
+  .sub{text-align:center;color:#8a72a6;font-weight:500;margin:0 0 12px;font-size:14px;}
+
+  /* ===== MAPA ===== */
+  .mapwrap{border:5px solid var(--ink);border-radius:26px;overflow:hidden;box-shadow:var(--shadow-lg);background:#bfe9c6;}
+  .mapwrap svg{display:block;width:100%;height:auto;}
+  .bldg{cursor:pointer;transition:transform .12s;transform-box:fill-box;transform-origin:center;}
+  .bldg:active{transform:scale(.94);}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  .bldg .em{animation:bob 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
+
+  /* ===== SALA ===== */
+  #roomScreen[hidden]{display:none;}
+  #mapScreen[hidden]{display:none;}
+  .placeTitle{font-family:'Baloo 2';font-weight:800;font-size:18px;}
+  .stage{position:relative;max-width:560px;margin:0 auto;border:5px solid var(--ink);border-radius:24px;
+    overflow:hidden;box-shadow:var(--shadow-lg);background:#fff;aspect-ratio:520/380;touch-action:none;}
+  .stage .room-bg{position:absolute;inset:0;width:100%;height:100%;}
+  .ch{position:absolute;transform:translate(-50%,-93%);width:16%;min-width:60px;cursor:grab;z-index:5;}
+  .ch.drag{cursor:grabbing;z-index:50;filter:drop-shadow(0 6px 6px rgba(74,59,92,.35));}
+  .ch .art{width:100%;}
+  .ch .art svg{width:100%;height:auto;display:block;pointer-events:none;}
+  .ch .nm{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);background:#fff;border:2px solid var(--ink);
+    border-radius:9px;font-family:'Baloo 2';font-weight:700;font-size:10px;padding:1px 6px;white-space:nowrap;
+    box-shadow:0 2px 0 rgba(74,59,92,.18);pointer-events:none;max-width:120px;overflow:hidden;text-overflow:ellipsis;}
+  .ch .xbtn{position:absolute;top:2px;right:-4px;width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);
+    background:var(--pink);color:#fff;font-weight:800;font-size:12px;line-height:1;cursor:pointer;
+    display:none;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 0 rgba(74,59,92,.2);z-index:6;}
+  .ch.sel .xbtn{display:flex;}
+  .ch .bub{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%) scale(0);transform-origin:bottom center;
+    background:#fff;border:2.5px solid var(--ink);border-radius:12px;font-family:'Baloo 2';font-weight:700;font-size:12px;
+    padding:4px 9px;white-space:nowrap;box-shadow:0 3px 0 rgba(74,59,92,.18);pointer-events:none;transition:transform .16s cubic-bezier(.2,1.4,.4,1);}
+  .ch .bub.show{transform:translate(-50%,-100%) scale(1);}
+  .ch .bub:after{content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:var(--ink);}
+
+  /* ===== ABA (tray) ===== */
+  .trayhint{text-align:center;color:#8a72a6;font-weight:500;font-size:13px;margin:10px 0 4px;}
+  .tray{display:flex;gap:9px;overflow-x:auto;padding:10px;margin-top:2px;border:4px solid var(--ink);border-radius:22px;
+    background:#fff;box-shadow:var(--shadow);-webkit-overflow-scrolling:touch;min-height:96px;align-items:flex-end;}
+  .thumb{flex:0 0 auto;width:62px;text-align:center;background:#f7f1ff;border:3px solid var(--ink);border-radius:16px;
+    padding:5px 4px 3px;box-shadow:var(--shadow);cursor:grab;touch-action:none;}
+  .thumb:active{transform:translateY(2px);box-shadow:none;}
+  .thumb.animal{background:#eafff1;}
+  .thumb svg{width:46px;height:auto;display:block;margin:0 auto;pointer-events:none;}
+  .thumb .tn{font-size:10px;font-weight:600;color:#6f5a8a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+  .trayempty{font-size:13px;color:#9c86b5;font-weight:500;padding:14px 8px;text-align:center;width:100%;}
+  .trayempty a{color:var(--pink);font-weight:700;}
+  .grouplbl{flex:0 0 auto;align-self:center;font-family:'Baloo 2';font-weight:700;font-size:11px;color:#b09bcb;
+    writing-mode:vertical-rl;transform:rotate(180deg);padding:0 2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===================== MAPA ===================== -->
+  <section id="mapScreen">
+    <div class="topbar">
+      <a class="back" href="index.html">&lsaquo; Site</a>
+      <span class="logo">gagaguigui gamers</span>
+      <span style="width:54px"></span>
+    </div>
+    <h1 class="title"><span class="a">Cidade</span> <span class="b">Nova</span> &#127961;&#65039;</h1>
+    <p class="sub">Toque num lugar pra entrar e leve seus personagens!</p>
+    <div class="mapwrap" id="mapwrap"></div>
+  </section>
+
+  <!-- ===================== SALA ===================== -->
+  <section id="roomScreen" hidden>
+    <div class="topbar">
+      <button class="back" id="toMap">&lsaquo; Mapa</button>
+      <span class="placeTitle" id="placeTitle">Lugar</span>
+      <span style="width:54px"></span>
+    </div>
+    <div class="stage" id="stage"></div>
+    <p class="trayhint">&#128071; Arraste um amiguinho pro cen&aacute;rio! (arraste de volta pra aba pra tirar)</p>
+    <div class="tray" id="tray"></div>
+  </section>
+
+</div>
+
+<script src="desenho.js"></script>
+<script>
+(function(){
+  "use strict";
+  var byId=function(id){return document.getElementById(id);};
+  var rnd=function(a){return a[Math.floor(Math.random()*a.length)];};
+  var PHRASES=['Oi! 👋','Hihi!','Que legal!','Vamos brincar!','Eba!','❤️','Yay!','Olha eu!','Adorei aqui!','Que lugar legal!'];
+
+  /* ---------- LUGARES NOVOS (interiores 520x380) ---------- */
+  function floor(f,e){ return '<rect y="300" width="520" height="80" fill="'+f+'"/><rect y="296" width="520" height="8" fill="'+e+'"/>'; }
+
+  var ROOMS={
+    sorveteria:{ emoji:'🍦', label:'Sorveteria', bg:
+      '<svg class="room-bg" viewBox="0 0 520 380" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+
+      '<rect width="520" height="380" fill="#fff0f6"/>'+ floor('#ffd9ec','#f3b9d6')+
+      '<g><rect x="60" y="40" width="150" height="96" rx="12" fill="#bfe3ff" stroke="#4a3b5c" stroke-width="5"/>'+
+      '<line x1="135" y1="40" x2="135" y2="136" stroke="#4a3b5c" stroke-width="4"/><line x1="60" y1="88" x2="210" y2="88" stroke="#4a3b5c" stroke-width="4"/></g>'+
+      '<g><rect x="300" y="44" width="150" height="44" rx="10" fill="#fff" stroke="#4a3b5c" stroke-width="5"/>'+
+      '<text x="375" y="74" text-anchor="middle" font-family="Baloo 2,cursive" font-weight="800" font-size="22" fill="#ff6b8a">Sorvete!</text></g>'+
+      '<g><circle cx="430" cy="150" r="22" fill="#ffe28a" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<path d="M430 152 l-12 34 24 0 z" fill="#e8b06a" stroke="#4a3b5c" stroke-width="4" stroke-linejoin="round"/>'+
+      '<circle cx="423" cy="142" r="9" fill="#ff9ec2" stroke="#4a3b5c" stroke-width="3"/><circle cx="438" cy="146" r="9" fill="#a9e0c4" stroke="#4a3b5c" stroke-width="3"/></g>'+
+      '<g><rect x="40" y="244" width="240" height="60" rx="10" fill="#ffb3d6" stroke="#4a3b5c" stroke-width="5"/>'+
+      '<rect x="48" y="252" width="224" height="14" rx="6" fill="#fff" opacity=".55"/>'+
+      '<circle cx="86" cy="244" r="22" fill="#ff9ec2" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<circle cx="138" cy="244" r="22" fill="#a9e0c4" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<circle cx="190" cy="244" r="22" fill="#ffe28a" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<circle cx="242" cy="244" r="22" fill="#b98cff" stroke="#4a3b5c" stroke-width="4"/></g>'+
+      '<g><circle cx="370" cy="266" r="11" fill="#ffd23f" stroke="#4a3b5c" stroke-width="3"/>'+
+      '<circle cx="396" cy="266" r="11" fill="#ff8aa3" stroke="#4a3b5c" stroke-width="3"/>'+
+      '<rect x="356" y="276" width="54" height="28" rx="6" fill="#caa46a" stroke="#4a3b5c" stroke-width="4"/></g>'+
+      '</svg>' },
+
+    hospital:{ emoji:'🏥', label:'Hospital', bg:
+      '<svg class="room-bg" viewBox="0 0 520 380" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+
+      '<rect width="520" height="380" fill="#eafaf6"/>'+ floor('#cdeee4','#a9d8c9')+
+      '<g><rect x="36" y="40" width="80" height="80" rx="12" fill="#fff" stroke="#4a3b5c" stroke-width="5"/>'+
+      '<rect x="68" y="54" width="16" height="52" rx="3" fill="#ff6b8a"/><rect x="50" y="72" width="52" height="16" rx="3" fill="#ff6b8a"/></g>'+
+      '<g><rect x="150" y="60" width="120" height="80" rx="10" fill="#bfe3ff" stroke="#4a3b5c" stroke-width="5"/>'+
+      '<line x1="210" y1="60" x2="210" y2="140" stroke="#4a3b5c" stroke-width="4"/></g>'+
+      '<g><rect x="318" y="70" width="120" height="64" rx="8" fill="#fff" stroke="#4a3b5c" stroke-width="5"/>'+
+      '<rect x="330" y="82" width="96" height="14" rx="4" fill="#a9e0c4"/><rect x="330" y="104" width="96" height="14" rx="4" fill="#ffd6e7"/>'+
+      '<circle cx="342" cy="89" r="3" fill="#7ad08f"/><circle cx="342" cy="111" r="3" fill="#ff8aa3"/></g>'+
+      '<g><rect x="300" y="250" width="170" height="20" rx="6" fill="#9fd0ff" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<rect x="300" y="266" width="170" height="38" rx="6" fill="#cfe9ff" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<rect x="306" y="244" width="50" height="22" rx="7" fill="#fff" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<rect x="296" y="240" width="12" height="64" rx="4" fill="#bcd6e8" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<rect x="462" y="240" width="12" height="64" rx="4" fill="#bcd6e8" stroke="#4a3b5c" stroke-width="4"/></g>'+
+      '<g><rect x="60" y="250" width="44" height="54" rx="8" fill="#fff" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<rect x="68" y="244" width="28" height="12" rx="4" fill="#a9e0c4" stroke="#4a3b5c" stroke-width="3"/>'+
+      '<circle cx="82" cy="270" r="3" fill="#ff6b8a"/><rect x="76" y="280" width="12" height="16" rx="2" fill="#ffd6e7"/></g>'+
+      '</svg>' },
+
+    bombeiros:{ emoji:'🚒', label:'Bombeiros', bg:
+      '<svg class="room-bg" viewBox="0 0 520 380" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+
+      '<rect width="520" height="380" fill="#ffece8"/>'+ floor('#f3c3b8','#d99e90')+
+      '<g><rect x="40" y="44" width="150" height="92" rx="10" fill="#ffd2c7" stroke="#4a3b5c" stroke-width="5"/>'+
+      '<rect x="52" y="56" width="126" height="60" rx="6" fill="#b5d9ee" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<line x1="115" y1="56" x2="115" y2="116" stroke="#4a3b5c" stroke-width="3"/></g>'+
+      '<g><rect x="252" y="40" width="46" height="296" rx="8" fill="#d8a24a" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<rect x="266" y="40" width="18" height="296" fill="#caa046" opacity=".6"/></g>'+
+      '<g><rect x="320" y="220" width="170" height="60" rx="12" fill="#ff5d57" stroke="#4a3b5c" stroke-width="5"/>'+
+      '<rect x="320" y="206" width="60" height="40" rx="10" fill="#ff7b76" stroke="#4a3b5c" stroke-width="5"/>'+
+      '<rect x="330" y="214" width="40" height="24" rx="5" fill="#bfe3ff" stroke="#4a3b5c" stroke-width="3"/>'+
+      '<rect x="392" y="236" width="92" height="14" rx="4" fill="#fff" opacity=".7"/>'+
+      '<circle cx="358" cy="290" r="20" fill="#3a2f4a" stroke="#4a3b5c" stroke-width="4"/><circle cx="358" cy="290" r="7" fill="#ccd"/>'+
+      '<circle cx="452" cy="290" r="20" fill="#3a2f4a" stroke="#4a3b5c" stroke-width="4"/><circle cx="452" cy="290" r="7" fill="#ccd"/>'+
+      '<rect x="334" y="190" width="14" height="18" rx="3" fill="#ffd23f" stroke="#4a3b5c" stroke-width="3"/></g>'+
+      '<g><rect x="78" y="262" width="26" height="42" rx="6" fill="#ff5d57" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<rect x="86" y="252" width="10" height="14" rx="3" fill="#9fb6c2" stroke="#4a3b5c" stroke-width="3"/>'+
+      '<rect x="66" y="276" width="50" height="10" rx="4" fill="#3a2f4a" stroke="#4a3b5c" stroke-width="3"/></g>'+
+      '</svg>' },
+
+    zoologico:{ emoji:'🦁', label:'Zoológico', bg:
+      '<svg class="room-bg" viewBox="0 0 520 380" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+
+      '<rect width="520" height="380" fill="#cdeeff"/>'+
+      '<circle cx="80" cy="70" r="26" fill="#ffe06b" stroke="#f4c020" stroke-width="4"/>'+
+      '<g fill="#fff" opacity=".95"><ellipse cx="300" cy="80" rx="34" ry="16"/><ellipse cx="276" cy="74" rx="20" ry="13"/><ellipse cx="324" cy="74" rx="20" ry="13"/></g>'+
+      floor('#8fd98c','#69bf73')+
+      '<g><rect x="40" y="180" width="120" height="40" rx="10" fill="#7a4a2b" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<path d="M30 188 C60 130 140 130 170 188 Z" fill="#7ad08f" stroke="#4a3b5c" stroke-width="4" stroke-linejoin="round"/>'+
+      '<path d="M44 176 C70 140 130 140 156 176 Z" fill="#9be0a0"/></g>'+
+      '<g><rect x="200" y="252" width="120" height="52" rx="40" fill="#bfeaff" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<ellipse cx="260" cy="262" rx="40" ry="9" fill="#fff" opacity=".5"/></g>'+
+      '<g stroke="#cfae7e" stroke-width="6"><line x1="350" y1="240" x2="350" y2="304"/><line x1="380" y1="240" x2="380" y2="304"/>'+
+      '<line x1="410" y1="240" x2="410" y2="304"/><line x1="440" y1="240" x2="440" y2="304"/><line x1="470" y1="240" x2="470" y2="304"/>'+
+      '<line x1="344" y1="252" x2="476" y2="252"/></g>'+
+      '<g><ellipse cx="408" cy="288" rx="30" ry="20" fill="#f2a24a" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<circle cx="408" cy="262" r="20" fill="#f2a24a" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<circle cx="408" cy="262" r="26" fill="none" stroke="#c47a2e" stroke-width="6"/>'+
+      '<circle cx="401" cy="259" r="2.5" fill="#2a2336"/><circle cx="415" cy="259" r="2.5" fill="#2a2336"/>'+
+      '<path d="M404 268 q4 4 8 0" fill="none" stroke="#2a2336" stroke-width="2"/></g>'+
+      '<g><rect x="470" y="120" width="14" height="120" fill="#9a6b3f"/>'+
+      '<path d="M477 60 q-50 14 -40 60 q40 -10 40 -60z" fill="#7ad08f" stroke="#4a3b5c" stroke-width="3"/>'+
+      '<path d="M477 60 q50 14 40 60 q-40 -10 -40 -60z" fill="#69bf73" stroke="#4a3b5c" stroke-width="3"/></g>'+
+      '</svg>' },
+
+    praia:{ emoji:'🏖️', label:'Praia', bg:
+      '<svg class="room-bg" viewBox="0 0 520 380" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+
+      '<rect width="520" height="380" fill="#bfeaff"/>'+
+      '<circle cx="440" cy="68" r="30" fill="#ffe06b" stroke="#f4c020" stroke-width="4"/>'+
+      '<g stroke="#ffe06b" stroke-width="5" stroke-linecap="round"><line x1="440" y1="20" x2="440" y2="6"/><line x1="486" y1="68" x2="500" y2="68"/><line x1="474" y1="34" x2="486" y2="22"/></g>'+
+      '<rect y="150" width="520" height="90" fill="#5ec6e6"/>'+
+      '<g stroke="#bfeaff" stroke-width="4" opacity=".7" fill="none"><path d="M0 176 q26 -10 52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0"/>'+
+      '<path d="M0 206 q26 -10 52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0 t52 0"/></g>'+
+      '<rect y="232" width="520" height="148" fill="#ffe6ad"/><rect y="232" width="520" height="8" fill="#f0cf86"/>'+
+      '<g><line x1="120" y1="160" x2="120" y2="300" stroke="#b5895a" stroke-width="6"/>'+
+      '<path d="M120 160 q-44 -6 -64 14 q44 6 64 -14z" fill="#ff8aa3" stroke="#4a3b5c" stroke-width="3"/>'+
+      '<path d="M120 160 q44 -6 64 14 q-44 6 -64 -14z" fill="#ffd23f" stroke="#4a3b5c" stroke-width="3"/>'+
+      '<path d="M120 160 q-10 -44 14 -58 q10 44 -14 58z" fill="#9fd0ff" stroke="#4a3b5c" stroke-width="3"/></g>'+
+      '<g><rect x="320" y="262" width="84" height="46" rx="6" fill="#f2c879" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<rect x="332" y="244" width="26" height="22" rx="4" fill="#f2c879" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<rect x="368" y="244" width="26" height="22" rx="4" fill="#f2c879" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<rect x="352" y="226" width="22" height="20" rx="4" fill="#f2c879" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<path d="M363 226 l0 -16 14 8 z" fill="#ff6b8a" stroke="#4a3b5c" stroke-width="3" stroke-linejoin="round"/></g>'+
+      '<g><circle cx="446" cy="300" r="13" fill="#ff8aa3" stroke="#4a3b5c" stroke-width="3"/>'+
+      '<circle cx="446" cy="300" r="13" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="6 6"/></g>'+
+      '<g fill="#ffb86b" stroke="#4a3b5c" stroke-width="2.5"><circle cx="70" cy="330" r="6"/><circle cx="96" cy="346" r="5"/><circle cx="50" cy="352" r="5"/></g>'+
+      '</svg>' },
+
+    foguete:{ emoji:'🚀', label:'Espaço', bg:
+      '<svg class="room-bg" viewBox="0 0 520 380" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+
+      '<rect width="520" height="380" fill="#1a1740"/>'+
+      '<g fill="#fff">'+
+        '<circle cx="60" cy="60" r="2"/><circle cx="140" cy="40" r="1.5"/><circle cx="240" cy="70" r="2"/><circle cx="360" cy="44" r="1.6"/>'+
+        '<circle cx="470" cy="80" r="2.2"/><circle cx="420" cy="150" r="1.5"/><circle cx="40" cy="170" r="1.8"/><circle cx="500" cy="220" r="1.6"/>'+
+        '<circle cx="90" cy="120" r="1.4"/><circle cx="300" cy="140" r="1.6"/></g>'+
+      '<g><circle cx="120" cy="110" r="40" fill="#ff9f6b" stroke="#ffd23f" stroke-width="3"/>'+
+      '<circle cx="110" cy="100" r="9" fill="#e8895a" opacity=".7"/><circle cx="134" cy="120" r="6" fill="#e8895a" opacity=".7"/></g>'+
+      '<g><ellipse cx="420" cy="90" rx="34" ry="34" fill="#b98cff" stroke="#fff" stroke-width="2"/>'+
+      '<ellipse cx="420" cy="90" rx="52" ry="14" fill="none" stroke="#ffd23f" stroke-width="4"/></g>'+
+      '<rect y="300" width="520" height="80" fill="#3a356b"/><rect y="296" width="520" height="8" fill="#544e92"/>'+
+      '<g><rect x="40" y="250" width="200" height="54" rx="10" fill="#5a5496" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<circle cx="72" cy="266" r="7" fill="#ff6b8a"/><circle cx="98" cy="266" r="7" fill="#7ad08f"/><circle cx="124" cy="266" r="7" fill="#ffd23f"/>'+
+      '<rect x="150" y="260" width="80" height="14" rx="4" fill="#9fe0ff"/><rect x="64" y="284" width="160" height="8" rx="4" fill="#3a356b"/></g>'+
+      '<g><rect x="356" y="120" width="120" height="184" rx="40" fill="#e9edf5" stroke="#4a3b5c" stroke-width="5"/>'+
+      '<path d="M356 200 q-40 14 -36 104 q40 -10 36 -104z" fill="#ff6b8a" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<path d="M476 200 q40 14 36 104 q-40 -10 -36 -104z" fill="#ff6b8a" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<circle cx="416" cy="176" r="24" fill="#9fe0ff" stroke="#4a3b5c" stroke-width="5"/><circle cx="409" cy="169" r="7" fill="#fff" opacity=".8"/>'+
+      '<path d="M388 304 q28 30 56 0z" fill="#ffd23f" stroke="#4a3b5c" stroke-width="3"/></g>'+
+      '</svg>' }
+  };
+  var ORDER=['sorveteria','hospital','bombeiros','zoologico','praia','foguete'];
+
+  /* ---------- MAPA (vista de cima) ---------- */
+  function tile(x,y,roof,emoji,id,t){
+    return '<g class="bldg" data-place="'+id+'">'+
+      '<rect x="'+(x-6)+'" y="'+(y+46)+'" width="92" height="14" rx="7" fill="#000" opacity=".08"/>'+
+      '<rect x="'+x+'" y="'+y+'" width="80" height="58" rx="12" fill="'+roof+'" stroke="#4a3b5c" stroke-width="4"/>'+
+      '<rect x="'+(x+6)+'" y="'+(y+6)+'" width="68" height="20" rx="6" fill="#fff" opacity=".35"/>'+
+      '<text class="em" x="'+(x+40)+'" y="'+(y+40)+'" text-anchor="middle" font-size="30">'+emoji+'</text>'+
+      '<g class="plate"><rect x="'+(x-2)+'" y="'+(y+62)+'" width="84" height="22" rx="9" fill="#fff" stroke="#4a3b5c" stroke-width="3"/>'+
+      '<text x="'+(x+40)+'" y="'+(y+78)+'" text-anchor="middle" font-family="Baloo 2,cursive" font-weight="800" font-size="13" fill="#4a3b5c">'+t+'</text></g>'+
+      '</g>';
+  }
+  function buildMap(){
+    var s='<svg viewBox="0 0 520 660" xmlns="http://www.w3.org/2000/svg">';
+    s+='<rect width="520" height="660" fill="#bfe9c6"/>';
+    s+='<g fill="#a9dcb2" opacity=".7">';
+    [[40,120],[470,90],[90,500],[440,560],[260,330],[150,260],[380,300]].forEach(function(p){ s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="10"/>'; });
+    s+='</g>';
+    s+='<ellipse cx="270" cy="340" rx="86" ry="40" fill="#7fd0ec" stroke="#4a3b5c" stroke-width="4"/>';
+    s+='<ellipse cx="250" cy="330" rx="34" ry="12" fill="#bfeaff" opacity=".7"/>';
+    s+='<g stroke="#cdbfa6" stroke-width="34" fill="none" stroke-linecap="round">';
+    s+='<path d="M90 130 L90 540"/><path d="M430 130 L430 540"/><path d="M90 130 L430 130"/><path d="M90 330 L430 330"/><path d="M90 540 L430 540"/>';
+    s+='</g>';
+    s+='<g stroke="#fff" stroke-width="3" stroke-dasharray="12 14" opacity=".8" fill="none">';
+    s+='<path d="M90 130 L90 540"/><path d="M430 130 L430 540"/><path d="M90 130 L430 130"/><path d="M90 330 L430 330"/><path d="M90 540 L430 540"/>';
+    s+='</g>';
+    s+='<g>';
+    [[30,300],[490,300],[30,470],[490,180]].forEach(function(p){
+      s+='<rect x="'+(p[0]-4)+'" y="'+(p[1])+'" width="9" height="20" fill="#9a6b3f"/>';
+      s+='<circle cx="'+p[0]+'" cy="'+(p[1]-6)+'" r="18" fill="#7ad08f" stroke="#4a3b5c" stroke-width="3"/>';
+    });
+    s+='</g>';
+    s+=tile(50,60,'#ffb3d6','🍦','sorveteria','Sorveteria');
+    s+=tile(390,60,'#cdeee4','🏥','hospital','Hospital');
+    s+=tile(50,260,'#ff8a82','🚒','bombeiros','Bombeiros');
+    s+=tile(390,260,'#9be0a0','🦁','zoologico','Zoológico');
+    s+=tile(50,470,'#ffe6ad','🏖️','praia','Praia');
+    s+=tile(390,470,'#b9a7ff','🚀','foguete','Espaço');
+    s+='</svg>';
+    byId('mapwrap').innerHTML=s;
+    byId('mapwrap').addEventListener('click',function(e){
+      var g=e.target.closest && e.target.closest('.bldg'); if(!g)return;
+      openRoom(g.getAttribute('data-place'));
+    });
+  }
+
+  /* ---------- PERSONAGENS / ABA ---------- */
+  function loadSavedChars(){
+    try{ var raw=localStorage.getItem('kwaii_save_v1');
+      if(raw){ var d=JSON.parse(raw); if(d&&Array.isArray(d.casa)) return d.casa; } }catch(e){}
+    return [];
+  }
+  var ANIMALS=[
+    {key:'pato',name:'Pato',fn:(typeof patoSVG==='function')?patoSVG:null},
+    {key:'rato',name:'Rato',fn:(typeof ratoSVG==='function')?ratoSVG:null},
+    {key:'gato',name:'Gato',fn:(typeof catSVG==='function')?catSVG:null},
+    {key:'cachorro',name:'Cachorro',fn:(typeof dogSVG==='function')?dogSVG:null},
+    {key:'coelho',name:'Coelho',fn:(typeof rabbitSVG==='function')?rabbitSVG:null}
+  ].filter(function(a){return a.fn;});
+
+  function personArt(cfg){ return charSVG(Object.assign({},cfg,{fundo:0})); }
+
+  function buildTray(){
+    var tray=byId('tray'); tray.innerHTML='';
+    var chars=loadSavedChars();
+    if(!chars.length && !ANIMALS.length){
+      tray.innerHTML='<div class="trayempty">Você ainda não tem personagens. <a href="criar.html">Crie um aqui!</a> 🎨</div>';
+      return;
+    }
+    if(!chars.length){
+      var note=document.createElement('div'); note.className='trayempty';
+      note.innerHTML='Sem personagens seus ainda — <a href="criar.html">crie um!</a> Por enquanto, brinque com os bichinhos 👉';
+      note.style.width='auto'; note.style.flex='0 0 auto'; note.style.padding='8px';
+      tray.appendChild(note);
+    }
+    chars.forEach(function(c){
+      addThumb(tray, personArt(c.cfg), c.name||'Amiguinho', {kind:'person',cfg:c.cfg,name:c.name||'Amiguinho'}, false);
+    });
+    if(ANIMALS.length){
+      var lbl=document.createElement('div'); lbl.className='grouplbl'; lbl.textContent='Bichos'; tray.appendChild(lbl);
+      ANIMALS.forEach(function(a){
+        addThumb(tray, a.fn(), a.name, {kind:'animal',key:a.key,name:a.name}, true);
+      });
+    }
+  }
+  function addThumb(tray, svg, name, data, isAnimal){
+    var t=document.createElement('div'); t.className='thumb'+(isAnimal?' animal':'');
+    t.innerHTML=svg+'<div class="tn">'+escapeHtml(name)+'</div>';
+    t.addEventListener('pointerdown',function(e){ startFromTray(e, data); });
+    tray.appendChild(t);
+  }
+  function escapeHtml(s){ return (s+'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  /* ---------- SALA: abrir, popular ---------- */
+  var stage, curRoom=null;
+  var placedByRoom={};
+
+  function openRoom(rid){
+    var def=ROOMS[rid]; if(!def)return;
+    curRoom=rid;
+    byId('mapScreen').hidden=true;
+    byId('roomScreen').hidden=false;
+    byId('placeTitle').textContent=def.emoji+' '+def.label;
+    stage=byId('stage');
+    stage.innerHTML=def.bg;
+    buildTray();
+    (placedByRoom[rid]||[]).forEach(function(d){ renderPlaced(d); });
+    window.scrollTo(0,0);
+  }
+  function backToMap(){
+    byId('roomScreen').hidden=true;
+    byId('mapScreen').hidden=false;
+    curRoom=null; window.scrollTo(0,0);
+  }
+
+  function artFor(d){
+    if(d.kind==='person') return personArt(d.cfg);
+    var a=ANIMALS.filter(function(x){return x.key===d.key;})[0];
+    return a?a.fn():'';
+  }
+
+  function renderPlaced(d){
+    var el=document.createElement('div'); el.className='ch';
+    el.innerHTML='<div class="bub"></div><button class="xbtn">✕</button><div class="art">'+artFor(d)+'</div>'+
+                 '<div class="nm">'+escapeHtml(d.name)+'</div>';
+    d._el=el; positionEl(d);
+    el.querySelector('.xbtn').addEventListener('click',function(ev){ ev.stopPropagation(); removePlaced(d); });
+    el.addEventListener('pointerdown',function(ev){ startDragPlaced(ev, d); });
+    stage.appendChild(el);
+    return el;
+  }
+  function positionEl(d){ if(!d._el)return; d._el.style.left=(d.fx*100)+'%'; d._el.style.top=(d.fy*100)+'%'; }
+  function removePlaced(d){
+    if(d._el&&d._el.parentNode) d._el.parentNode.removeChild(d._el);
+    var list=placedByRoom[curRoom]||[]; var i=list.indexOf(d); if(i>=0) list.splice(i,1);
+  }
+  function ensureList(){ if(!placedByRoom[curRoom]) placedByRoom[curRoom]=[]; return placedByRoom[curRoom]; }
+
+  /* ---------- DRAG (arrastar) ---------- */
+  var drag=null;
+  function stageRect(){ return stage.getBoundingClientRect(); }
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+  function ptToFrac(clientX,clientY){
+    var r=stageRect();
+    if(!r.width||!r.height) return {fx:0.5,fy:0.85};
+    return { fx:clamp((clientX-r.left)/r.width,0.04,0.96), fy:clamp((clientY-r.top)/r.height,0.18,0.99) };
+  }
+
+  function startFromTray(e, data){
+    e.preventDefault();
+    if(curRoom==null) return;
+    var f=ptToFrac(e.clientX,e.clientY);
+    var d={kind:data.kind,name:data.name,cfg:data.cfg,key:data.key,fx:f.fx,fy:f.fy};
+    ensureList().push(d);
+    renderPlaced(d);
+    drag={d:d,moved:true,fromTray:true,offFx:0,offFy:0};
+    d._el.classList.add('drag');
+    bindDocDrag();
+  }
+  function startDragPlaced(e, d){
+    if(e.target&&e.target.classList&&e.target.classList.contains('xbtn')) return;
+    e.preventDefault();
+    selectOnly(d);
+    var r=stageRect(), el=d._el.getBoundingClientRect();
+    drag={ d:d, moved:false, fromTray:false,
+      startX:e.clientX, startY:e.clientY,
+      offFx:(e.clientX - (el.left+el.width/2))/(r.width||1),
+      offFy:(e.clientY - (el.top+el.height))/(r.height||1) };
+    d._el.classList.add('drag');
+    bindDocDrag();
+  }
+  function onMove(e){
+    if(!drag)return;
+    if(!drag.fromTray){
+      if(Math.abs(e.clientX-drag.startX)+Math.abs(e.clientY-drag.startY)>6) drag.moved=true;
+    }
+    var r=stageRect();
+    var f=ptToFrac(e.clientX - drag.offFx*r.width, e.clientY - drag.offFy*r.height);
+    drag.d.fx=f.fx; drag.d.fy=f.fy; positionEl(drag.d);
+  }
+  function onUp(e){
+    if(!drag){ unbindDocDrag(); return; }
+    var d=drag.d, wasTray=drag.fromTray, moved=drag.moved;
+    d._el.classList.remove('drag');
+    var tr=byId('tray').getBoundingClientRect();
+    var overTray=(e.clientY>=tr.top-8);
+    if(overTray){ removePlaced(d); drag=null; unbindDocDrag(); return; }
+    if(!moved && !wasTray){ sayHi(d); }
+    drag=null; unbindDocDrag();
+  }
+  function bindDocDrag(){
+    document.addEventListener('pointermove',onMove,{passive:false});
+    document.addEventListener('pointerup',onUp);
+    document.addEventListener('pointercancel',onUp);
+  }
+  function unbindDocDrag(){
+    document.removeEventListener('pointermove',onMove);
+    document.removeEventListener('pointerup',onUp);
+    document.removeEventListener('pointercancel',onUp);
+  }
+
+  function selectOnly(d){
+    (placedByRoom[curRoom]||[]).forEach(function(o){ if(o._el)o._el.classList.toggle('sel',o===d); });
+  }
+  function sayHi(d){
+    var b=d._el.querySelector('.bub'); if(!b)return;
+    b.textContent=rnd(PHRASES); b.classList.add('show');
+    clearTimeout(d._t); d._t=setTimeout(function(){ b.classList.remove('show'); },1500);
+  }
+
+  document.addEventListener('pointerdown',function(e){
+    if(curRoom==null)return;
+    if(e.target.closest && (e.target.closest('.ch')||e.target.closest('.thumb'))) return;
+    (placedByRoom[curRoom]||[]).forEach(function(o){ if(o._el)o._el.classList.remove('sel'); });
+  });
+
+  byId('toMap').addEventListener('click',backToMap);
+  window.addEventListener('resize',function(){ (placedByRoom[curRoom]||[]).forEach(positionEl); });
+
+  buildMap();
+})();
+</script>
+</body>
+</html>

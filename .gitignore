@@ -1,0 +1,11 @@
+# Dados de execução do servidor (salas multiplayer) — gravados pelo próprio site.
+# Ficam FORA do repositório de propósito: o deploy automático não mexe neles,
+# então as salas ativas nunca são sobrescritas.
+salas/
+
+# Arquivo de teste do sincronizador
+.sync_test.txt
+
+# Lixo de sistema
+.DS_Store
+Thumbs.db

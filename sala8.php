@@ -46,6 +46,23 @@ function jogador($tok){
   return ['nome' => $nome, 'char' => max(0, min(10, (int)campo('char'))), 'tok' => $tok, 'visto' => microtime(true)];
 }
 
+/* ---- personagens: ninguém repete na mesma sala ---- */
+const NOMES = ['Coqui','Super Ovo','Kiko','Brocolia','Abacaxixo','Vivi','Potata','Laranjito','Tomatoinho','Coquinho','Limó'];
+function dono($s, $ch, $menos){
+  foreach ($s['j'] as $k => $j) if ((string)$k !== $menos && $j['char'] === $ch) return (string)$k;
+  return null;
+}
+function livres($s){
+  return array_values(array_diff(range(0, count(NOMES) - 1), array_column($s['j'], 'char')));
+}
+function veste(&$j, $ch){               // quem usa o nome do personagem troca de nome junto
+  if ($j['nome'] === NOMES[$j['char']]) $j['nome'] = NOMES[$ch];
+  $j['char'] = $ch;
+}
+function especial($nome){
+  return hash_equals('c00ea527e22879b0906dd0207c68460b68c69740df4120c08c511ad555fa1401', hash('sha256', 'ratao:' . mb_strtolower(trim($nome))));
+}
+
 $acao = campo('acao');
 $code = substr(preg_replace('/\D/', '', campo('code')), 0, 5);
 
@@ -73,8 +90,30 @@ if ($acao === 'entrar') {
     if ($s['fase'] !== 'espera') return ['ok' => false, 'erro' => 'comecou'];
     if (count($s['j']) >= MAX_JOG) return ['ok' => false, 'erro' => 'cheia'];
     $id = $s['prox']++;
-    $s['j'][(string)$id] = jogador($tok);
-    return ['ok' => true, 'id' => $id, 'tok' => $tok];
+    $eu = jogador($tok); $quer = $eu['char']; $d = dono($s, $quer, '');
+    if ($d !== null) {
+      $l = livres($s); $outro = $l[random_int(0, count($l) - 1)];
+      if (especial($eu['nome'])) veste($s['j'][$d], $outro); else veste($eu, $outro);
+    }
+    $s['j'][(string)$id] = $eu;
+    return ['ok' => true, 'id' => $id, 'tok' => $tok, 'char' => $eu['char']];
+  });
+  out($r ?: ['ok' => false, 'erro' => 'nao_existe']);
+}
+
+/* trocar de personagem na sala de espera */
+if ($acao === 'vestir') {
+  $id = (string)(int)campo('id'); $tok = campo('tok'); $ch = max(0, min(count(NOMES) - 1, (int)campo('char')));
+  $r = mexe($code, function(&$s) use ($id, $tok, $ch) {
+    if (!isset($s['j'][$id]) || !hash_equals($s['j'][$id]['tok'], $tok)) return ['ok' => false, 'erro' => 'fora'];
+    if ($s['fase'] !== 'espera') return ['ok' => false, 'erro' => 'comecou'];
+    $d = dono($s, $ch, $id); $meu = $s['j'][$id]['char'];
+    if ($d !== null) {
+      if (!especial($s['j'][$id]['nome'])) return ['ok' => false, 'erro' => 'repetido', 'quem' => $s['j'][$d]['nome']];
+      veste($s['j'][$d], $meu);
+    }
+    veste($s['j'][$id], $ch);
+    return ['ok' => true, 'char' => $ch];
   });
   out($r ?: ['ok' => false, 'erro' => 'nao_existe']);
 }

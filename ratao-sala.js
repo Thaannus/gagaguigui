@@ -19,6 +19,7 @@ function abre(r,code){S.on=true;S.code=code;S.id=r.id;S.tok=r.tok;S.js=[];S.fase
   if(S.id!==0&&!SEM_RTC)ligar();gira(vez);}
 S.criar=function(nome,ch){return post({acao:'criar',nome:nome,char:ch}).then(function(r){if(r.ok)abre(r,r.code);return r;});};
 S.entrar=function(code,nome,ch){return post({acao:'entrar',code:code,nome:nome,char:ch}).then(function(r){if(r.ok)abre(r,code);return r;});};
+S.vestir=function(ch){return post({acao:'vestir',code:S.code,id:S.id,tok:S.tok,char:ch});};
 S.sair=function(){if(!S.on)return;S.on=false;vez++;clearTimeout(timer);
   for(var k in pares)try{pares[k].pc.close();}catch(e){}pares={};
   post({acao:'sair',code:S.code,id:S.id,tok:S.tok}).catch(function(){});};

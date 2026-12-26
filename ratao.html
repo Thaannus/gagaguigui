@@ -34,6 +34,7 @@ canvas{display:block}
 .elenco{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
 .cara{padding:0;aspect-ratio:1;border:3px solid var(--linha);border-radius:14px;background:#4a3160;overflow:hidden;cursor:pointer}
 .cara canvas{width:100%;height:100%}
+.cara.usado{opacity:.32}
 .cara[aria-pressed=true]{border-color:var(--queijo);background:#7d5a94;transform:scale(1.07)}
 .medo{display:grid;grid-template-columns:repeat(3,1fr);border:3px solid var(--linha);border-radius:16px;overflow:hidden;background:var(--roxo)}
 .medo button{border:0;background:none;min-height:46px;font-weight:600;cursor:pointer;color:var(--apagado)}
@@ -119,6 +120,8 @@ ol{margin:0;padding-left:22px;display:grid;gap:9px;font-size:17px}
   <div class="cod" id="cod"></div>
   <button class="bt leve" id="bConv">Copiar convite</button>
   <div class="vagas" id="vagas"></div>
+  <p class="dica" id="avEsp" role="status"></p>
+  <div class="elenco" id="elenco2"></div>
   <button class="bt q" id="bComeca">Começar</button>
   <p class="dica" id="dEsp"></p>
 </div></section>

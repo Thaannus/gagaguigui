@@ -406,12 +406,21 @@ $('inCod').oninput=function(){this.value=this.value.replace(/\D/g,'').slice(0,5)
 $('bVai').onclick=function(){
   var nm=$('inNome').value.trim().slice(0,12),b=this;ls('ratao_nome',nm);nm=nm||(EL[eu.char].curto||EL[eu.char].nome).slice(0,12);var cod=$('inCod').value;
   if(!criando&&cod.length!==5){$('avEntra').textContent='O código tem 5 números.';return;}
-  b.disabled=true;(criando?Sala.criar(nm,eu.char):Sala.entrar(cod,nm,eu.char)).then(function(r){if(!r.ok){$('avEntra').textContent=ERR[r.erro]||'Algo deu errado. Tente de novo.';return;}lobby();})
+  b.disabled=true;(criando?Sala.criar(nm,eu.char):Sala.entrar(cod,nm,eu.char)).then(function(r){if(!r.ok){$('avEntra').textContent=ERR[r.erro]||'Algo deu errado. Tente de novo.';return;}if(!criando&&r.char!==eu.char)aviso=nomeDe(eu.char)+' já está com alguém. Escolha outro aqui embaixo!';meu=r.char==null?eu.char:r.char;lobby();})
   .catch(function(){$('avEntra').textContent='Sem conexão. Tente de novo.';}).finally(function(){b.disabled=false;});
 };
-function lobby(){J=null;me=null;Sala.estado=null;if(Sala.id===0)Sala.fase='espera';$('cod').textContent=Sala.code;$('bComeca').style.display=Sala.id===0?'':'none';vagasT='';vagas(Sala.js);mostra('espera');}
+var meu=-1,aviso='',vestindo=false;
+function nomeDe(i){return EL[i].curto||EL[i].nome;}
+function avisa(t){aviso=t;$('avEsp').textContent=t||'Toque para trocar de personagem. Não pode repetir!';}
+EL.forEach(function(o,i){var b=document.createElement('button');b.className='cara';b.setAttribute('aria-label',o.nome);b.appendChild(retrato(i,130));b.onclick=function(){
+  if(vestindo||i===meu)return;vestindo=true;som.passo(.3);Sala.vestir(i).then(function(r){
+    if(r.ok){meu=i;avisa('Você é '+o.nome+'!');}else avisa(r.erro==='repetido'?o.nome+' já está com '+(r.quem===nomeDe(i)?'alguém':r.quem)+'. Escolha outro!':ERR[r.erro]||'Não deu. Tente de novo.');pinta();
+  }).catch(function(){avisa('Sem conexão. Tente de novo.');}).finally(function(){setTimeout(function(){vestindo=false;},1000);});};$('elenco2').appendChild(b);});
+function pinta(){var u={};Sala.js.forEach(function(j){if(j.id!==Sala.id)u[j.char]=1;});[].forEach.call($('elenco2').children,function(e,k){e.setAttribute('aria-pressed',k===meu);e.classList.toggle('usado',k!==meu&&!!u[k]);});}
+function lobby(){avisa(aviso);J=null;me=null;Sala.estado=null;if(Sala.id===0)Sala.fase='espera';$('cod').textContent=Sala.code;$('bComeca').style.display=Sala.id===0?'':'none';vagasT='';vagas(Sala.js);mostra('espera');}
 var vagasT='';
 function vagas(js){
+  var e0=js.filter(function(j){return j.id===Sala.id;})[0];if(e0&&!vestindo&&e0.char!==meu){if(meu>=0)avisa('Seu personagem mudou: agora você é '+EL[e0.char].nome+'!');meu=e0.char;}pinta();
   var s=JSON.stringify(js.map(function(j){return[j.id,j.nome,j.char];}));$('bComeca').disabled=js.length<2;$('dEsp').textContent=Sala.id===0?(js.length<2?'Esperando pelo menos 1 amigo':js.length+' na sala. Nível: '+['Medinho','Medo','Pavor'][eu.nivel]+'. Não feche esta tela durante o jogo.'):'Esperando quem criou a sala começar';
   if(s===vagasT)return;vagasT=s;var v=$('vagas');v.textContent='';for(var i=0;i<8;i++){var e=document.createElement('div'),j=js[i];e.className='vaga'+(j?'':' x');if(j){e.appendChild(retrato(j.char,144));e.appendChild(document.createTextNode(j.nome));}else e.textContent='vaga';v.appendChild(e);}
 }
@@ -420,7 +429,7 @@ $('bConv').onclick=function(){var b=this,u=location.origin+location.pathname+'?s
 if(navigator.share)$('bConv').textContent='Mandar convite';
 $('bComeca').onclick=function(){som.liga();var l=Sala.js.filter(function(j){return j.visto<10||j.id===0;});if(l.length<2)return;Sala.fase='jogo';novoJogo(l,eu.nivel);comeca('mestre');};
 $('bDeixa').onclick=sairTudo;
-function sairTudo(){Sala.sair();Sala.estado=null;J=me=null;dorme();mostra('menu');}
+function sairTudo(){meu=-1;aviso='';Sala.sair();Sala.estado=null;J=me=null;dorme();mostra('menu');}
 var certeza=0;$('bSai').onclick=function(){if(Date.now()-certeza<2600)return sairTudo();certeza=Date.now();diz('Toque no ✕ de novo para sair');};
 Sala.ao.lista=function(js){if(tela==='espera')vagas(js);var h=js.filter(function(j){return j.id===0;})[0];
   if(Sala.id!==0&&(!h||h.visto>20)){sairTudo();$('avMenu').textContent='Quem criou a sala saiu.';}
@@ -432,7 +441,7 @@ function acaba(){
   var g=J.venceu,f=J.q.filter(function(q){return q.ok;}).length,p=J.ps[me.id],s=J.t|0;dorme();velho=J.gid;
   g?som.ganhou():som.perdeu();$('fT').textContent=g?(p&&p.st!=='fora'?'A turma escapou!':'Você escapou!'):'O Ratão venceu…';$('fT').style.color=g?'var(--queijo)':'var(--sangue)';
   $('fD').textContent=g?'A quitanda está salva até a próxima noite.':'A quitanda é dele esta noite.';$('fQ').textContent=f+'/'+J.q.length;$('fTp').textContent=(s/60|0)+':'+('0'+s%60).slice(-2);
-  var c=$('fC').getContext('2d');c.clearRect(0,0,520,460);if(g){Turma.desenha(c,eu.char,260,440,.95,{t:.3});queijoD(c,400,380,3);queijoD(c,120,400,2.4);}else{Turma.ratao(c,300,450,.86,1,{caca:1});Turma.desenha(c,eu.char,110,450,.42,{medo:1});}
+  var c=$('fC').getContext('2d');c.clearRect(0,0,520,460);if(g){Turma.desenha(c,p?p.char:eu.char,260,440,.95,{t:.3});queijoD(c,400,380,3);queijoD(c,120,400,2.4);}else{Turma.ratao(c,300,450,.86,1,{caca:1});Turma.desenha(c,p?p.char:eu.char,110,450,.42,{medo:1});}
   $('bDeNovo').style.display='';$('bDeNovo').textContent=modo==='solo'?'Jogar de novo':'Voltar para a sala';
   if(modo==='mestre'){var ul=foto();Sala.estado=function(){ul.n=++seq+Date.now();return ul;};var n=0,iv=setInterval(function(){ul.n=++seq+Date.now();Sala.envia(ul);if(++n>12)clearInterval(iv);},120);Sala.fase='jogo';}
   mostra('fim');

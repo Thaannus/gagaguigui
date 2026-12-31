@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏀 Basquete Kawaii! - GagaGuiGui</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: linear-gradient(180deg, #ff9de2 0%, #ffb347 100%);
+    font-family: 'Nunito', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  #header {
+    color: white;
+    font-size: 28px;
+    font-weight: 900;
+    text-shadow: 3px 3px 0 #e07020;
+    padding: 10px 0 4px;
+    letter-spacing: 1px;
+  }
+
+  #score-bar {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .score-box {
+    background: white;
+    border-radius: 20px;
+    padding: 4px 20px;
+    font-size: 22px;
+    font-weight: 900;
+    color: #e05a00;
+    box-shadow: 0 4px 0 #c04000;
+    min-width: 80px;
+    text-align: center;
+  }
+
+  #timer-box {
+    background: #ffe066;
+    border-radius: 20px;
+    padding: 4px 18px;
+    font-size: 20px;
+    font-weight: 900;
+    color: #b06000;
+    box-shadow: 0 4px 0 #906000;
+  }
+
+  #canvas-wrapper {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px #0004;
+    border: 4px solid white;
+  }
+
+  canvas { display: block; }
+
+  #info {
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    text-shadow: 1px 1px 0 #c05000;
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  #overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #0009;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    z-index: 10;
+  }
+
+  #overlay h2 {
+    color: white;
+    font-size: 38px;
+    font-weight: 900;
+    text-shadow: 3px 3px 0 #e05000;
+    margin-bottom: 10px;
+  }
+
+  #overlay .final-score {
+    color: #ffe066;
+    font-size: 28px;
+    font-weight: 900;
+    margin-bottom: 20px;
+  }
+
+  #overlay button {
+    background: #ffe066;
+    border: none;
+    border-radius: 30px;
+    padding: 14px 40px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: #b06000;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #906000;
+    transition: transform .1s, box-shadow .1s;
+  }
+
+  #overlay button:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #906000;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="header">🏀 Basquete Kawaii!</div>
+
+<div id="score-bar">
+  <div class="score-box" id="scoreDisplay">0</div>
+  <div id="timer-box">⏱ <span id="timerDisplay">30</span>s</div>
+</div>
+
+<div id="canvas-wrapper">
+  <canvas id="canvas" width="480" height="520"></canvas>
+  <div id="overlay">
+    <h2 id="overlayTitle">🏀 Basquete Kawaii!</h2>
+    <div class="final-score" id="overlayScore">Acerte a cesta! 🌟</div>
+    <button id="startBtn">Jogar!</button>
+  </div>
+</div>
+
+<div id="info">Clique ou toque para lançar! 🌈</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+// ── Estado ──────────────────────────────────────────────────────────────────
+let state = 'idle'; // idle | playing | gameover
+let score = 0, timeLeft = 30, timerInterval = null;
+let streakCount = 0;
+
+// ── Quadra ───────────────────────────────────────────────────────────────────
+const FLOOR_Y = H - 60;
+const BACKBOARD_X = W/2;
+const HOOP_Y = 155;
+const HOOP_W = 72;
+const BACKBOARD_W = 14;
+const BACKBOARD_H = 70;
+
+// ── Jogador ──────────────────────────────────────────────────────────────────
+const player = { x: W/2, y: FLOOR_Y - 30, r: 22 };
+
+// ── Bola ──────────────────────────────────────────────────────────────────────
+let ball = null;
+
+function makeBall(vx, vy) {
+  return {
+    x: player.x, y: player.y - player.r - 10,
+    r: 14,
+    vx, vy,
+    gravity: 0.42,
+    active: true,
+    scored: false,
+    trail: []
+  };
+}
+
+// ── Aiming ───────────────────────────────────────────────────────────────────
+let aimStart = null; // {x,y, time}
+let mousePos = {x: W/2, y: W/2};
+let aimActive = false;
+
+// ── Partículas ───────────────────────────────────────────────────────────────
+let particles = [];
+
+function burst(x, y, color, count=18) {
+  for (let i=0; i<count; i++) {
+    const a = Math.random()*Math.PI*2;
+    const s = 2+Math.random()*5;
+    particles.push({x,y, vx:Math.cos(a)*s, vy:Math.sin(a)*s-2,
+      life:1, color, r:4+Math.random()*5});
+  }
+}
+
+// ── Pontos flutuantes ─────────────────────────────────────────────────────────
+let floaters = [];
+function addFloat(x,y,text,color){
+  floaters.push({x,y,text,color,vy:-2.2,life:1});
+}
+
+// ── Estrelinhas de fundo ──────────────────────────────────────────────────────
+const stars = Array.from({length:18},()=>({
+  x: Math.random()*W, y: Math.random()*H*0.6,
+  r: 2+Math.random()*4, phase: Math.random()*Math.PI*2
+}));
+
+// ── Nuvens kawaii ──────────────────────────────────────────────────────────────
+const clouds = [
+  {x:60,  y:60,  s:0.9},
+  {x:220, y:30,  s:1.1},
+  {x:380, y:70,  s:0.8},
+];
+
+// ── Helpers de desenho ────────────────────────────────────────────────────────
+function drawRoundRect(x,y,w,h,r,fill,stroke,sw=0){
+  ctx.beginPath();
+  ctx.roundRect(x,y,w,h,r);
+  ctx.fillStyle=fill; ctx.fill();
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=sw;ctx.stroke();}
+}
+
+function drawCloud(cx,cy,s){
+  ctx.save(); ctx.globalAlpha=0.65;
+  ctx.fillStyle='white';
+  const b = (ox,oy,r)=>{ctx.beginPath();ctx.arc(cx+ox*s,cy+oy*s,r*s,0,Math.PI*2);ctx.fill();};
+  b(0,0,18); b(-22,5,13); b(22,5,13); b(-11,-10,13); b(11,-10,13);
+  ctx.restore();
+}
+
+function drawCourt(){
+  // céu
+  const grad = ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'#ffd6f5');
+  grad.addColorStop(1,'#ffe8a0');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,W,H);
+
+  // estrelinhas
+  const t = Date.now()/1000;
+  stars.forEach(s=>{
+    const a = 0.4+0.4*Math.sin(t*1.2+s.phase);
+    ctx.save(); ctx.globalAlpha=a;
+    ctx.fillStyle='#ffb6f0';
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  });
+
+  // nuvens
+  clouds.forEach(c=>drawCloud(c.x,c.y,c.s));
+
+  // chão
+  drawRoundRect(0, FLOOR_Y+20, W, H-FLOOR_Y-20, 0, '#ff9de2');
+  drawRoundRect(0, FLOOR_Y+16, W, 10, 0, '#ffaaee');
+
+  // linha de fundo da quadra
+  ctx.strokeStyle='rgba(255,255,255,0.5)'; ctx.lineWidth=3;
+  ctx.setLineDash([10,8]);
+  ctx.beginPath(); ctx.moveTo(60,FLOOR_Y+18); ctx.lineTo(W-60,FLOOR_Y+18); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // tabela
+  ctx.strokeStyle='#fff'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(BACKBOARD_X, HOOP_Y-BACKBOARD_H); ctx.lineTo(BACKBOARD_X, HOOP_Y+8); ctx.stroke();
+  drawRoundRect(BACKBOARD_X - BACKBOARD_W/2 - 6, HOOP_Y - BACKBOARD_H, BACKBOARD_W+12, BACKBOARD_H-4, 6, '#fff5', '#fff', 3);
+
+  // cesta (aro)
+  const hx = BACKBOARD_X - HOOP_W/2;
+  ctx.strokeStyle='#ff7a00'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(hx, HOOP_Y); ctx.lineTo(hx+HOOP_W, HOOP_Y); ctx.stroke();
+
+  // rede (simples)
+  ctx.strokeStyle='rgba(255,255,255,0.7)'; ctx.lineWidth=2;
+  const nets = 7;
+  for(let i=0;i<=nets;i++){
+    const nx = hx + (HOOP_W/nets)*i;
+    const nx2 = hx + HOOP_W*0.1 + (HOOP_W*0.8/nets)*i;
+    ctx.beginPath(); ctx.moveTo(nx,HOOP_Y); ctx.lineTo(nx2,HOOP_Y+36); ctx.stroke();
+  }
+  ctx.beginPath();
+  for(let i=0;i<=3;i++){
+    const ny=HOOP_Y+12*i;
+    const shrink=i*4;
+    ctx.moveTo(hx+shrink,ny); ctx.lineTo(hx+HOOP_W-shrink,ny);
+  }
+  ctx.stroke();
+}
+
+function drawPlayer(){
+  const px=player.x, py=player.y;
+
+  // sombra
+  ctx.save(); ctx.globalAlpha=0.18;
+  ctx.fillStyle='#000';
+  ctx.beginPath(); ctx.ellipse(px,FLOOR_Y+22,22,7,0,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  // corpo
+  ctx.fillStyle='#ffe4b5';
+  ctx.beginPath(); ctx.ellipse(px,py,player.r,player.r,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#e8a070'; ctx.lineWidth=2.5; ctx.stroke();
+
+  // rosto kawaii
+  ctx.fillStyle='#333';
+  ctx.beginPath(); ctx.arc(px-7,py-5,3.5,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(px+7,py-5,3.5,0,Math.PI*2); ctx.fill();
+  // sorriso
+  ctx.strokeStyle='#333'; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.arc(px,py+1,8,0.2,Math.PI-0.2); ctx.stroke();
+  // bochechas
+  ctx.fillStyle='rgba(255,150,150,0.5)';
+  ctx.beginPath(); ctx.ellipse(px-12,py+4,5,3.5,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(px+12,py+4,5,3.5,0,0,Math.PI*2); ctx.fill();
+
+  // braços levantados se tem bola prestes a lançar
+  ctx.strokeStyle='#e8a070'; ctx.lineWidth=6; ctx.lineCap='round';
+  if(aimActive && !ball){
+    ctx.beginPath(); ctx.moveTo(px-player.r,py-5); ctx.lineTo(px-player.r-12,py-20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px+player.r,py-5); ctx.lineTo(px+player.r+12,py-20); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(px-player.r,py+5); ctx.lineTo(px-player.r-14,py+18); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px+player.r,py+5); ctx.lineTo(px+player.r+14,py+18); ctx.stroke();
+  }
+  // pernas
+  ctx.beginPath(); ctx.moveTo(px-8,py+player.r-4); ctx.lineTo(px-10,py+player.r+18); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px+8,py+player.r-4); ctx.lineTo(px+10,py+player.r+18); ctx.stroke();
+}
+
+function drawBall(b){
+  if(!b) return;
+  // trilha
+  b.trail.forEach((t,i)=>{
+    const a=(i/b.trail.length)*0.35;
+    ctx.save(); ctx.globalAlpha=a;
+    ctx.fillStyle='#ff8800';
+    ctx.beginPath(); ctx.arc(t.x,t.y,b.r*(0.4+0.6*i/b.trail.length),0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  });
+
+  // bola
+  ctx.save();
+  const grad = ctx.createRadialGradient(b.x-4,b.y-4,2,b.x,b.y,b.r);
+  grad.addColorStop(0,'#ffcc44');
+  grad.addColorStop(0.6,'#ff8800');
+  grad.addColorStop(1,'#cc5500');
+  ctx.fillStyle=grad;
+  ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();
+  // linhas da bola
+  ctx.strokeStyle='rgba(0,0,0,0.2)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(b.x,b.y,b.r-1,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(b.x-b.r,b.y); ctx.lineTo(b.x+b.r,b.y); ctx.stroke();
+  ctx.beginPath(); ctx.arc(b.x,b.y,b.r,-.4,Math.PI+.4); ctx.stroke();
+  // brilho
+  ctx.globalAlpha=0.55; ctx.fillStyle='white';
+  ctx.beginPath(); ctx.ellipse(b.x-5,b.y-5,4,3,-0.5,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawAimLine(){
+  if(!aimActive || !aimStart || ball) return;
+  const dx = mousePos.x - aimStart.x;
+  const dy = mousePos.y - aimStart.y;
+  const pow = Math.min(Math.hypot(dx,dy)/120,1);
+
+  // linha pontilhada de mira
+  ctx.save(); ctx.globalAlpha=0.5;
+  ctx.strokeStyle='white'; ctx.lineWidth=2.5; ctx.setLineDash([6,7]);
+  ctx.beginPath();
+  let sx=player.x, sy=player.y-player.r-10;
+  const vx=(-dx*0.2), vy=(-dy*0.2-2);
+  for(let i=0;i<12;i++){
+    if(i===0) ctx.moveTo(sx,sy);
+    else ctx.lineTo(sx,sy);
+    sx+=vx; sy+=vy+(i*0.42);
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // indicador de força
+  ctx.fillStyle=pow>0.7?'#ff4444':'#ffe066';
+  ctx.font='bold 14px Nunito';
+  ctx.fillText(`💪 ${Math.round(pow*100)}%`, player.x+30, player.y-30);
+  ctx.restore();
+}
+
+function drawParticles(){
+  particles.forEach(p=>{
+    ctx.save(); ctx.globalAlpha=p.life;
+    ctx.fillStyle=p.color;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  });
+}
+
+function drawFloaters(){
+  floaters.forEach(f=>{
+    ctx.save(); ctx.globalAlpha=f.life;
+    ctx.font=`bold ${20+Math.round(20*(1-f.life))}px Nunito`;
+    ctx.fillStyle=f.color;
+    ctx.textAlign='center';
+    ctx.fillText(f.text,f.x,f.y);
+    ctx.restore();
+  });
+}
+
+function drawStreak(){
+  if(streakCount<2) return;
+  ctx.save();
+  ctx.font='bold 17px Nunito';
+  ctx.fillStyle='#ffe066';
+  ctx.textAlign='center';
+  ctx.shadowColor='#e05000'; ctx.shadowBlur=6;
+  const labels=['','','🔥 Em chamas!','⚡ Incrível!','🌟 Lendário!','💫 Imparável!'];
+  const label = labels[Math.min(streakCount,labels.length-1)];
+  ctx.fillText(label+` ×${streakCount}`, W/2, HOOP_Y-40);
+  ctx.restore();
+}
+
+// ── Física ────────────────────────────────────────────────────────────────────
+function checkScore(b){
+  if(b.scored) return false;
+  const hcx = BACKBOARD_X - HOOP_W/2 + HOOP_W/2; // centro do aro
+  const dx = b.x - hcx;
+  const dy = b.y - HOOP_Y;
+  // bola passando pelo aro descendo
+  if(Math.abs(dx) < HOOP_W/2 - b.r + 4 && Math.abs(dy) < 16 && b.vy > 0){
+    return true;
+  }
+  return false;
+}
+
+function updateBall(){
+  if(!ball || !ball.active) return;
+
+  ball.trail.push({x:ball.x,y:ball.y});
+  if(ball.trail.length>12) ball.trail.shift();
+
+  ball.vy += ball.gravity;
+  ball.x += ball.vx;
+  ball.y += ball.vy;
+
+  // checar cesta
+  if(checkScore(ball)){
+    ball.scored=true;
+    const pts = streakCount>=2 ? 3 : 2;
+    score += pts;
+    streakCount++;
+    document.getElementById('scoreDisplay').textContent=score;
+    burst(ball.x, ball.y, '#ffe066', 25);
+    burst(ball.x, ball.y, '#ff88cc', 15);
+    const msgs = streakCount>=4?'🌟 BOOM!':streakCount>=3?'🔥 Trio!':streakCount>=2?'⚡ Dupla!':'🎉 Cesta!';
+    addFloat(BACKBOARD_X, HOOP_Y-30, `+${pts} ${msgs}`, '#ffe066');
+  }
+
+  // colisão chão
+  if(ball.y > FLOOR_Y+20){
+    ball.active=false;
+    streakCount=0;
+    burst(ball.x, FLOOR_Y+20, '#ff9de2', 10);
+    ball=null;
+  }
+
+  // sai pelos lados
+  if(ball.x<-50||ball.x>W+50){
+    ball.active=false; ball=null; streakCount=0;
+  }
+}
+
+// ── Loop principal ────────────────────────────────────────────────────────────
+let lastTime=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(state==='idle') return;
+
+  drawCourt();
+  drawPlayer();
+  drawAimLine();
+
+  // atualiza bola
+  updateBall();
+  drawBall(ball);
+
+  // partículas
+  particles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.12; p.life-=0.025; p.r*=0.97;
+  });
+  particles=particles.filter(p=>p.life>0);
+  drawParticles();
+
+  // floaters
+  floaters.forEach(f=>{f.y+=f.vy; f.life-=0.022;});
+  floaters=floaters.filter(f=>f.life>0);
+  drawFloaters();
+
+  drawStreak();
+}
+requestAnimationFrame(loop);
+
+// ── Inicial draw (idle) ───────────────────────────────────────────────────────
+(function initDraw(){
+  drawCourt(); drawPlayer();
+})();
+
+// ── Timer ─────────────────────────────────────────────────────────────────────
+function startTimer(){
+  timeLeft=30;
+  document.getElementById('timerDisplay').textContent=timeLeft;
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('timerDisplay').textContent=timeLeft;
+    if(timeLeft<=0){
+      clearInterval(timerInterval);
+      endGame();
+    }
+  },1000);
+}
+
+function endGame(){
+  state='gameover';
+  ball=null;
+  const overlay=document.getElementById('overlay');
+  const title=document.getElementById('overlayTitle');
+  const scoreEl=document.getElementById('overlayScore');
+  const btn=document.getElementById('startBtn');
+  title.textContent='🏆 Fim de jogo!';
+  const stars = score>=30?'⭐⭐⭐':score>=15?'⭐⭐':score>=5?'⭐':'😅';
+  scoreEl.textContent=`Pontuação: ${score} pts ${stars}`;
+  btn.textContent='Jogar de novo!';
+  overlay.classList.remove('hidden');
+}
+
+// ── Input ──────────────────────────────────────────────────────────────────────
+function getPos(e){
+  const rect=canvas.getBoundingClientRect();
+  const scaleX=W/rect.width, scaleY=H/rect.height;
+  if(e.touches){
+    return {x:(e.touches[0].clientX-rect.left)*scaleX, y:(e.touches[0].clientY-rect.top)*scaleY};
+  }
+  return {x:(e.clientX-rect.left)*scaleX, y:(e.clientY-rect.top)*scaleY};
+}
+
+canvas.addEventListener('mousedown',e=>{
+  if(state!=='playing'||ball) return;
+  aimStart=getPos(e);
+  aimActive=true;
+});
+
+canvas.addEventListener('mousemove',e=>{
+  mousePos=getPos(e);
+});
+
+canvas.addEventListener('mouseup',e=>{
+  if(!aimActive) return;
+  aimActive=false;
+  if(state!=='playing'||ball) return;
+  const end=getPos(e);
+  const dx=end.x-aimStart.x;
+  const dy=end.y-aimStart.y;
+  const spd=Math.min(Math.hypot(dx,dy)/120,1);
+  const vx=-dx*0.18;
+  const vy=-dy*0.18-1.5;
+  if(Math.hypot(vx,vy)>0.5) ball=makeBall(vx,vy);
+  aimStart=null;
+});
+
+// touch
+canvas.addEventListener('touchstart',e=>{
+  e.preventDefault();
+  if(state!=='playing'||ball) return;
+  aimStart=getPos(e);
+  aimActive=true;
+},{passive:false});
+
+canvas.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  mousePos=getPos(e);
+},{passive:false});
+
+canvas.addEventListener('touchend',e=>{
+  e.preventDefault();
+  if(!aimActive) return;
+  aimActive=false;
+  if(state!=='playing'||ball) return;
+  const end=mousePos;
+  const dx=end.x-aimStart.x;
+  const dy=end.y-aimStart.y;
+  const vx=-dx*0.18;
+  const vy=-dy*0.18-1.5;
+  if(Math.hypot(vx,vy)>0.5) ball=makeBall(vx,vy);
+  aimStart=null;
+},{passive:false});
+
+// ── Botão iniciar ──────────────────────────────────────────────────────────────
+document.getElementById('startBtn').addEventListener('click',()=>{
+  score=0; streakCount=0; ball=null;
+  particles=[]; floaters=[];
+  document.getElementById('scoreDisplay').textContent='0';
+  document.getElementById('overlay').classList.add('hidden');
+  state='playing';
+  startTimer();
+});
+</script>
+</body>
+</html>

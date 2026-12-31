@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pintinho Torre!</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body {
+    width:100%; height:100%; background:#111;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden; touch-action:none; user-select:none;
+  }
+  canvas { display:block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script defer>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+// ── Fixed game resolution, scaled to fit ──────────────────────────
+const GW = 360, GH = 640;
+let scale = 1;
+function resize() {
+  scale = Math.min(window.innerWidth / GW, window.innerHeight / GH);
+  canvas.width  = Math.round(GW * scale);
+  canvas.height = Math.round(GH * scale);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ── Layout ────────────────────────────────────────────────────────
+const HDR  = 58;        // header bar height
+const MID  = GH / 2;   // center divider Y
+const DIV  = 8;         // divider thickness
+const BW   = 110;       // block width
+const BH   = 22;        // block height
+const CX   = GW / 2;   // chick X (centered)
+
+// Each half's playfield boundaries (canvas Y)
+// Bottom: plays from (MID+DIV/2) to (GH-HDR), floor at bottom
+// Top:    plays from HDR to (MID-DIV/2), floor at top (flipped)
+
+const COLORS = [
+  { dark:'#7B4F2E', lite:'#A87050' },
+  { dark:'#6040A0', lite:'#8868C8' },
+  { dark:'#206090', lite:'#3898C8' },
+  { dark:'#307840', lite:'#50A860' },
+  { dark:'#904040', lite:'#C06868' },
+];
+
+// ── Jump animation ────────────────────────────────────────────────
+// When player taps, chick animates upward by BH pixels over ~12 frames.
+// If block is in range when animation completes → success, tower grows.
+// Block always travels at current tower-top height.
+
+const JUMP_FRAMES = 28;  // frames to complete the hop
+const BLK_BASE    = 2.8; // base block speed px/frame
+
+function makePlayer(isBottom) {
+  // "floor" = canvas Y of the player's standing surface (grows as tower grows)
+  // isBottom: floor starts at GH-HDR, moves upward as tower grows
+  // isTop:    floor starts at HDR,    moves downward as tower grows (flipped)
+
+  const areaTop    = isBottom ? MID + DIV/2 : HDR;
+  const areaBottom = isBottom ? GH - HDR    : MID - DIV/2;
+  const areaH      = areaBottom - areaTop;
+
+  // Block comes from right→left for bottom, left→right for top
+  const blkStartX = isBottom ? GW + BW : -BW;
+  const blkDirX   = isBottom ? -1 : 1;
+
+  return {
+    isBottom,
+    areaTop, areaBottom, areaH,
+    blkStartX, blkDirX,
+
+    score: 0,
+    numBlocks: 0,       // blocks in tower
+
+    // chick jump animation
+    jumping: false,
+    jumpFrame: 0,
+    jumpSuccess: false, // did we land this jump?
+
+    // incoming block
+    blk: null,
+    missFlash: 0,
+    colorIdx: 0,
+
+    blkSpeed() { return BLK_BASE + this.score * 0.1; },
+
+    // Canvas Y of the current tower top surface
+    towerTopY() {
+      const stackH = this.numBlocks * BH;
+      return this.isBottom
+        ? (areaBottom - stackH)
+        : (areaTop    + stackH);
+    },
+
+    // Canvas Y where chick stands (on top of tower, accounting for jump arc)
+    chickY() {
+      if (!this.jumping) return this.towerTopY();
+      // arc: goes up (or down for flipped) by BH * 1.6 at peak, returns to towerTopY+BH at end
+      const t  = this.jumpFrame / JUMP_FRAMES; // 0→1
+      const arc = Math.sin(t * Math.PI);       // 0→1→0
+      const lift = BH * 7.0 * arc;
+      const base = this.towerTopY();
+      return this.isBottom ? base - lift : base + lift;
+    },
+
+    tap() {
+      if (!this.jumping) {
+        this.jumping    = true;
+        this.jumpFrame  = 0;
+        this.jumpSuccess = false;
+      }
+    },
+
+    spawnBlock() {
+      if (!running) return;
+      const c = COLORS[this.colorIdx % COLORS.length];
+      this.colorIdx++;
+      this.blk = { x: this.blkStartX, color: c };
+    },
+
+    scheduleBlock(ms) {
+      setTimeout(() => this.spawnBlock(), ms);
+    },
+
+    update() {
+      // move block first
+      if (this.blk) {
+        this.blk.x += this.blkDirX * this.blkSpeed();
+
+        // block passed chick without success?
+        const passed = this.isBottom
+          ? (this.blk.x + BW < CX - BW * 0.4)
+          : (this.blk.x      > CX + BW * 0.4);
+        if (passed && !this.jumpSuccess) {
+          this.blk = null;
+          this.jumping = false;
+          this.jumpFrame = 0;
+          this.missFlash = 20;
+          this.scheduleBlock(500);
+        }
+      }
+
+      // advance jump
+      if (this.jumping) {
+        this.jumpFrame++;
+
+        // Check landing: block under chick at any point during jump
+        if (this.blk && !this.jumpSuccess) {
+          const bLeft  = this.blk.x;
+          const bRight = this.blk.x + BW;
+          const overX  = CX >= bLeft - 10 && CX <= bRight + 10;
+          if (overX) {
+            // SUCCESS — snap chick on top, end jump
+            this.jumpSuccess = true;
+            this.jumping    = false;
+            this.jumpFrame  = 0;
+            this.numBlocks++;
+            this.score++;
+            this.blk = null;
+            this.scheduleBlock(700);
+          }
+        }
+
+        if (this.jumpFrame >= JUMP_FRAMES) {
+          this.jumping    = false;
+          this.jumpFrame  = 0;
+          this.jumpSuccess = false;
+        }
+      }
+
+      if (this.missFlash > 0) this.missFlash--;
+    },
+
+    draw() {
+      const flipped = !this.isBottom;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, areaTop, GW, areaH);
+      ctx.clip();
+
+      // background
+      ctx.fillStyle = '#F0A060';
+      ctx.fillRect(0, areaTop, GW, areaH);
+
+      // spotlight around chick
+      const cy = this.chickY();
+      const sg = ctx.createRadialGradient(CX, cy, 0, CX, cy, 160);
+      sg.addColorStop(0, 'rgba(255,235,140,0.45)');
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, areaTop, GW, areaH);
+
+      // clouds
+      drawClouds(areaTop, areaH, flipped);
+
+      // tower
+      this.drawTower();
+
+      // incoming block (at tower-top height)
+      if (this.blk) {
+        const blockY = this.isBottom
+          ? this.towerTopY() - BH
+          : this.towerTopY();
+        drawBlock(this.blk.x, blockY, this.blk.color);
+      }
+
+      // chick
+      drawChick(CX, this.chickY(), flipped);
+
+      // miss flash
+      if (this.missFlash > 0) {
+        ctx.fillStyle = `rgba(255,40,40,${this.missFlash / 20 * 0.28})`;
+        ctx.fillRect(0, areaTop, GW, areaH);
+      }
+
+      ctx.restore();
+    },
+
+    drawTower() {
+      if (this.numBlocks === 0) return;
+      const towerX = CX - BW / 2;
+      for (let i = 0; i < this.numBlocks; i++) {
+        const c = COLORS[i % COLORS.length];
+        const blockY = this.isBottom
+          ? areaBottom - (i + 1) * BH
+          : areaTop    + i * BH;
+        drawBlock(towerX, blockY, c);
+      }
+    },
+  };
+}
+
+// ── Drawing helpers ───────────────────────────────────────────────
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y); ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+function drawBlock(x, y, c) {
+  ctx.fillStyle = c.dark; rr(x, y, BW, BH, 5); ctx.fill();
+  ctx.fillStyle = c.lite; rr(x+3, y+3, BW-6, BH*0.42, 3); ctx.fill();
+}
+
+function drawChick(cx, cy, flipped) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (flipped) ctx.scale(1, -1);
+  // body
+  ctx.fillStyle = '#FFD84D';
+  ctx.beginPath(); ctx.ellipse(0, 7, 17, 14, 0, 0, Math.PI*2); ctx.fill();
+  // wings
+  ctx.fillStyle = '#E8B830';
+  ctx.save(); ctx.translate(-13, 5); ctx.rotate(-0.3);
+  ctx.beginPath(); ctx.ellipse(0,0,8,4,-0.3,0,Math.PI*2); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(13, 5); ctx.rotate(0.3);
+  ctx.beginPath(); ctx.ellipse(0,0,8,4,0.3,0,Math.PI*2); ctx.fill(); ctx.restore();
+  // head
+  ctx.fillStyle = '#FFD84D';
+  ctx.beginPath(); ctx.ellipse(2, -9, 12, 11, 0, 0, Math.PI*2); ctx.fill();
+  // comb
+  ctx.fillStyle = '#FF5252';
+  ctx.beginPath(); ctx.ellipse(2,-20,4,6,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(7,-18,3,4,0.3,0,Math.PI*2); ctx.fill();
+  // beak
+  ctx.fillStyle = '#FF9800';
+  ctx.beginPath(); ctx.moveTo(10,-10); ctx.lineTo(19,-8); ctx.lineTo(10,-6);
+  ctx.closePath(); ctx.fill();
+  // eyes
+  ctx.fillStyle = '#222';
+  ctx.beginPath(); ctx.arc(4,-13,2.8,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(11,-13,2.8,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(5,-14,1.1,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(12,-14,1.1,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawClouds(areaTop, areaH, flipped) {
+  const positions = [[GW*0.28, areaTop+areaH*0.3], [GW*0.72, areaTop+areaH*0.6]];
+  positions.forEach(([cx, cy]) => {
+    if (flipped) cy = areaTop + areaH - (cy - areaTop);
+    ctx.fillStyle = 'rgba(255,210,130,0.4)';
+    ctx.beginPath(); ctx.ellipse(cx, cy, 36, 20, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx+28, cy-10, 24, 16, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx-24, cy-7, 22, 14, 0, 0, Math.PI*2); ctx.fill();
+  });
+}
+
+function drawHeader(p) {
+  const y = p.isBottom ? GH - HDR : 0;
+  ctx.fillStyle = '#5B1F8A';
+  ctx.fillRect(0, y, GW, HDR);
+
+  const btnColor = p.isBottom ? '#FF4444' : '#22CCEE';
+  const btnX = p.isBottom ? GW - 46 : 46;
+  const btnY = y + HDR / 2;
+  const r = 22;
+
+  // ring
+  ctx.fillStyle = '#111';
+  ctx.beginPath(); ctx.arc(btnX, btnY, r+5, 0, Math.PI*2); ctx.fill();
+  // button
+  ctx.fillStyle = btnColor;
+  ctx.beginPath(); ctx.arc(btnX, btnY, r, 0, Math.PI*2); ctx.fill();
+  // shine
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  ctx.beginPath(); ctx.ellipse(btnX-5, btnY-7, 9, 6, -0.4, 0, Math.PI*2); ctx.fill();
+
+  // score pill
+  const pw = 64, ph = 28;
+  const px = p.isBottom ? btnX - r - pw - 10 : btnX + r + 10;
+  const py = btnY - ph/2;
+  ctx.fillStyle = '#111'; rr(px, py, pw, ph, 14); ctx.fill();
+  ctx.fillStyle = btnColor;
+  ctx.font = 'bold 18px Arial, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(p.score, px + pw/2, btnY);
+}
+
+function drawDivider() {
+  ctx.fillStyle = '#111';
+  ctx.fillRect(0, MID - DIV/2, GW, DIV);
+}
+
+function drawStart() {
+  ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(0,0,GW,GH);
+  ctx.fillStyle = '#FFD84D';
+  ctx.font = 'bold 38px Arial, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🐥 PINTINHO', GW/2, GH/2 - 52);
+  ctx.fillText('TORRE! 🧱', GW/2, GH/2 - 6);
+  ctx.fillStyle = '#fff';
+  ctx.font = '17px Arial, sans-serif';
+  ctx.fillText('Toca pra subir no bloco!', GW/2, GH/2 + 52);
+}
+
+// ── Game state ────────────────────────────────────────────────────
+const p1 = makePlayer(true);   // bottom
+const p2 = makePlayer(false);  // top
+let running = false;
+
+function startGame() {
+  running = true;
+  [p1, p2].forEach(p => {
+    p.score=0; p.numBlocks=0; p.jumping=false; p.jumpFrame=0;
+    p.blk=null; p.missFlash=0; p.colorIdx=0;
+  });
+  p1.scheduleBlock(800);
+  p2.scheduleBlock(800);
+}
+
+// ── Loop ──────────────────────────────────────────────────────────
+function loop() {
+  if (running) { p1.update(); p2.update(); }
+
+  ctx.clearRect(0, 0, GW, GH);
+  p1.draw(); p2.draw();
+  drawDivider();
+  drawHeader(p1); drawHeader(p2);
+  if (!running) drawStart();
+
+  requestAnimationFrame(loop);
+}
+loop();
+
+// ── Input ─────────────────────────────────────────────────────────
+function tap(canvasY) {
+  const gameY = canvasY / scale;
+  if (!running) { startGame(); return; }
+  if (gameY > MID) p1.tap();
+  else             p2.tap();
+}
+
+canvas.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const r = canvas.getBoundingClientRect();
+  tap(e.clientY - r.top);
+}, { passive: false });
+
+document.addEventListener('keydown', e => {
+  if (!running) { startGame(); return; }
+  if (e.code === 'Space' || e.code === 'ArrowDown') { e.preventDefault(); p1.tap(); }
+  if (e.code === 'ArrowUp' || e.code === 'KeyW')    { e.preventDefault(); p2.tap(); }
+});
+</script>
+</body>
+</html>

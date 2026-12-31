@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Futebol dos Bichinhos ⚽</title>
+<style>
+  :root{
+    --grama-clara:#8FD968;
+    --grama-escura:#7CC954;
+    --areia:#FFD98E;
+    --gato:#FFA94D;
+    --gato-esc:#F08B2E;
+    --cachorro:#C98A4B;
+    --cachorro-esc:#9A6328;
+    --rosto:#FFF6E9;
+    --bochecha:#FF8FA3;
+    --texto:#4A3A2A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overflow:hidden;}
+  body{
+    background:
+      radial-gradient(circle at 50% -10%, #FFF0C2 0%, var(--areia) 55%, #F2BE5E 100%);
+    font-family:'Baloo 2','Comic Sans MS','Segoe UI',system-ui,sans-serif;
+    display:flex;align-items:center;justify-content:center;
+    touch-action:none;color:var(--texto);
+  }
+  #palco{
+    position:relative;
+    width:100vw;height:100vh;
+    display:flex;align-items:center;justify-content:center;
+  }
+  canvas{
+    display:block;
+    border-radius:18px;
+    box-shadow:0 14px 0 #C99A45, 0 22px 40px rgba(120,80,20,.35);
+    background:var(--grama-clara);
+  }
+
+  /* ---------- HUD ---------- */
+  #hud{
+    position:absolute;top:0;left:0;width:100%;
+    display:flex;justify-content:center;
+    pointer-events:none;
+    padding:10px;
+  }
+  #placar{
+    display:flex;align-items:center;gap:14px;
+    background:rgba(255,255,255,.92);
+    border:4px solid #fff;
+    border-radius:999px;
+    padding:6px 16px;
+    box-shadow:0 6px 0 rgba(0,0,0,.12);
+    font-weight:800;
+  }
+  #placar .num{font-size:30px;min-width:34px;text-align:center;line-height:1;}
+  #placar .vs{font-size:14px;opacity:.55;}
+  #placar .tempo{
+    font-size:16px;background:#FFE08A;border-radius:999px;
+    padding:3px 12px;color:#7a5a1a;font-weight:800;
+  }
+  .escudo{font-size:26px;}
+  #btnSair{
+    position:absolute;top:12px;left:12px;
+    pointer-events:auto;cursor:pointer;border:none;
+    width:38px;height:38px;border-radius:50%;
+    background:rgba(255,255,255,.92);color:#c0492f;
+    font-weight:800;font-size:17px;line-height:1;
+    box-shadow:0 4px 0 rgba(0,0,0,.12);font-family:inherit;
+  }
+  #btnSair:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.12);}
+  #btnSair:focus-visible{outline:3px solid #2c5e1a;outline-offset:2px;}
+
+  /* ---------- Telas ---------- */
+  .tela{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:safe center;
+    text-align:center;gap:14px;padding:20px;
+    background:rgba(255,243,210,.85);
+    backdrop-filter:blur(3px);
+    border-radius:18px;
+    overflow-y:auto;
+  }
+  .tela.escondida{display:none;}
+  .escolha-titulo{font-size:16px;font-weight:800;color:#8a6a3a;margin-top:-2px;}
+  .modoSel{display:flex;gap:8px;}
+  .opModo{
+    pointer-events:auto;cursor:pointer;font-family:inherit;font-weight:800;
+    font-size:14px;color:#7a5a2a;display:flex;align-items:center;gap:5px;
+    background:rgba(255,255,255,.6);border:3px solid transparent;border-radius:999px;
+    padding:8px 16px;transition:transform .08s;
+  }
+  .opModo .em{font-size:18px;}
+  .opModo:active{transform:scale(.94);}
+  .opModo.sel{border-color:#5FB23E;background:#fff;box-shadow:0 3px 0 #cfe8bf;}
+  .opModo:focus-visible{outline:3px solid #2c5e1a;outline-offset:2px;}
+  .codigoBox{
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    background:rgba(255,255,255,.7);border-radius:16px;padding:12px 18px;max-width:300px;
+  }
+  .codigoBox .codigo{
+    font-size:40px;font-weight:800;letter-spacing:8px;color:#5a3a1a;
+    background:#FFE08A;border-radius:12px;padding:4px 16px 4px 24px;
+  }
+  .statusAmigo{font-size:14px;color:#7a5a2a;font-weight:700;max-width:280px;white-space:pre-line;min-height:20px;}
+  .campoCodigo{
+    font-family:inherit;font-size:30px;font-weight:800;letter-spacing:8px;text-align:center;
+    width:160px;padding:8px;border-radius:12px;border:3px solid #cdbfa0;color:#5a3a1a;
+    background:#fff;
+  }
+  .campoCodigo:focus{outline:3px solid #5FB23E;border-color:#5FB23E;}
+  button.jogar.peq{font-size:18px;padding:12px 26px;box-shadow:0 6px 0 #3F8A28,0 10px 14px rgba(0,0,0,.18);}
+  button.jogar.peq:active{box-shadow:0 2px 0 #3F8A28;}
+  .papelSel{display:flex;gap:8px;}
+  .opPapel{
+    pointer-events:auto;cursor:pointer;font-family:inherit;font-weight:700;
+    font-size:14px;color:#7a5a2a;display:flex;align-items:center;gap:5px;
+    background:rgba(255,255,255,.7);border:3px solid transparent;border-radius:999px;
+    padding:7px 14px;transition:transform .08s;
+  }
+  .opPapel .em{font-size:18px;}
+  .opPapel:active{transform:scale(.94);}
+  .opPapel.sel{border-color:#5FB23E;background:#fff;box-shadow:0 3px 0 #cfe8bf;}
+  .opPapel:focus-visible{outline:3px solid #2c5e1a;outline-offset:2px;}
+  #gradeAnimais{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+    width:100%;max-width:320px;
+  }
+  .opAnimal{
+    pointer-events:auto;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+    background:rgba(255,255,255,.7);border:3px solid transparent;
+    border-radius:14px;padding:5px 2px 4px;font-family:inherit;
+    transition:transform .08s;
+  }
+  .opAnimal .em{font-size:26px;line-height:1;}
+  .opAnimal .nm{font-size:10px;font-weight:700;color:#7a5a2a;}
+  .opAnimal:active{transform:scale(.92);}
+  .opAnimal.sel{border-color:#5FB23E;background:#fff;box-shadow:0 4px 0 #cfe8bf;}
+  .opAnimal:focus-visible{outline:3px solid #2c5e1a;outline-offset:2px;}
+  .confronto{
+    display:flex;align-items:center;gap:8px;font-weight:800;color:#6a4a1a;
+    background:rgba(255,255,255,.6);border-radius:999px;padding:6px 14px;
+  }
+  .confronto .lbl{font-size:12px;color:#9a7a4a;font-weight:700;}
+  .confronto .em{font-size:32px;}
+  .btnDado{
+    pointer-events:auto;cursor:pointer;border:none;background:#FFE08A;
+    border-radius:50%;width:38px;height:38px;font-size:19px;margin-left:4px;
+    box-shadow:0 4px 0 #d9b85a;font-family:inherit;
+  }
+  .btnDado:active{transform:translateY(3px);box-shadow:0 1px 0 #d9b85a;}
+  .btnDado:focus-visible{outline:3px solid #2c5e1a;outline-offset:2px;}
+  .titulo{
+    font-size:clamp(34px,9vw,58px);font-weight:800;line-height:.95;
+    color:#fff;
+    text-shadow:0 4px 0 var(--gato-esc), 0 8px 0 rgba(0,0,0,.18);
+    letter-spacing:1px;
+  }
+  .subtitulo{font-size:18px;color:#8a6a3a;font-weight:700;max-width:320px;}
+  .bolas{font-size:46px;letter-spacing:6px;}
+  button.jogar{
+    pointer-events:auto;
+    border:none;cursor:pointer;
+    font-family:inherit;font-weight:800;font-size:24px;color:#fff;
+    background:linear-gradient(#7CC954,#5FB23E);
+    padding:16px 40px;border-radius:999px;
+    box-shadow:0 7px 0 #3F8A28, 0 12px 18px rgba(0,0,0,.2);
+    transition:transform .08s, box-shadow .08s;
+  }
+  button.jogar:active{transform:translateY(5px);box-shadow:0 2px 0 #3F8A28;}
+  button.jogar:focus-visible{outline:4px solid #2c5e1a;outline-offset:3px;}
+  button.jogar.sair{
+    background:linear-gradient(#F08A6B,#E0563A);
+    box-shadow:0 7px 0 #B83C22, 0 12px 18px rgba(0,0,0,.2);
+  }
+  button.jogar.sair:active{box-shadow:0 2px 0 #B83C22;}
+  .dica{font-size:14px;color:#9a7a4a;max-width:300px;line-height:1.5;}
+  .dica b{color:#6a4a1a;}
+  .resultado{font-size:26px;font-weight:800;color:#6a4a1a;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+</head>
+<body>
+<div id="palco">
+  <canvas id="jogo"></canvas>
+
+  <div id="hud" class="escondida">
+    <button id="btnSair" title="Sair para o menu" aria-label="Sair para o menu">✕</button>
+    <div id="placar">
+      <span class="escudo" id="escudoCasa">🐱</span>
+      <span class="num" id="golsCasa">0</span>
+      <span class="vs">×</span>
+      <span class="num" id="golsFora">0</span>
+      <span class="escudo" id="escudoFora">🐶</span>
+      <span class="tempo" id="tempo">90</span>
+    </div>
+  </div>
+
+  <div class="tela" id="telaInicio">
+    <div class="bolas">⚽</div>
+    <h1 class="titulo">Futebol<br>dos Bichinhos</h1>
+
+    <div class="modoSel" id="modoSel">
+      <button class="opModo sel" data-modo="cpu"><span class="em">🤖</span>Computador</button>
+      <button class="opModo" data-modo="amigo"><span class="em">👫</span>Com amigo</button>
+    </div>
+
+    <p class="escolha-titulo">Escolha seu bichinho:</p>
+    <div id="gradeAnimais"></div>
+
+    <div id="areaCPU">
+      <div class="papelSel" id="papelSel">
+        <button class="opPapel sel" data-papel="jogador"><span class="em">🏃</span>Jogador</button>
+        <button class="opPapel" data-papel="goleiro"><span class="em">🧤</span>Goleiro</button>
+      </div>
+      <div class="confronto" style="margin-top:12px">
+        <span class="lbl">Você</span>
+        <span class="em" id="confMeu">🐱</span>
+        <span>✕</span>
+        <span class="em" id="confOp">🐶</span>
+        <span class="lbl">CPU</span>
+        <button class="btnDado" id="btnDado" title="Trocar adversário" aria-label="Sortear outro adversário">🎲</button>
+      </div>
+      <button class="jogar" id="btnJogar" style="margin-top:14px">Jogar ⚽</button>
+    </div>
+
+    <div id="areaAmigo" class="escondida">
+      <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px">
+        <button class="jogar peq" id="btnCriar">Criar sala 🔑</button>
+        <button class="jogar peq" id="btnEntrarAba">Entrar 🔢</button>
+      </div>
+      <div id="boxCriar" class="codigoBox escondida">
+        <span style="font-size:13px;color:#9a7a4a;font-weight:700">Código da sala</span>
+        <span class="codigo" id="codigoSala">----</span>
+        <p class="statusAmigo" id="statusCriar">Compartilhe o código com seu amigo.</p>
+      </div>
+      <div id="boxEntrar" class="codigoBox escondida">
+        <input class="campoCodigo" id="inputCodigo" type="tel" maxlength="4" inputmode="numeric" placeholder="0000">
+        <button class="jogar peq" id="btnConectar">Conectar</button>
+        <p class="statusAmigo" id="statusEntrar"></p>
+      </div>
+    </div>
+
+    <p class="dica">No celular: arraste à esquerda pra correr, toque à direita pra chutar. No PC: setas/WASD e espaço.</p>
+  </div>
+
+  <div class="tela escondida" id="telaEspera">
+    <div class="bolas">📡</div>
+    <h1 class="titulo" style="font-size:clamp(26px,6vw,40px)" id="tituloEspera">Conectando...</h1>
+    <p class="statusAmigo" id="statusEspera" style="font-size:18px"></p>
+    <button class="jogar sair" id="btnCancelarRede">Cancelar</button>
+  </div>
+
+  <div class="tela escondida" id="telaPausa">
+    <div class="bolas">⏸️</div>
+    <h1 class="titulo" style="font-size:clamp(28px,7vw,46px)">Sair da<br>partida?</h1>
+    <button class="jogar" id="btnContinuar">Continuar jogando</button>
+    <button class="jogar sair" id="btnSairConfirma">Sair pro menu</button>
+  </div>
+
+  <div class="tela escondida" id="telaFim">
+    <div class="bolas" id="emojiFim">🏆</div>
+    <h1 class="titulo" id="tituloFim">Fim de jogo!</h1>
+    <p class="resultado" id="resultadoFim"></p>
+    <button class="jogar" id="btnDeNovo">Jogar de novo</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ----- Campo lógico (retrato) -----
+  const W = 420, H = 640;
+  const reduzMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ----- Catálogo de bichinhos -----
+  const ROSA = '#FF8FA3', CREME = '#FFF6E9';
+  const ANIMAIS = {
+    gato:    {nome:'Gato',   emoji:'🐱', cor:'#FFA94D', corE:'#E07F2A', orelha:'gato',     rabo:'gato',    focinho:'gato',     marca:'tabby'},
+    cachorro:{nome:'Cão',    emoji:'🐶', cor:'#C98A4B', corE:'#9A6328', orelha:'cachorro', rabo:'curto',   focinho:'cachorro', marca:'mancha'},
+    coelho:  {nome:'Coelho', emoji:'🐰', cor:'#EFE6DC', corE:'#C7B4A2', orelha:'coelho',   rabo:'pompom',  focinho:'coelho',   marca:'none'},
+    urso:    {nome:'Urso',   emoji:'🐻', cor:'#B07B4F', corE:'#8A5C34', orelha:'redonda',  rabo:'none',    focinho:'urso',     marca:'none'},
+    panda:   {nome:'Panda',  emoji:'🐼', cor:'#F7F4EE', corE:'#C9C3B6', orelha:'redonda',  rabo:'none',    focinho:'panda',    marca:'panda', corOrelha:'#333'},
+    porco:   {nome:'Porco',  emoji:'🐷', cor:'#FBB4C2', corE:'#E58497', orelha:'porco',    rabo:'mola',    focinho:'porco',    marca:'none'},
+    raposa:  {nome:'Raposa', emoji:'🦊', cor:'#F08B3C', corE:'#CF6A1B', orelha:'gato',     rabo:'felpudo', focinho:'raposa',   marca:'none'},
+    macaco:  {nome:'Macaco', emoji:'🐵', cor:'#A9743F', corE:'#85562A', orelha:'macaco',   rabo:'none',    focinho:'macaco',   marca:'none'},
+    elefante:{nome:'Elefante',emoji:'🐘', cor:'#A7B0BC', corE:'#7E8794', orelha:'elefante', rabo:'none',    focinho:'elefante', marca:'none'},
+    hipo:    {nome:'Hipo',   emoji:'🦛', cor:'#B49AC4', corE:'#8E76A0', orelha:'hipo',     rabo:'none',    focinho:'hipo',     marca:'none'},
+    leao:    {nome:'Leão',   emoji:'🦁', cor:'#E8A951', corE:'#C9852F', orelha:'leao',     rabo:'none',    focinho:'leao',     marca:'none'},
+    esquilo: {nome:'Esquilo',emoji:'🐿️', cor:'#C76A33', corE:'#9E4F1E', orelha:'gato',     rabo:'esquilo', focinho:'esquilo',  marca:'none'},
+    preguica:{nome:'Preguiça',emoji:'🦥', cor:'#C07B45', corE:'#915729', orelha:'none',     rabo:'none',    focinho:'preguica', marca:'none'},
+    sapo:    {nome:'Sapo',   emoji:'🐸', cor:'#86C44B', corE:'#5E9A2E', orelha:'none',     rabo:'none',    focinho:'sapo',     marca:'none', olhosAlto:true},
+  };
+  const IDS_ANIMAIS = Object.keys(ANIMAIS);
+  let meuAnimal = 'gato', oponenteAnimal = 'cachorro';
+  let meuPapel = 'jogador';   // 'jogador' (linha) ou 'goleiro'
+
+  // ----- Multiplayer -----
+  let modo = 'solo';          // 'solo' | 'host' | 'guest'
+  let peer = null, conn = null;
+  let salaCodigo = '';
+  let guestAnimal = 'cachorro';
+  let guestInput = {dx:0, dy:0}, guestChute = false;
+  let netAcc = 0, estadoGuestAnt = '';
+
+  const cv = document.getElementById('jogo');
+  const ctx = cv.getContext('2d');
+
+  // Dimensões / áreas
+  const GOL_LARG = 150;       // largura da boca do gol
+  const GOL_PROF = 26;        // profundidade da redinha
+  const MARGEM = 16;          // borda interna (área jogável)
+  const R_JOG = 17;
+  const R_BOLA = 11;
+
+  const golX0 = (W - GOL_LARG) / 2;
+  const golX1 = (W + GOL_LARG) / 2;
+
+  // ----- Estado -----
+  let estado = 'inicio';       // inicio | jogando | gol | fim
+  let golsCasa = 0, golsFora = 0;   // casa = gato (ataca pra cima), fora = cachorro
+  let tempoRestante = 90;
+  let lastTime = 0;
+  let golTimer = 0, golTexto = '';
+  let confetes = [];
+  let escala = 1, offX = 0, offY = 0;
+
+  // ----- Entidades -----
+  // lado: 'casa' ataca o topo (gol em y pequeno) | 'fora' ataca a base
+  function criarJogador(x, y, lado, animal, papel, isVoce=false){
+    return { x, y, vx:0, vy:0, lado, animal, papel, isVoce, dirx:0, diry:lado==='casa'?-1:1, feliz:0 };
+  }
+  let jogadores = [];
+  let bola = { x:W/2, y:H/2, vx:0, vy:0, ang:0 };
+
+  function montarTimes(){
+    // No modo com amigo, cada humano controla o atacante do seu time.
+    const voceJoga = (modo!=='solo') ? true  : meuPapel==='jogador';
+    const voceGol  = (modo!=='solo') ? false : meuPapel==='goleiro';
+    const foraAtac = oponenteAnimal;
+    jogadores = [
+      // Seu time — ataca pra cima
+      criarJogador(W/2, H*0.66, 'casa', meuAnimal, 'atacante', voceJoga),
+      criarJogador(W*0.28, H*0.55, 'casa', meuAnimal, 'meia'),
+      criarJogador(W/2, H-GOL_PROF-30, 'casa', meuAnimal, 'goleiro', voceGol),
+      // Time adversário — ataca pra baixo
+      criarJogador(W*0.5, H*0.34, 'fora', foraAtac, 'atacante'),
+      criarJogador(W*0.72, H*0.45, 'fora', foraAtac, 'meia'),
+      criarJogador(W/2, GOL_PROF+30, 'fora', foraAtac, 'goleiro'),
+    ];
+    // No host, o amigo controla o atacante adversário
+    if(modo==='host') jogadores[3].humano2 = true;
+  }
+
+  function resetarBola(parado=true){
+    bola.x = W/2; bola.y = H/2; bola.vx = 0; bola.vy = 0;
+  }
+
+  // ----- Input -----
+  const teclas = {};
+  addEventListener('keydown', e=>{
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+    teclas[e.key.toLowerCase()] = true;
+    if(e.key === ' ') teclas['chute'] = true;
+  });
+  addEventListener('keyup', e=>{
+    teclas[e.key.toLowerCase()] = false;
+    if(e.key === ' ') teclas['chute'] = false;
+  });
+
+  // Toque: ponteiro à esquerda = joystick; ponteiro à direita = chutar
+  let joy = { ativo:false, id:null, ox:0, oy:0, dx:0, dy:0 };
+  let chuteTouch = false;
+
+  function pontoCanvas(e){
+    const r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  cv.addEventListener('pointerdown', e=>{
+    if(estado !== 'jogando') return;
+    cv.setPointerCapture(e.pointerId);
+    const p = pontoCanvas(e);
+    const metade = cv.width/2;
+    if(p.x < metade && !joy.ativo){
+      joy.ativo=true; joy.id=e.pointerId; joy.ox=p.x; joy.oy=p.y; joy.dx=0; joy.dy=0;
+    } else {
+      chuteTouch = true;
+    }
+  });
+  cv.addEventListener('pointermove', e=>{
+    if(joy.ativo && e.pointerId===joy.id){
+      const p = pontoCanvas(e);
+      let dx = p.x - joy.ox, dy = p.y - joy.oy;
+      const max = 60 * escala;
+      const d = Math.hypot(dx,dy);
+      if(d>max){ dx = dx/d*max; dy = dy/d*max; }
+      joy.dx = dx/max; joy.dy = dy/max;
+    }
+  });
+  function soltar(e){
+    if(joy.ativo && e.pointerId===joy.id){ joy.ativo=false; joy.id=null; joy.dx=0; joy.dy=0; }
+  }
+  cv.addEventListener('pointerup', soltar);
+  cv.addEventListener('pointercancel', soltar);
+
+  // ----- Util -----
+  const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
+
+  // ----- Física / Lógica -----
+  function direcaoInput(){
+    let dx=0, dy=0;
+    if(teclas['arrowleft']||teclas['a']) dx-=1;
+    if(teclas['arrowright']||teclas['d']) dx+=1;
+    if(teclas['arrowup']||teclas['w']) dy-=1;
+    if(teclas['arrowdown']||teclas['s']) dy+=1;
+    if(joy.ativo){ dx+=joy.dx; dy+=joy.dy; }
+    const d=Math.hypot(dx,dy);
+    if(d>1){ dx/=d; dy/=d; }
+    return {dx,dy};
+  }
+
+  function atualizar(dt){
+    const f = dt*60; // fator p/ ~60fps
+
+    // ---- humanos ----
+    const VEL = 3.2;
+    const voce = jogadores.find(j=>j.isVoce);
+    const inp = direcaoInput();
+    voce.vx += (inp.dx*VEL - voce.vx)*0.25*f;
+    voce.vy += (inp.dy*VEL - voce.vy)*0.25*f;
+    if(inp.dx||inp.dy){ voce.dirx=inp.dx; voce.diry=inp.dy; }
+
+    const amigo = (modo==='host') ? jogadores.find(j=>j.humano2) : null;
+    if(amigo){
+      amigo.vx += (guestInput.dx*VEL - amigo.vx)*0.25*f;
+      amigo.vy += (guestInput.dy*VEL - amigo.vy)*0.25*f;
+      if(guestInput.dx||guestInput.dy){ amigo.dirx=guestInput.dx; amigo.diry=guestInput.dy; }
+    }
+
+    // ---- IA dos outros ----
+    for(const j of jogadores){
+      if(j.isVoce || j.humano2) continue;
+      iaJogador(j, f);
+    }
+
+    // ---- mover jogadores + colisão com bola ----
+    for(const j of jogadores){
+      j.x = clamp(j.x + j.vx*f, R_JOG, W-R_JOG);
+      j.y = clamp(j.y + j.vy*f, R_JOG, H-R_JOG);
+      if(j.feliz>0) j.feliz -= dt;
+      colidirComBola(j);
+    }
+    // jogadores não se sobrepõem
+    for(let i=0;i<jogadores.length;i++)
+      for(let k=i+1;k<jogadores.length;k++)
+        separar(jogadores[i], jogadores[k]);
+
+    // ---- chutes ----
+    if(teclas['chute'] || chuteTouch){ tentarChute(voce, 8.5); }
+    chuteTouch = false;
+    if(amigo && guestChute){ tentarChute(amigo, 8.5); }
+    guestChute = false;
+
+    // ---- bola ----
+    bola.x += bola.vx*f;
+    bola.y += bola.vy*f;
+    const atrito = Math.pow(0.985, f);
+    bola.vx *= atrito; bola.vy *= atrito;
+    if(Math.abs(bola.vx)<0.02) bola.vx=0;
+    if(Math.abs(bola.vy)<0.02) bola.vy=0;
+    bola.ang += Math.hypot(bola.vx,bola.vy)*0.05*f;
+
+    quicarBordas();
+    checarGol();
+  }
+
+  function iaJogador(j, f){
+    const alvoGolY = (j.lado==='casa') ? 0 : H;       // pra onde ataca
+    const defendeY  = (j.lado==='casa') ? H : 0;       // gol que defende
+    const dist = Math.hypot(bola.x-j.x, bola.y-j.y);
+
+    if(j.papel==='goleiro'){
+      const linha = (j.lado==='casa') ? H-GOL_PROF-26 : GOL_PROF+26;
+      const tx = clamp(bola.x, golX0+20, golX1-20);
+      const vel = 2.6;
+      j.vx += ((tx - j.x)*0.06 - j.vx)*0.3*f;
+      j.vy += ((linha - j.y)*0.06 - j.vy)*0.3*f;
+      j.vx = clamp(j.vx,-vel,vel); j.vy = clamp(j.vy,-vel,vel);
+      return;
+    }
+
+    // perseguir a bola, mas vindo de trás pra empurrar em direção ao gol alvo
+    const atrasDaBola = alvoGolY===0 ? bola.y+30 : bola.y-30;
+    let tx = bola.x, ty = atrasDaBola;
+    // meia fica um pouco mais atrás / aberto
+    if(j.papel==='meia' && dist>120){
+      tx = bola.x + (j.x>W/2?40:-40);
+      ty = (j.lado==='casa') ? bola.y+70 : bola.y-70;
+    }
+    const vel = j.papel==='atacante' ? 2.7 : 2.4;
+    let dx=tx-j.x, dy=ty-j.y; const d=Math.hypot(dx,dy)||1;
+    j.vx += ((dx/d)*vel - j.vx)*0.18*f;
+    j.vy += ((dy/d)*vel - j.vy)*0.18*f;
+    j.dirx = Math.sign(bola.x - j.x); j.diry = Math.sign(alvoGolY - j.y);
+
+    // chuta se estiver coladinho na bola
+    if(dist < R_JOG+R_BOLA+6){
+      let gx = (golX0+golX1)/2 - bola.x;
+      let gy = alvoGolY - bola.y;
+      const gd = Math.hypot(gx,gy)||1;
+      const forca = 5.5 + Math.random()*1.5;
+      bola.vx += gx/gd*forca; bola.vy += gy/gd*forca;
+      j.feliz = 0.2;
+    }
+  }
+
+  function colidirComBola(j){
+    const dx = bola.x-j.x, dy = bola.y-j.y;
+    const d = Math.hypot(dx,dy);
+    const min = R_JOG+R_BOLA;
+    if(d < min && d>0){
+      const nx=dx/d, ny=dy/d;
+      bola.x = j.x + nx*min; bola.y = j.y + ny*min;
+      // empurrão suave (drible) na direção do movimento do jogador
+      const empurra = 2.2;
+      bola.vx += nx*empurra + j.vx*0.6;
+      bola.vy += ny*empurra + j.vy*0.6;
+    }
+  }
+
+  function separar(a,b){
+    const dx=b.x-a.x, dy=b.y-a.y; const d=Math.hypot(dx,dy); const min=R_JOG*2;
+    if(d<min && d>0){
+      const nx=dx/d, ny=dy/d, o=(min-d)/2;
+      a.x-=nx*o; a.y-=ny*o; b.x+=nx*o; b.y+=ny*o;
+    }
+  }
+
+  function tentarChute(j, forca){
+    const dx=bola.x-j.x, dy=bola.y-j.y; const d=Math.hypot(dx,dy);
+    if(d < R_JOG+R_BOLA+10){
+      let dirx=j.dirx, diry=j.diry;
+      if(!dirx && !diry){ dirx=0; diry=(j.lado==='casa')?-1:1; }
+      const dd=Math.hypot(dirx,diry)||1;
+      bola.vx = dirx/dd*forca;
+      bola.vy = diry/dd*forca;
+      j.feliz = 0.25;
+    }
+  }
+
+  function quicarBordas(){
+    // laterais
+    if(bola.x < R_BOLA){ bola.x=R_BOLA; bola.vx=Math.abs(bola.vx)*0.6; }
+    if(bola.x > W-R_BOLA){ bola.x=W-R_BOLA; bola.vx=-Math.abs(bola.vx)*0.6; }
+    // topo/base — só quica fora da boca do gol
+    const naBoca = bola.x>golX0 && bola.x<golX1;
+    if(bola.y < R_BOLA && !naBoca){ bola.y=R_BOLA; bola.vy=Math.abs(bola.vy)*0.6; }
+    if(bola.y > H-R_BOLA && !naBoca){ bola.y=H-R_BOLA; bola.vy=-Math.abs(bola.vy)*0.6; }
+    // travas laterais do gol (postes)
+    if(bola.y < GOL_PROF || bola.y > H-GOL_PROF){
+      if(naBoca){
+        if(bola.x < golX0+R_BOLA){ bola.x=golX0+R_BOLA; bola.vx=Math.abs(bola.vx)*0.6; }
+        if(bola.x > golX1-R_BOLA){ bola.x=golX1-R_BOLA; bola.vx=-Math.abs(bola.vx)*0.6; }
+      }
+    }
+  }
+
+  function checarGol(){
+    const naBoca = bola.x>golX0 && bola.x<golX1;
+    if(naBoca && bola.y < 2){            // gol no topo -> ponto do gato (casa)
+      fazerGol('casa');
+    } else if(naBoca && bola.y > H-2){   // gol na base -> ponto do cachorro (fora)
+      fazerGol('fora');
+    }
+  }
+
+  function fazerGol(quem){
+    if(estado!=='jogando') return;
+    if(quem==='casa'){ golsCasa++; golTexto='GOOOL! '+ANIMAIS[meuAnimal].emoji; }
+    else { golsFora++; golTexto='Gol do '+ANIMAIS[oponenteAnimal].emoji+'...'; }
+    document.getElementById('golsCasa').textContent=golsCasa;
+    document.getElementById('golsFora').textContent=golsFora;
+    estado='gol'; golTimer = reduzMov?1.0:1.8;
+    soltarConfete();
+    for(const j of jogadores) if(j.lado===quem) j.feliz=2;
+  }
+
+  function soltarConfete(){
+    confetes=[];
+    const qtd = reduzMov?0:70;
+    const cores=['#FF8FA3','#FFD86B','#7CC954','#6CB7F0','#C792EA','#FFA94D'];
+    for(let i=0;i<qtd;i++){
+      confetes.push({
+        x:Math.random()*W, y:-10-Math.random()*H*0.4,
+        vx:(Math.random()-.5)*2, vy:2+Math.random()*3,
+        r:4+Math.random()*5, cor:cores[i%cores.length],
+        rot:Math.random()*6, vr:(Math.random()-.5)*0.4
+      });
+    }
+  }
+
+  function atualizarGol(dt){
+    golTimer -= dt;
+    for(const c of confetes){
+      c.x+=c.vx; c.y+=c.vy; c.vy+=0.05; c.rot+=c.vr;
+    }
+    if(golTimer<=0){
+      confetes=[];
+      if(tempoRestante<=0){ terminar(); return; }
+      estado='jogando'; resetarBola(); montarTimes();
+    }
+  }
+
+  function terminar(){
+    estado='fim';
+    if(modo==='host' && conn && conn.open){ conn.send({tipo:'fim', gc:golsCasa, gf:golsFora}); }
+    document.getElementById('hud').classList.add('escondida');
+    const tFim=document.getElementById('telaFim');
+    const titulo=document.getElementById('tituloFim');
+    const res=document.getElementById('resultadoFim');
+    const emoji=document.getElementById('emojiFim');
+    // No guest, "você" é o time de fora (base = adversário do host)
+    const souFora = (modo==='guest');
+    const meusGols = souFora ? golsFora : golsCasa;
+    const advGols  = souFora ? golsCasa : golsFora;
+    const meu=ANIMAIS[meuAnimal].emoji, op=ANIMAIS[oponenteAnimal].emoji;
+    if(meusGols>advGols){ titulo.textContent='Você venceu!'; emoji.textContent=meu+'🏆'; }
+    else if(advGols>meusGols){ titulo.textContent='O '+ANIMAIS[oponenteAnimal].nome+' venceu!'; emoji.textContent=op+'🏆'; }
+    else { titulo.textContent='Empate!'; emoji.textContent='🤝'; }
+    res.textContent=`${meu} ${meusGols}  ×  ${advGols} ${op}`;
+    tFim.classList.remove('escondida');
+  }
+
+  // ----- Desenho -----
+  function desenhar(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.save();
+    ctx.translate(offX,offY); ctx.scale(escala,escala);
+
+    desenharCampo();
+    // ordenar por y pra empilhar bonitinho
+    const ord=[...jogadores].sort((a,b)=>a.y-b.y);
+    let bolaDesenhada=false;
+    for(const j of ord){
+      if(!bolaDesenhada && bola.y < j.y){ desenharBola(); bolaDesenhada=true; }
+      desenharBicho(j);
+    }
+    if(!bolaDesenhada) desenharBola();
+
+    if(estado==='gol') desenharComemoracao();
+
+    ctx.restore();
+
+    if(estado==='jogando' && joy.ativo) desenharJoystick();
+  }
+
+  function desenharCampo(){
+    // grama listrada
+    const faixas=8, fh=H/faixas;
+    for(let i=0;i<faixas;i++){
+      ctx.fillStyle = i%2? '#7CC954':'#8FD968';
+      ctx.fillRect(0,i*fh,W,fh+1);
+    }
+    // linhas
+    ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=3;
+    ctx.strokeRect(MARGEM,GOL_PROF,W-MARGEM*2,H-GOL_PROF*2);
+    // meio
+    ctx.beginPath(); ctx.moveTo(MARGEM,H/2); ctx.lineTo(W-MARGEM,H/2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(W/2,H/2,52,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(W/2,H/2,4,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,.85)'; ctx.fill();
+    // áreas
+    const aw=GOL_LARG+50, ah=58, ax=(W-aw)/2;
+    ctx.strokeRect(ax,GOL_PROF,aw,ah);
+    ctx.strokeRect(ax,H-GOL_PROF-ah,aw,ah);
+    // gols (redinha)
+    desenharGol(0); desenharGol(1);
+  }
+
+  function desenharGol(base){
+    const y = base? H-GOL_PROF : 0;
+    const h = GOL_PROF;
+    const yy = base? H-GOL_PROF : 0;
+    ctx.save();
+    // fundo do gol
+    ctx.fillStyle='rgba(255,255,255,.55)';
+    ctx.fillRect(golX0,yy,GOL_LARG,h);
+    // rede
+    ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=1.2;
+    for(let x=golX0;x<=golX1;x+=12){ ctx.beginPath(); ctx.moveTo(x,yy); ctx.lineTo(x,yy+h); ctx.stroke(); }
+    for(let y2=yy;y2<=yy+h;y2+=8){ ctx.beginPath(); ctx.moveTo(golX0,y2); ctx.lineTo(golX1,y2); ctx.stroke(); }
+    // postes
+    ctx.fillStyle='#fff';
+    ctx.fillRect(golX0-4,yy,5,h); ctx.fillRect(golX1-1,yy,5,h);
+    ctx.fillRect(golX0-4, base?yy+h-4:yy, GOL_LARG+9, 5);
+    ctx.restore();
+  }
+
+  function desenharBola(){
+    const x=bola.x, y=bola.y, r=R_BOLA, ang=bola.ang||0;
+    ctx.save();
+    // sombra no chão
+    ctx.fillStyle='rgba(0,0,0,.22)';
+    ctx.beginPath(); ctx.ellipse(x,y+r*0.85,r*0.95,r*0.4,0,0,Math.PI*2); ctx.fill();
+
+    // esfera com volume (gradiente)
+    const g=ctx.createRadialGradient(x-r*0.35,y-r*0.4,r*0.15, x,y,r*1.15);
+    g.addColorStop(0,'#ffffff'); g.addColorStop(0.72,'#f0f0ef'); g.addColorStop(1,'#cdcabf');
+    ctx.fillStyle=g;
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+
+    // gomos pretos (recortados dentro da bola, girando com ela)
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.clip();
+    ctx.translate(x,y); ctx.rotate(ang);
+    ctx.fillStyle='#2b2b2b'; ctx.strokeStyle='#2b2b2b'; ctx.lineWidth=r*0.1; ctx.lineJoin='round';
+    const pc=r*0.4;
+    pentagono(0,0,pc,-Math.PI/2);              // pentágono central
+    for(let i=0;i<5;i++){
+      const a=-Math.PI/2 + i*2*Math.PI/5;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a)*pc, Math.sin(a)*pc);
+      ctx.lineTo(Math.cos(a)*r*1.4, Math.sin(a)*r*1.4);
+      ctx.stroke();
+      const am=-Math.PI/2 + (i+0.5)*2*Math.PI/5;   // pentágonos da borda
+      pentagono(Math.cos(am)*r*1.12, Math.sin(am)*r*1.12, r*0.46, am+Math.PI);
+    }
+    ctx.restore();
+
+    // contorno + brilho de luz
+    ctx.strokeStyle='#bdb6a8'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.5)';
+    ctx.beginPath(); ctx.ellipse(x-r*0.36,y-r*0.42,r*0.3,r*0.18,-0.5,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+  function pentagono(cx,cy,rad,rot){
+    ctx.beginPath();
+    for(let i=0;i<5;i++){
+      const a=rot+i*2*Math.PI/5;
+      ctx[i?'lineTo':'moveTo'](cx+Math.cos(a)*rad, cy+Math.sin(a)*rad);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+
+  function desenharBicho(j){
+    const a = ANIMAIS[j.animal];
+    const cor=a.cor, corE=a.corE;
+    const r=R_JOG;
+    const fechado = j.feliz>0;
+
+    const t = performance.now();
+    const speed = Math.hypot(j.vx, j.vy);
+    const andando = speed > 0.4;
+    const passo = andando ? Math.sin(t/90) : 0;
+    const bob = andando ? Math.abs(Math.sin(t/90))*1.4 : 0;
+    const pulo = fechado ? Math.abs(Math.sin(t/90))*7 : 0;
+
+    const x = j.x;
+    const baseY = j.y - pulo;     // "pés" no chão
+    const topo  = baseY - bob;    // corpo balança ao andar
+
+    ctx.save();
+    ctx.lineJoin='round';
+
+    // sombra
+    ctx.fillStyle='rgba(0,0,0,.18)';
+    ctx.beginPath(); ctx.ellipse(x, baseY + r*1.15, r*0.85, r*0.34, 0,0,Math.PI*2); ctx.fill();
+
+    // rabo (atrás)
+    desenharRabo(a, x, topo, r, t);
+
+    // perninhas
+    ctx.fillStyle=cor; ctx.strokeStyle=corE; ctx.lineWidth=2;
+    const footY = baseY + r*0.95;
+    for(const s of [-1,1]){
+      const off = andando ? (s<0?passo:-passo)*3 : 0;
+      ctx.beginPath();
+      ctx.ellipse(x + s*r*0.42, footY + off, r*0.26, r*0.32, 0,0,Math.PI*2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // corpo
+    const bcy = topo + r*0.4;
+    ctx.fillStyle=cor; ctx.strokeStyle=corE; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.ellipse(x, bcy, r*0.72, r*0.72, 0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=CREME;
+    ctx.beginPath(); ctx.ellipse(x, bcy + r*0.12, r*0.42, r*0.46, 0,0,Math.PI*2); ctx.fill();
+
+    // bracinhos
+    ctx.fillStyle=cor; ctx.strokeStyle=corE; ctx.lineWidth=2;
+    for(const s of [-1,1]){
+      const ay = fechado ? bcy - r*0.4 : bcy + r*0.05;
+      ctx.beginPath();
+      ctx.ellipse(x + s*r*0.72, ay, r*0.2, r*0.27, s*0.3, 0, Math.PI*2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // cabeça
+    const hx=x, hy=topo - r*0.55, hr=r*0.95;
+    desenharOrelhas(a, hx, hy, hr);
+    ctx.fillStyle=cor; ctx.strokeStyle=corE; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(hx,hy,hr,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    desenharMarca(a, hx, hy, hr);
+    desenharRosto(a, hx, hy, hr, fechado);
+
+    // bochechas
+    if(a.focinho!=='sapo' && a.focinho!=='porco' && a.focinho!=='preguica'){
+      ctx.fillStyle=ROSA; ctx.globalAlpha=.5;
+      for(const s of [-1,1]){ ctx.beginPath(); ctx.arc(hx+s*hr*0.62, hy+hr*0.3, hr*0.14,0,Math.PI*2); ctx.fill(); }
+      ctx.globalAlpha=1;
+    }
+
+    // estrela do capitão
+    if(j.isVoce){
+      const cima = a.orelha==='coelho' ? hr*2.0 : hr+8;
+      ctx.fillStyle='#FFD86B'; ctx.strokeStyle='#E0A93A'; ctx.lineWidth=1.5;
+      desenharEstrela(hx, hy - cima, 5, 6, 3);
+    }
+    ctx.restore();
+  }
+
+  function desenharRabo(a, x, topo, r, t){
+    const cor=a.cor, corE=a.corE;
+    ctx.save(); ctx.lineCap='round';
+    switch(a.rabo){
+      case 'gato':{
+        const sw=Math.sin(t/250)*8;
+        ctx.strokeStyle=cor; ctx.lineWidth=r*0.3;
+        ctx.beginPath();
+        ctx.moveTo(x+r*0.45,topo+r*0.7);
+        ctx.quadraticCurveTo(x+r*1.35,topo+r*0.3, x+r*1.1+sw,topo-r*0.55);
+        ctx.stroke();
+        break;
+      }
+      case 'curto':{
+        const sw=Math.sin(t/110)*6;
+        ctx.strokeStyle=cor; ctx.lineWidth=r*0.32;
+        ctx.beginPath();
+        ctx.moveTo(x+r*0.5,topo+r*0.55);
+        ctx.quadraticCurveTo(x+r*1.0,topo+r*0.15, x+r*0.9,topo-r*0.25+sw);
+        ctx.stroke();
+        break;
+      }
+      case 'felpudo':{
+        const sw=Math.sin(t/240)*7;
+        ctx.strokeStyle=cor; ctx.lineWidth=r*0.5;
+        ctx.beginPath();
+        ctx.moveTo(x+r*0.4,topo+r*0.6);
+        ctx.quadraticCurveTo(x+r*1.5,topo+r*0.55, x+r*1.25+sw,topo-r*0.35);
+        ctx.stroke();
+        ctx.strokeStyle='#FFF6E9'; ctx.lineWidth=r*0.4;
+        ctx.beginPath();
+        ctx.moveTo(x+r*1.32+sw,topo-r*0.1); ctx.lineTo(x+r*1.25+sw,topo-r*0.38);
+        ctx.stroke();
+        break;
+      }
+      case 'esquilo':{
+        const sw=Math.sin(t/240)*5;
+        ctx.strokeStyle=cor; ctx.lineWidth=r*0.62;
+        ctx.beginPath();
+        ctx.moveTo(x+r*0.5,topo+r*0.7);
+        ctx.quadraticCurveTo(x+r*1.7,topo+r*0.1, x+r*1.0+sw,topo-r*1.15);
+        ctx.stroke();
+        ctx.strokeStyle='rgba(255,255,255,.3)'; ctx.lineWidth=r*0.22;
+        ctx.beginPath();
+        ctx.moveTo(x+r*0.65,topo+r*0.5);
+        ctx.quadraticCurveTo(x+r*1.5,topo, x+r*0.95+sw,topo-r*1.0);
+        ctx.stroke();
+        break;
+      }
+      case 'pompom':{
+        ctx.fillStyle='#fff'; ctx.strokeStyle=corE; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.arc(x+r*0.85,topo+r*0.5,r*0.28,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        break;
+      }
+      case 'mola':{
+        ctx.strokeStyle=corE; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.arc(x+r*0.9,topo+r*0.35,r*0.2,Math.PI*0.5,Math.PI*2.3); ctx.stroke();
+        break;
+      }
+    }
+    ctx.lineCap='butt'; ctx.restore();
+  }
+
+  function desenharOrelhas(a, hx, hy, hr){
+    const cor=a.cor, corE=a.corE, corOr=a.corOrelha||cor;
+    ctx.save();
+    switch(a.orelha){
+      case 'gato':
+        for(const s of [-1,1]){
+          ctx.fillStyle=cor; ctx.strokeStyle=corE; ctx.lineWidth=2;
+          ctx.beginPath();
+          ctx.moveTo(hx+s*hr*0.75,hy-hr*0.45);
+          ctx.lineTo(hx+s*hr*0.5, hy-hr*1.45);
+          ctx.lineTo(hx+s*hr*0.05,hy-hr*0.55);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle=ROSA;
+          ctx.beginPath();
+          ctx.moveTo(hx+s*hr*0.55,hy-hr*0.55);
+          ctx.lineTo(hx+s*hr*0.45,hy-hr*1.05);
+          ctx.lineTo(hx+s*hr*0.22,hy-hr*0.6);
+          ctx.closePath(); ctx.fill();
+        }
+        break;
+      case 'cachorro':
+        ctx.fillStyle=corE;
+        for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(hx+s*hr*0.9,hy+hr*0.05,hr*0.42,hr*0.78,s*0.4,0,Math.PI*2); ctx.fill(); }
+        break;
+      case 'coelho':
+        for(const s of [-1,1]){
+          ctx.fillStyle=cor; ctx.strokeStyle=corE; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.ellipse(hx+s*hr*0.4,hy-hr*1.35,hr*0.26,hr*0.95,s*0.12,0,Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle=ROSA;
+          ctx.beginPath(); ctx.ellipse(hx+s*hr*0.4,hy-hr*1.35,hr*0.12,hr*0.68,s*0.12,0,Math.PI*2); ctx.fill();
+        }
+        break;
+      case 'redonda':
+        for(const s of [-1,1]){
+          ctx.fillStyle=corOr; ctx.strokeStyle=corE; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.arc(hx+s*hr*0.72,hy-hr*0.78,hr*0.42,0,Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = corOr==='#3a3a3a' ? '#5a5a5a' : ROSA;
+          ctx.beginPath(); ctx.arc(hx+s*hr*0.72,hy-hr*0.78,hr*0.2,0,Math.PI*2); ctx.fill();
+        }
+        break;
+      case 'porco':
+        for(const s of [-1,1]){
+          ctx.fillStyle=cor; ctx.strokeStyle=corE; ctx.lineWidth=2;
+          ctx.beginPath();
+          ctx.moveTo(hx+s*hr*0.35,hy-hr*0.95);
+          ctx.lineTo(hx+s*hr*0.92,hy-hr*0.7);
+          ctx.lineTo(hx+s*hr*0.62,hy-hr*0.3);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        break;
+      case 'macaco':
+        for(const s of [-1,1]){
+          ctx.fillStyle=cor; ctx.strokeStyle=corE; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.arc(hx+s*hr*0.98, hy, hr*0.4, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle=CREME;
+          ctx.beginPath(); ctx.arc(hx+s*hr*0.98, hy, hr*0.22, 0, Math.PI*2); ctx.fill();
+        }
+        break;
+      case 'elefante':
+        for(const s of [-1,1]){
+          ctx.fillStyle=cor; ctx.strokeStyle=corE; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.ellipse(hx+s*hr*0.95, hy+hr*0.05, hr*0.62, hr*0.7, s*0.2, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle=ROSA; ctx.globalAlpha=.5;
+          ctx.beginPath(); ctx.ellipse(hx+s*hr*0.92, hy+hr*0.08, hr*0.36, hr*0.46, s*0.2, 0, Math.PI*2); ctx.fill();
+          ctx.globalAlpha=1;
+        }
+        break;
+      case 'hipo':
+        for(const s of [-1,1]){
+          ctx.fillStyle=cor; ctx.strokeStyle=corE; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.ellipse(hx+s*hr*0.62, hy-hr*0.78, hr*0.2, hr*0.26, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle=ROSA;
+          ctx.beginPath(); ctx.arc(hx+s*hr*0.62, hy-hr*0.78, hr*0.09, 0, Math.PI*2); ctx.fill();
+        }
+        break;
+      case 'leao':
+        // juba (raios ao redor da cabeça)
+        ctx.fillStyle=corE;
+        for(let i=0;i<12;i++){
+          const ang=i*Math.PI/6;
+          ctx.beginPath(); ctx.arc(hx+Math.cos(ang)*hr*1.02, hy+Math.sin(ang)*hr*1.02, hr*0.34, 0, Math.PI*2); ctx.fill();
+        }
+        // orelhinhas redondas
+        for(const s of [-1,1]){
+          ctx.fillStyle=cor; ctx.strokeStyle=corE; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.arc(hx+s*hr*0.66, hy-hr*0.72, hr*0.26, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle=ROSA;
+          ctx.beginPath(); ctx.arc(hx+s*hr*0.66, hy-hr*0.72, hr*0.12, 0, Math.PI*2); ctx.fill();
+        }
+        break;
+    }
+    ctx.restore();
+  }
+
+  function desenharMarca(a, hx, hy, hr){
+    ctx.save();
+    if(a.marca==='tabby'){
+      ctx.strokeStyle=a.corE; ctx.lineWidth=2; ctx.lineCap='round';
+      for(const s of [-1,0,1]){ ctx.beginPath(); ctx.moveTo(hx+s*hr*0.2,hy-hr*0.85); ctx.lineTo(hx+s*hr*0.2,hy-hr*0.55); ctx.stroke(); }
+      ctx.lineCap='butt';
+    } else if(a.marca==='mancha'){
+      ctx.fillStyle=a.corE;
+      ctx.beginPath(); ctx.arc(hx-hr*0.35,hy-hr*0.05,hr*0.36,0,Math.PI*2); ctx.fill();
+    } else if(a.marca==='panda'){
+      ctx.fillStyle='#2f2f2f';
+      for(const s of [-1,1]){
+        ctx.save(); ctx.translate(hx+s*hr*0.4, hy-hr*0.02); ctx.rotate(s*0.32);
+        ctx.beginPath(); ctx.ellipse(0,0,hr*0.26,hr*0.4,0,0,Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  function desenharOlhos(a, hx, hy, hr, fechado){
+    const ox = hr*0.36;
+    if(a.olhosAlto){ // sapo: olhos saltados no topo
+      const oy = hy - hr*0.62;
+      for(const s of [-1,1]){
+        ctx.fillStyle=a.cor; ctx.strokeStyle=a.corE; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(hx+s*hr*0.42,oy,hr*0.4,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(hx+s*hr*0.42,oy,hr*0.26,0,Math.PI*2); ctx.fill();
+        if(fechado){ ctx.strokeStyle='#3a2a1a'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.arc(hx+s*hr*0.42,oy,hr*0.16,1.15*Math.PI,1.85*Math.PI); ctx.stroke(); }
+        else { ctx.fillStyle='#3a2a1a'; ctx.beginPath(); ctx.arc(hx+s*hr*0.42,oy+hr*0.03,hr*0.13,0,Math.PI*2); ctx.fill(); }
+      }
+      return;
+    }
+    const oy = hy - hr*0.05;
+    if(a.marca==='panda'){ // olhos brancos grandes sobre as olheiras
+      for(const s of [-1,1]){
+        const ex=hx+s*hr*0.4, ey=hy-hr*0.02;
+        ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(ex,ey,hr*0.17,0,Math.PI*2); ctx.fill();
+        if(!fechado){
+          ctx.fillStyle='#2a2018'; ctx.beginPath(); ctx.arc(ex,ey+hr*0.02,hr*0.115,0,Math.PI*2); ctx.fill();
+          ctx.fillStyle='#fff';
+          ctx.beginPath(); ctx.arc(ex+hr*0.05,ey-hr*0.03,hr*0.05,0,Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.arc(ex-hr*0.04,ey+hr*0.06,hr*0.025,0,Math.PI*2); ctx.fill();
+        } else {
+          ctx.strokeStyle='#2a2018'; ctx.lineWidth=2.4; ctx.lineCap='round';
+          ctx.beginPath(); ctx.arc(ex,ey,hr*0.12,1.15*Math.PI,1.85*Math.PI); ctx.stroke(); ctx.lineCap='butt';
+        }
+      }
+      return;
+    }
+    ctx.fillStyle='#3a2a1a'; ctx.strokeStyle='#3a2a1a';
+    if(fechado){
+      ctx.lineWidth=2.2;
+      for(const s of [-1,1]){ ctx.beginPath(); ctx.arc(hx+s*ox,oy,hr*0.2,1.15*Math.PI,1.85*Math.PI); ctx.stroke(); }
+    } else {
+      for(const s of [-1,1]){ ctx.beginPath(); ctx.arc(hx+s*ox,oy,hr*0.18,0,Math.PI*2); ctx.fill(); }
+      ctx.fillStyle='#fff';
+      for(const s of [-1,1]){ ctx.beginPath(); ctx.arc(hx+s*ox+hr*0.06,oy-hr*0.06,hr*0.06,0,Math.PI*2); ctx.fill(); }
+    }
+  }
+
+  function desenharRosto(a, hx, hy, hr, fechado){
+    const f=a.focinho;
+
+    if(f==='preguica'){
+      // máscara clara grande
+      ctx.fillStyle=CREME;
+      ctx.beginPath(); ctx.ellipse(hx,hy+hr*0.06,hr*0.82,hr*0.8,0,0,Math.PI*2); ctx.fill();
+      // anéis marrom-avermelhados ao redor dos olhos
+      ctx.fillStyle='#A65E33';
+      for(const s of [-1,1]){
+        ctx.save(); ctx.translate(hx+s*hr*0.4, hy+hr*0.04); ctx.rotate(-s*0.5);
+        ctx.beginPath(); ctx.ellipse(0,0,hr*0.27,hr*0.44,0,0,Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
+      // olhos grandes pretos
+      for(const s of [-1,1]){
+        if(fechado){
+          ctx.strokeStyle='#2a2018'; ctx.lineWidth=2.5; ctx.lineCap='round';
+          ctx.beginPath(); ctx.arc(hx+s*hr*0.4,hy+hr*0.05,hr*0.16,1.15*Math.PI,1.85*Math.PI); ctx.stroke();
+          ctx.lineCap='butt';
+        } else {
+          ctx.fillStyle='#2a2018';
+          ctx.beginPath(); ctx.arc(hx+s*hr*0.4,hy+hr*0.05,hr*0.17,0,Math.PI*2); ctx.fill();
+          ctx.fillStyle='#fff';
+          ctx.beginPath(); ctx.arc(hx+s*hr*0.4+hr*0.05,hy-hr*0.01,hr*0.06,0,Math.PI*2); ctx.fill();
+        }
+      }
+      // narigão preto
+      ctx.fillStyle='#2a2018';
+      ctx.beginPath(); ctx.ellipse(hx,hy+hr*0.3,hr*0.16,hr*0.2,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.4)';
+      ctx.beginPath(); ctx.arc(hx-hr*0.05,hy+hr*0.24,hr*0.05,0,Math.PI*2); ctx.fill();
+      // sorrisinho
+      ctx.strokeStyle='#7a4a2a'; ctx.lineWidth=1.4; ctx.lineCap='round';
+      ctx.beginPath(); ctx.arc(hx,hy+hr*0.44,hr*0.14,0.1*Math.PI,0.9*Math.PI); ctx.stroke();
+      ctx.lineCap='butt';
+      return;
+    }
+
+    // focinho/queixo claro
+    if(f==='gato'||f==='raposa'||f==='esquilo'){
+      ctx.fillStyle=CREME; ctx.beginPath(); ctx.ellipse(hx,hy+hr*0.32,hr*0.6,hr*0.46,0,0,Math.PI*2); ctx.fill();
+    } else if(f==='cachorro'){
+      ctx.fillStyle=CREME; ctx.beginPath(); ctx.ellipse(hx,hy+hr*0.4,hr*0.56,hr*0.48,0,0,Math.PI*2); ctx.fill();
+    } else if(f==='macaco'){
+      ctx.fillStyle=CREME; ctx.beginPath(); ctx.ellipse(hx,hy+hr*0.2,hr*0.66,hr*0.62,0,0,Math.PI*2); ctx.fill();
+    } else if(f==='leao'){
+      ctx.fillStyle=CREME; ctx.beginPath(); ctx.ellipse(hx,hy+hr*0.28,hr*0.62,hr*0.52,0,0,Math.PI*2); ctx.fill();
+    } else if(f==='hipo'){
+      ctx.fillStyle='#C8B2D6'; ctx.beginPath(); ctx.ellipse(hx,hy+hr*0.45,hr*0.72,hr*0.5,0,0,Math.PI*2); ctx.fill();
+    }
+
+    desenharOlhos(a, hx, hy, hr, fechado);
+
+    if(f==='gato'||f==='raposa'){
+      const nx=hx, ny=hy+hr*0.2;
+      ctx.fillStyle = f==='raposa' ? '#3a2a1a' : ROSA;
+      ctx.beginPath(); ctx.moveTo(nx-hr*0.1,ny); ctx.lineTo(nx+hr*0.1,ny); ctx.lineTo(nx,ny+hr*0.13); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='#3a2a1a'; ctx.lineWidth=1.3;
+      ctx.beginPath();
+      ctx.moveTo(nx,ny+hr*0.13); ctx.lineTo(nx,ny+hr*0.24);
+      ctx.arc(nx-hr*0.12,ny+hr*0.24,hr*0.12,0,Math.PI*0.5);
+      ctx.moveTo(nx,ny+hr*0.24);
+      ctx.arc(nx+hr*0.12,ny+hr*0.24,hr*0.12,Math.PI*0.5,Math.PI);
+      ctx.stroke();
+      ctx.strokeStyle='rgba(80,55,30,.5)'; ctx.lineWidth=1; ctx.lineCap='round';
+      for(const s of [-1,1]) for(const dy of [-hr*0.06,hr*0.12]){
+        ctx.beginPath(); ctx.moveTo(hx+s*hr*0.3,hy+hr*0.2+dy*0.3); ctx.lineTo(hx+s*hr*1.0,hy+hr*0.05+dy); ctx.stroke();
+      }
+      ctx.lineCap='butt';
+    } else if(f==='cachorro'||f==='urso'){
+      const nx=hx, ny=hy+hr*(f==='cachorro'?0.26:0.18);
+      ctx.fillStyle='#2a2018';
+      if(f==='urso'){ ctx.beginPath(); ctx.ellipse(nx,ny,hr*0.16,hr*0.12,0,0,Math.PI*2); ctx.fill(); }
+      else { ctx.beginPath(); ctx.arc(nx,ny,hr*0.13,0,Math.PI*2); ctx.fill(); }
+      ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(nx-hr*0.04,ny-hr*0.04,hr*0.04,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#3a2a1a'; ctx.lineWidth=1.3;
+      ctx.beginPath();
+      ctx.moveTo(nx,ny+hr*0.12); ctx.lineTo(nx,ny+hr*0.24);
+      ctx.arc(nx-hr*0.12,ny+hr*0.24,hr*0.12,0,Math.PI*0.5);
+      ctx.moveTo(nx,ny+hr*0.24);
+      ctx.arc(nx+hr*0.12,ny+hr*0.24,hr*0.12,Math.PI*0.5,Math.PI);
+      ctx.stroke();
+      if(f==='cachorro' && !fechado){
+        ctx.fillStyle=ROSA; ctx.strokeStyle=a.corE; ctx.lineWidth=1;
+        ctx.beginPath(); ctx.ellipse(nx,ny+hr*0.42,hr*0.13,hr*0.2,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      }
+    } else if(f==='coelho'){
+      const nx=hx, ny=hy+hr*0.16;
+      ctx.fillStyle=ROSA;
+      ctx.beginPath(); ctx.moveTo(nx-hr*0.08,ny); ctx.lineTo(nx+hr*0.08,ny); ctx.lineTo(nx,ny+hr*0.08); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='#3a2a1a'; ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.moveTo(nx,ny+hr*0.08); ctx.lineTo(nx,ny+hr*0.2); ctx.stroke();
+      ctx.fillStyle='#fff'; ctx.strokeStyle='#d9d2c4'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.rect(nx-hr*0.1,ny+hr*0.2,hr*0.09,hr*0.16); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.rect(nx+hr*0.01,ny+hr*0.2,hr*0.09,hr*0.16); ctx.fill(); ctx.stroke();
+    } else if(f==='porco'){
+      const nx=hx, ny=hy+hr*0.28;
+      ctx.fillStyle='#F2A0B0'; ctx.strokeStyle=a.corE; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.ellipse(nx,ny,hr*0.3,hr*0.22,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#C76B7E';
+      ctx.beginPath(); ctx.ellipse(nx-hr*0.1,ny,hr*0.05,hr*0.09,0,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(nx+hr*0.1,ny,hr*0.05,hr*0.09,0,0,Math.PI*2); ctx.fill();
+    } else if(f==='esquilo'){
+      const nx=hx, ny=hy+hr*0.15;
+      ctx.fillStyle='#3a2a1a';
+      ctx.beginPath(); ctx.arc(nx,ny,hr*0.09,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#3a2a1a'; ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.moveTo(nx,ny+hr*0.09); ctx.lineTo(nx,ny+hr*0.2); ctx.stroke();
+      ctx.fillStyle='#fff'; ctx.strokeStyle='#d9d2c4'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.rect(nx-hr*0.09,ny+hr*0.2,hr*0.08,hr*0.15); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.rect(nx+hr*0.01,ny+hr*0.2,hr*0.08,hr*0.15); ctx.fill(); ctx.stroke();
+    } else if(f==='panda'){
+      const nx=hx, ny=hy+hr*0.34;
+      ctx.fillStyle='#2a2018';
+      ctx.beginPath();
+      ctx.moveTo(nx,ny-hr*0.04);
+      ctx.bezierCurveTo(nx+hr*0.12,ny-hr*0.12, nx+hr*0.13,ny+hr*0.06, nx,ny+hr*0.1);
+      ctx.bezierCurveTo(nx-hr*0.13,ny+hr*0.06, nx-hr*0.12,ny-hr*0.12, nx,ny-hr*0.04);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='#2a2018'; ctx.lineWidth=1.4; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(nx,ny+hr*0.1); ctx.lineTo(nx,ny+hr*0.22);
+      ctx.arc(nx-hr*0.11,ny+hr*0.22,hr*0.11,0,Math.PI*0.5);
+      ctx.moveTo(nx,ny+hr*0.22);
+      ctx.arc(nx+hr*0.11,ny+hr*0.22,hr*0.11,Math.PI*0.5,Math.PI);
+      ctx.stroke(); ctx.lineCap='butt';
+    } else if(f==='macaco'){
+      const nx=hx, ny=hy+hr*0.3;
+      ctx.fillStyle='#5a3a22';
+      ctx.beginPath(); ctx.ellipse(nx-hr*0.09,ny,hr*0.045,hr*0.075,0.4,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(nx+hr*0.09,ny,hr*0.045,hr*0.075,-0.4,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#7a4a2a'; ctx.lineWidth=1.6; ctx.lineCap='round';
+      ctx.beginPath(); ctx.arc(nx,ny+hr*0.1,hr*0.24,0.12*Math.PI,0.88*Math.PI); ctx.stroke(); ctx.lineCap='butt';
+    } else if(f==='elefante'){
+      // tromba descendo do meio da cara
+      ctx.fillStyle=a.cor; ctx.strokeStyle=a.corE; ctx.lineWidth=2; ctx.lineJoin='round';
+      ctx.beginPath();
+      ctx.moveTo(hx-hr*0.16, hy+hr*0.1);
+      ctx.quadraticCurveTo(hx-hr*0.18, hy+hr*0.75, hx-hr*0.34, hy+hr*1.0);
+      ctx.quadraticCurveTo(hx, hy+hr*1.2, hx+hr*0.1, hy+hr*0.95);
+      ctx.quadraticCurveTo(hx+hr*0.18, hy+hr*0.6, hx+hr*0.16, hy+hr*0.1);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // aneizinhos da tromba
+      ctx.strokeStyle=a.corE; ctx.lineWidth=1.2;
+      for(const yy of [0.5,0.72]){
+        ctx.beginPath(); ctx.moveTo(hx-hr*0.16,hy+hr*yy); ctx.lineTo(hx+hr*0.16,hy+hr*yy); ctx.stroke();
+      }
+    } else if(f==='hipo'){
+      const nx=hx, ny=hy+hr*0.42;
+      // narinas grandes
+      ctx.fillStyle='#7A6488';
+      ctx.beginPath(); ctx.ellipse(nx-hr*0.26,ny,hr*0.1,hr*0.13,0,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(nx+hr*0.26,ny,hr*0.1,hr*0.13,0,0,Math.PI*2); ctx.fill();
+      // boca larga
+      ctx.strokeStyle='#8E76A0'; ctx.lineWidth=1.8; ctx.lineCap='round';
+      ctx.beginPath(); ctx.arc(nx,ny+hr*0.2,hr*0.4,0.12*Math.PI,0.88*Math.PI); ctx.stroke(); ctx.lineCap='butt';
+    } else if(f==='leao'){
+      const nx=hx, ny=hy+hr*0.22;
+      ctx.fillStyle='#7a4a2a';
+      ctx.beginPath();
+      ctx.moveTo(nx-hr*0.11,ny); ctx.lineTo(nx+hr*0.11,ny); ctx.lineTo(nx,ny+hr*0.13); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='#7a4a2a'; ctx.lineWidth=1.4;
+      ctx.beginPath();
+      ctx.moveTo(nx,ny+hr*0.13); ctx.lineTo(nx,ny+hr*0.26);
+      ctx.arc(nx-hr*0.13,ny+hr*0.26,hr*0.13,0,Math.PI*0.5);
+      ctx.moveTo(nx,ny+hr*0.26);
+      ctx.arc(nx+hr*0.13,ny+hr*0.26,hr*0.13,Math.PI*0.5,Math.PI);
+      ctx.stroke();
+    } else if(f==='sapo'){
+      ctx.strokeStyle='#3a2a1a'; ctx.lineWidth=2; ctx.lineCap='round';
+      ctx.beginPath(); ctx.arc(hx,hy+hr*0.05,hr*0.55,0.12*Math.PI,0.88*Math.PI); ctx.stroke();
+      ctx.lineCap='butt';
+      ctx.fillStyle='#3a2a1a';
+      ctx.beginPath(); ctx.arc(hx-hr*0.12,hy-hr*0.05,hr*0.04,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(hx+hr*0.12,hy-hr*0.05,hr*0.04,0,Math.PI*2); ctx.fill();
+    }
+  }
+
+  function desenharEstrela(cx,cy,p,re,ri){
+    ctx.beginPath();
+    for(let i=0;i<p*2;i++){
+      const ang=(Math.PI/p)*i - Math.PI/2;
+      const rr=i%2?ri:re;
+      ctx[i?'lineTo':'moveTo'](cx+Math.cos(ang)*rr, cy+Math.sin(ang)*rr);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+
+  function desenharComemoracao(){
+    for(const c of confetes){
+      ctx.save();
+      ctx.translate(c.x,c.y); ctx.rotate(c.rot);
+      ctx.fillStyle=c.cor;
+      ctx.fillRect(-c.r/2,-c.r/2,c.r,c.r*1.6);
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    const s=1+Math.sin(performance.now()/120)*0.06;
+    ctx.translate(W/2,H/2); ctx.scale(s,s);
+    ctx.font='800 46px Baloo 2, Comic Sans MS, sans-serif';
+    ctx.lineWidth=8; ctx.strokeStyle='#fff'; ctx.strokeText(golTexto,0,0);
+    ctx.fillStyle='#FF7A3D'; ctx.fillText(golTexto,0,0);
+    ctx.restore();
+  }
+
+  function desenharJoystick(){
+    // desenhado em coords de TELA (fora do scale)
+    const ox=joy.ox, oy=joy.oy, raio=60*escala;
+    ctx.save();
+    ctx.globalAlpha=.35;
+    ctx.fillStyle='#fff';
+    ctx.beginPath(); ctx.arc(ox,oy,raio,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=.7;
+    ctx.fillStyle='#6a4a1a';
+    ctx.beginPath(); ctx.arc(ox+joy.dx*raio, oy+joy.dy*raio, raio*0.45,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function getC(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+  // ----- Loop -----
+  function loop(t){
+    const dt = Math.min(0.05,(t-lastTime)/1000)||0; lastTime=t;
+
+    if(modo==='guest'){
+      if(estado==='jogando' && conn && conn.open){
+        const inp=direcaoInput();
+        conn.send({tipo:'input', dx:+inp.dx.toFixed(2), dy:+inp.dy.toFixed(2), chute:(teclas['chute']||chuteTouch)});
+        chuteTouch=false;
+      }
+      // anima confete localmente durante a comemoração
+      if(estado==='gol'){
+        if(estado!==estadoGuestAnt) soltarConfete();
+        for(const c of confetes){ c.x+=c.vx; c.y+=c.vy; c.vy+=0.05; c.rot+=c.vr; }
+      } else if(confetes.length){ confetes=[]; }
+      estadoGuestAnt=estado;
+      desenhar();
+      requestAnimationFrame(loop);
+      return;
+    }
+
+    if(estado==='jogando'){
+      atualizar(dt);
+      tempoRestante -= dt;
+      if(tempoRestante<=0){ tempoRestante=0; if(estado==='jogando'){ estado='gol'; golTimer=0.1; } }
+      document.getElementById('tempo').textContent=Math.ceil(tempoRestante);
+      if(modo==='host'){ netAcc+=dt; if(netAcc>=1/30){ netAcc=0; enviarEstado(); } }
+    } else if(estado==='gol'){
+      atualizarGol(dt);
+      if(modo==='host') enviarEstado();
+    }
+    desenhar();
+    requestAnimationFrame(loop);
+  }
+
+  // ----- Rede: enviar/receber estado -----
+  function enviarEstado(){
+    if(!conn || !conn.open) return;
+    conn.send({
+      tipo:'state',
+      j: jogadores.map(o=>({x:Math.round(o.x), y:Math.round(o.y), vx:+o.vx.toFixed(1), vy:+o.vy.toFixed(1), an:o.animal, ld:o.lado, pp:o.papel, fz:o.feliz>0?1:0})),
+      bx:Math.round(bola.x), by:Math.round(bola.y), ba:+(bola.ang||0).toFixed(2),
+      gc:golsCasa, gf:golsFora, tr:Math.ceil(tempoRestante), es:estado, gt:golTexto
+    });
+  }
+
+  function aplicarSnapshot(d){
+    jogadores = d.j.map(o=>({
+      x:o.x, y:o.y, vx:o.vx, vy:o.vy, animal:o.an, lado:o.ld, papel:o.pp,
+      feliz:o.fz?0.5:0, dirx:0, diry:0,
+      isVoce: (o.ld==='fora' && o.pp==='atacante')   // no guest, "você" é o atacante de fora
+    }));
+    bola.x=d.bx; bola.y=d.by; bola.ang=d.ba;
+    golsCasa=d.gc; golsFora=d.gf; golTexto=d.gt; estado=d.es;
+    document.getElementById('golsCasa').textContent=golsCasa;
+    document.getElementById('golsFora').textContent=golsFora;
+    document.getElementById('tempo').textContent=d.tr;
+  }
+
+  // ----- Tamanho / responsivo -----
+  function redimensionar(){
+    const margem=18;
+    const maxW=innerWidth-margem*2, maxH=innerHeight-margem*2;
+    const r=Math.min(maxW/W, maxH/H);
+    const dpr=Math.min(devicePixelRatio||1,2);
+    cv.style.width=(W*r)+'px'; cv.style.height=(H*r)+'px';
+    cv.width=Math.round(W*r*dpr); cv.height=Math.round(H*r*dpr);
+    escala=r*dpr; offX=0; offY=0;
+    // joystick coords usam pixels do canvas:
+  }
+  addEventListener('resize', redimensionar);
+
+  // ----- Seleção de bichinhos -----
+  function montarGrade(){
+    const g=document.getElementById('gradeAnimais'); g.innerHTML='';
+    for(const id of IDS_ANIMAIS){
+      const a=ANIMAIS[id];
+      const b=document.createElement('button');
+      b.className='opAnimal'+(id===meuAnimal?' sel':'');
+      b.innerHTML='<span class="em">'+a.emoji+'</span><span class="nm">'+a.nome+'</span>';
+      b.addEventListener('click', ()=>escolherAnimal(id));
+      g.appendChild(b);
+    }
+  }
+  function escolherAnimal(id){
+    meuAnimal=id;
+    if(oponenteAnimal===id) sortearOponente();
+    montarGrade(); atualizarConfronto();
+  }
+  function sortearOponente(){
+    const outros=IDS_ANIMAIS.filter(i=>i!==meuAnimal);
+    oponenteAnimal=outros[Math.floor(Math.random()*outros.length)];
+    atualizarConfronto();
+  }
+  function atualizarConfronto(){
+    document.getElementById('confMeu').textContent=ANIMAIS[meuAnimal].emoji;
+    document.getElementById('confOp').textContent=ANIMAIS[oponenteAnimal].emoji;
+  }
+
+  // ----- Começar / reiniciar -----
+  function iniciarPartida(){
+    modo='solo'; encerrarPeer();
+    golsCasa=0; golsFora=0; tempoRestante=90;
+    document.getElementById('golsCasa').textContent=0;
+    document.getElementById('golsFora').textContent=0;
+    document.getElementById('tempo').textContent=90;
+    document.getElementById('escudoCasa').textContent=ANIMAIS[meuAnimal].emoji;
+    document.getElementById('escudoFora').textContent=ANIMAIS[oponenteAnimal].emoji;
+    montarTimes(); resetarBola(); confetes=[];
+    document.getElementById('telaInicio').classList.add('escondida');
+    document.getElementById('telaFim').classList.add('escondida');
+    document.getElementById('hud').classList.remove('escondida');
+    estado='jogando';
+  }
+
+  let estadoAntesPausa = 'jogando';
+  function abrirPausa(){
+    if(estado!=='jogando' && estado!=='gol') return;
+    if(modo==='solo'){ estadoAntesPausa = estado; estado='pausa'; }
+    joy.ativo=false; joy.id=null; joy.dx=0; joy.dy=0;
+    document.getElementById('telaPausa').classList.remove('escondida');
+  }
+  function continuarJogo(){
+    document.getElementById('telaPausa').classList.add('escondida');
+    if(modo==='solo') estado = estadoAntesPausa;
+  }
+
+  function voltarEscolha(){
+    estado='inicio'; modo='solo'; encerrarPeer();
+    confetes=[]; joy.ativo=false; joy.id=null; joy.dx=0; joy.dy=0;
+    document.getElementById('hud').classList.add('escondida');
+    document.getElementById('telaPausa').classList.add('escondida');
+    document.getElementById('telaFim').classList.add('escondida');
+    document.getElementById('telaEspera').classList.add('escondida');
+    document.getElementById('telaInicio').classList.remove('escondida');
+    montarGrade(); atualizarConfronto();
+    montarTimes(); resetarBola();
+  }
+
+  // ----- Multiplayer (WebRTC via PeerJS) -----
+  function esconderTelas(){
+    ['telaInicio','telaEspera','telaFim','telaPausa'].forEach(id=>document.getElementById(id).classList.add('escondida'));
+  }
+  function encerrarPeer(){
+    try{ if(conn) conn.close(); }catch(e){}
+    try{ if(peer) peer.destroy(); }catch(e){}
+    conn=null; peer=null; guestInput={dx:0,dy:0}; guestChute=false;
+  }
+  function temPeer(elStatusId){
+    if(typeof Peer==='undefined'){
+      document.getElementById(elStatusId).textContent='Multiplayer só funciona no site publicado, não aqui na pré-visualização.';
+      return false;
+    }
+    return true;
+  }
+
+  function criarSala(){
+    if(!temPeer('statusCriar')) return;
+    modo='host'; encerrarPeer();
+    salaCodigo=''+Math.floor(1000+Math.random()*9000);
+    document.getElementById('codigoSala').textContent=salaCodigo;
+    document.getElementById('statusCriar').textContent='Conectando ao servidor...';
+    peer=new Peer('gagafut-'+salaCodigo);
+    peer.on('open', ()=>{ document.getElementById('statusCriar').textContent='Pronto! Peça pro amigo digitar '+salaCodigo+' e espere ele entrar.'; });
+    peer.on('error', e=>{
+      if(e.type==='unavailable-id'){ encerrarPeer(); criarSala(); return; }
+      document.getElementById('statusCriar').textContent='Erro de conexão ('+e.type+'). Tente de novo.';
+    });
+    peer.on('connection', c=>{
+      conn=c;
+      c.on('data', onDadoHost);
+      c.on('close', perdaDeConexao);
+    });
+  }
+
+  function entrarSala(){
+    const cod=(document.getElementById('inputCodigo').value||'').trim();
+    if(!/^\d{4}$/.test(cod)){ document.getElementById('statusEntrar').textContent='Digite os 4 números do código.'; return; }
+    if(!temPeer('statusEntrar')) return;
+    modo='guest'; encerrarPeer();
+    document.getElementById('statusEntrar').textContent='Conectando...';
+    peer=new Peer();
+    peer.on('open', ()=>{
+      conn=peer.connect('gagafut-'+cod);
+      conn.on('open', ()=>{ conn.send({tipo:'hello', animal:meuAnimal}); });
+      conn.on('data', onDadoGuest);
+      conn.on('close', perdaDeConexao);
+      setTimeout(()=>{ if(conn && !conn.open) document.getElementById('statusEntrar').textContent='Sala não encontrada. Confira o código.'; }, 6000);
+    });
+    peer.on('error', e=>{
+      document.getElementById('statusEntrar').textContent = (e.type==='peer-unavailable') ? 'Sala não encontrada. Confira o código.' : ('Erro: '+e.type);
+    });
+  }
+
+  function onDadoHost(d){
+    if(d.tipo==='hello'){
+      guestAnimal = ANIMAIS[d.animal] ? d.animal : 'cachorro';
+      conn.send({tipo:'start', hostAnimal:meuAnimal});
+      iniciarPartidaMP();
+    } else if(d.tipo==='input'){
+      guestInput.dx=d.dx||0; guestInput.dy=d.dy||0;
+      if(d.chute) guestChute=true;
+    }
+  }
+  function onDadoGuest(d){
+    if(d.tipo==='start'){ comecarComoGuest(ANIMAIS[d.hostAnimal]?d.hostAnimal:'gato'); }
+    else if(d.tipo==='state'){ if(estado==='inicio') comecarComoGuest(oponenteAnimal||'gato'); aplicarSnapshot(d); }
+    else if(d.tipo==='fim'){ golsCasa=d.gc; golsFora=d.gf; terminar(); }
+  }
+
+  function iniciarPartidaMP(){
+    modo='host'; oponenteAnimal=guestAnimal;
+    golsCasa=0; golsFora=0; tempoRestante=90; netAcc=0;
+    document.getElementById('golsCasa').textContent=0;
+    document.getElementById('golsFora').textContent=0;
+    document.getElementById('tempo').textContent=90;
+    document.getElementById('escudoCasa').textContent=ANIMAIS[meuAnimal].emoji;
+    document.getElementById('escudoFora').textContent=ANIMAIS[oponenteAnimal].emoji;
+    montarTimes(); resetarBola(); confetes=[];
+    esconderTelas();
+    document.getElementById('hud').classList.remove('escondida');
+    estado='jogando';
+  }
+  function comecarComoGuest(hostAnimal){
+    modo='guest'; oponenteAnimal=hostAnimal;
+    document.getElementById('escudoCasa').textContent=ANIMAIS[hostAnimal].emoji;
+    document.getElementById('escudoFora').textContent=ANIMAIS[meuAnimal].emoji;
+    confetes=[]; estadoGuestAnt='';
+    montarTimes();
+    esconderTelas();
+    document.getElementById('hud').classList.remove('escondida');
+    estado='jogando';
+  }
+  function perdaDeConexao(){
+    if(modo==='solo') return;
+    document.getElementById('hud').classList.add('escondida');
+    esconderTelas();
+    document.getElementById('telaEspera').classList.remove('escondida');
+    document.getElementById('tituloEspera').textContent='Conexão perdida';
+    document.getElementById('statusEspera').textContent='O amigo desconectou.';
+    estado='inicio';
+  }
+
+  document.querySelectorAll('.opPapel').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      meuPapel = b.dataset.papel;
+      document.querySelectorAll('.opPapel').forEach(o=>o.classList.toggle('sel', o===b));
+    });
+  });
+
+  document.querySelectorAll('.opModo').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const m=b.dataset.modo;
+      document.querySelectorAll('.opModo').forEach(o=>o.classList.toggle('sel', o===b));
+      document.getElementById('areaCPU').classList.toggle('escondida', m!=='cpu');
+      document.getElementById('areaAmigo').classList.toggle('escondida', m!=='amigo');
+      if(m!=='amigo') encerrarPeer();
+    });
+  });
+
+  document.getElementById('btnCriar').addEventListener('click', ()=>{
+    document.getElementById('boxCriar').classList.remove('escondida');
+    document.getElementById('boxEntrar').classList.add('escondida');
+    criarSala();
+  });
+  document.getElementById('btnEntrarAba').addEventListener('click', ()=>{
+    document.getElementById('boxEntrar').classList.remove('escondida');
+    document.getElementById('boxCriar').classList.add('escondida');
+    encerrarPeer();
+    document.getElementById('inputCodigo').focus();
+  });
+  document.getElementById('btnConectar').addEventListener('click', entrarSala);
+  document.getElementById('btnCancelarRede').addEventListener('click', voltarEscolha);
+
+  document.getElementById('btnJogar').addEventListener('click', iniciarPartida);
+  document.getElementById('btnDeNovo').addEventListener('click', voltarEscolha);
+  document.getElementById('btnDado').addEventListener('click', sortearOponente);
+  document.getElementById('btnSair').addEventListener('click', abrirPausa);
+  document.getElementById('btnContinuar').addEventListener('click', continuarJogo);
+  document.getElementById('btnSairConfirma').addEventListener('click', voltarEscolha);
+
+  montarGrade(); atualizarConfronto();
+  redimensionar();
+  montarTimes();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

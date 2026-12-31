@@ -50,6 +50,7 @@ ol,ul{margin:0;padding-left:20px;display:grid;gap:8px}
 <body>
 <canvas id="c3"></canvas>
 <main id="menu" class="pag on"><h1>O Monstro<br>Lá Fora</h1><div class="vao"></div><div class="col">
+  <button class="bt q" id="bVolta" style="display:none"></button>
   <div id="soloCx" class="col"><p class="dica" style="color:var(--l);background:rgba(9,11,18,.8);border-radius:12px;padding:3px 12px;align-self:center">Jogar sozinho. Quem você quer ser?</p>
   <div class="dois"><button class="bt pap g" id="bG">Galinha<small>Enfrenta o monstro.<br>Difícil e assustador</small></button><button class="bt pap r" id="bR">Rato<small>Cuida da base.<br>Fácil e fofinho</small></button></div><button class="bt pap la" id="bL">Modo Laura<small>Para quem acha o monstro fofo</small></button></div>
   <div class="dois" id="salaCx"><button class="bt" id="bCriar">Criar sala</button><button class="bt" id="bEnt">Tenho um código</button></div>
@@ -63,7 +64,7 @@ ol,ul{margin:0;padding-left:20px;display:grid;gap:8px}
   <li>Vocês ganham quando o monstro for derrotado.</li></ul>
   <p class="dica">No computador: WASD anda, mouse olha (clique para prender), clique ou J bica, Q joga ovo, Shift corre, Espaço pula, E age, F lanterna.</p><button class="bt q" data-v>Entendi</button></div></section>
 <section id="entra" class="pag" style="background:rgba(9,11,18,.94)"><div class="col"><button class="volta" data-v>← Voltar</button><h2 id="eT" style="font-size:36px">Entrar na sala</h2>
-  <div id="cxC"><label for="inCod">Código da sala</label><input id="inCod" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="00000"></div>
+  <div id="cxC"><label for="inCod">Código da sala</label><input id="inCod" inputmode="numeric" autocomplete="off" placeholder="00000"></div>
   <div><label for="inNome">Seu apelido (não use nome e sobrenome)</label><input id="inNome" maxlength="12" autocomplete="off"></div><button class="bt q" id="bVai">Entrar</button><div class="av" id="avE" role="status"></div></div></section>
 <section id="espera" class="pag"><button class="volta" id="bDeixa">← Sair da sala</button><div class="vao"></div><div class="col fun"><div class="cod" id="cod"></div><button class="bt leve" id="bConv">Copiar convite</button><div id="quem"></div>
   <div class="tri" id="quer"><button>Galinha</button><button>Rato</button><button>Sapo</button></div><p class="dica" id="dQ"></p>

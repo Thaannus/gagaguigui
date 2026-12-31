@@ -81,12 +81,15 @@ if ($acao === 'criar') {
   erro('cheio');
 }
 
-if (strlen($code) !== 5 || !is_file(caminho($code))) erro('nao_existe');
+if (strlen($code) !== 5 || !is_file(caminho($code))) erro(strlen($code) === 5 && is_file($DIR . '/r8_' . $code . '.php') ? 'outro_jogo' : 'nao_existe');
 
 if ($acao === 'entrar') {
   $tok = bin2hex(random_bytes(8));
   $r = mexe($code, function(&$s) use ($tok) {
+    /* quem criou pode estar em outro app mandando o código: a sala espera até 10 minutos por ele */
+    if (!isset($s['j']['0']) || microtime(true) - $s['j']['0']['visto'] > 600) return ['ok' => false, 'erro' => 'dono_saiu'];
     if ($s['fase'] !== 'espera') return ['ok' => false, 'erro' => 'comecou'];
+    foreach ($s['j'] as $k => $j) if ((string)$k !== '0' && microtime(true) - $j['visto'] > 25) unset($s['j'][$k], $s['e'][$k]);
     if (count($s['j']) >= MAX_JOG) return ['ok' => false, 'erro' => 'cheia'];
     $id = $s['prox']++;
     $eu = jogador($tok);

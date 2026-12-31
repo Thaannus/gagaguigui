@@ -5,7 +5,7 @@
 'use strict';
 var STUN=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
 var SEM_RTC=/[?&]rtc=0/.test(location.search);
-var S={on:false,code:'',id:0,tok:'',js:[],fase:'espera',estado:null,ao:{}};
+var S={on:false,code:'',id:0,tok:'',js:[],fase:'espera',la:0,estado:null,ao:{}};
 var pares={},caixa=[],timer=0,vez=0,ultN={},falhas=0;
 
 function post(o){
@@ -15,7 +15,7 @@ function post(o){
     .then(function(r){return r.json();}).finally(function(){clearTimeout(t);});
 }
 S.temServidor=function(){return post({acao:'ping'}).then(function(r){return !!r.ok;}).catch(function(){return false;});};
-function abre(r,code){S.on=true;S.code=code;S.id=r.id;S.tok=r.tok;S.js=[];S.fase='espera';ultN={};pares={};caixa=[];falhas=0;vez++;
+function abre(r,code){S.on=true;S.code=code;S.id=r.id;S.tok=r.tok;S.js=[];S.fase='espera';S.la=0;ultN={};pares={};caixa=[];falhas=0;vez++;
   if(S.id!==0&&!SEM_RTC)ligar();gira(vez);}
 S.criar=function(nome,ch){return post({acao:'criar',nome:nome,char:ch}).then(function(r){if(r.ok)abre(r,r.code);return r;});};
 S.entrar=function(code,nome,ch){return post({acao:'entrar',code:code,nome:nome,char:ch}).then(function(r){if(r.ok)abre(r,code);return r;});};
@@ -33,13 +33,13 @@ function todosDiretos(){
 /* ---- troca com o servidor ---- */
 function gira(v){
   if(!S.on||v!==vez)return;
-  var dir=todosDiretos(),o={acao:'troca',code:S.code,id:S.id,tok:S.tok,f:S.id===0?S.fase:''},env=caixa.splice(0,8);
+  var dir=todosDiretos(),o={acao:'troca',code:S.code,id:S.id,tok:S.tok,f:S.id===0?S.fase:''},env=caixa.splice(0,8);if(S.id===0)o.la=S.la;
   if(env.length)o.m=JSON.stringify(env);
   if(S.estado&&!dir){var e=S.estado();if(e)o.e=JSON.stringify(e);}
   post(o).then(function(r){
     if(v!==vez)return;
     if(!r.ok){S.on=false;S.ao.caiu&&S.ao.caiu(r.erro);return;}
-    falhas=0;S.js=r.j;if(S.id!==0)S.fase=r.fase;
+    falhas=0;S.js=r.j;if(S.id!==0){S.fase=r.fase;S.la=r.la||0;}
     r.m.forEach(recado);
     for(var k in r.e)try{chegou(+k,JSON.parse(r.e[k]));}catch(e){}
     S.ao.lista&&S.ao.lista(r.j);

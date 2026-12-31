@@ -115,14 +115,14 @@ if ($acao === 'troca' || $acao === 'sair') {
   $id = (string)(int)campo('id'); $tok = campo('tok');
   $msgs = json_decode(campo('m'), true); if (!is_array($msgs)) $msgs = [];
   $est = campo('e'); if (strlen($est) > 8000) $est = '';
-  $fase = campo('f');
-  $r = mexe($code, function(&$s) use ($id, $tok, $msgs, $est, $fase, $acao) {
+  $fase = campo('f'); $la = campo('la') === '1' ? 1 : 0;
+  $r = mexe($code, function(&$s) use ($id, $tok, $msgs, $est, $fase, $acao, $la) {
     if (!isset($s['j'][$id]) || !hash_equals($s['j'][$id]['tok'], $tok)) return ['ok' => false, 'erro' => 'fora'];
     if ($acao === 'sair') { unset($s['j'][$id], $s['e'][$id]); return ['ok' => true]; }
     $agora = microtime(true);
     $s['j'][$id]['visto'] = $agora;
     if ($id === '0' && ($fase === 'espera' || $fase === 'jogo')) {
-      $s['fase'] = $fase;
+      $s['fase'] = $fase; $s['la'] = $la;
       if ($fase === 'espera') $s['e'] = [];   // apaga o estado da partida passada
     }
     foreach (array_slice($msgs, 0, 10) as $m) {
@@ -145,7 +145,7 @@ if ($acao === 'troca' || $acao === 'sair') {
       $k = (string)$k;
       if ($k !== $id && ($id === '0' || $k === '0')) $e[$k] = $v;
     }
-    return ['ok' => true, 'fase' => $s['fase'], 'j' => $js, 'm' => $meus, 'e' => (object)$e];
+    return ['ok' => true, 'fase' => $s['fase'], 'la' => $s['la'] ?? 0, 'j' => $js, 'm' => $meus, 'e' => (object)$e];
   });
   out($r ?: ['ok' => false, 'erro' => 'nao_existe']);
 }

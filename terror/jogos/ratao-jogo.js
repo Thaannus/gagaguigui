@@ -424,7 +424,7 @@ function vagas(js){
   var s=JSON.stringify(js.map(function(j){return[j.id,j.nome,j.char];}));$('bComeca').disabled=js.length<2;$('dEsp').textContent=Sala.id===0?(js.length<2?'Esperando pelo menos 1 amigo':js.length+' na sala. Nível: '+['Medinho','Medo','Pavor'][eu.nivel]+'. Não feche esta tela durante o jogo.'):'Esperando quem criou a sala começar';
   if(s===vagasT)return;vagasT=s;var v=$('vagas');v.textContent='';for(var i=0;i<8;i++){var e=document.createElement('div'),j=js[i];e.className='vaga'+(j?'':' x');if(j){e.appendChild(retrato(j.char,144));e.appendChild(document.createTextNode(j.nome));}else e.textContent='vaga';v.appendChild(e);}
 }
-$('bConv').onclick=function(){var b=this,u=location.origin+location.pathname+'?sala='+Sala.code,tx='Vem fugir do Ratão comigo! Código '+Sala.code+': '+u;
+$('bConv').onclick=function(){var b=this,u=location.origin+'/terror/?sala='+Sala.code,tx='Vem fugir do Ratão comigo! Código '+Sala.code+': '+u;
   if(navigator.share)navigator.share({text:tx}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(tx).then(function(){b.textContent='Convite copiado!';setTimeout(function(){b.textContent='Copiar convite';},1800);}).catch(function(){});};
 if(navigator.share)$('bConv').textContent='Mandar convite';
 $('bComeca').onclick=function(){som.liga();var l=Sala.js.filter(function(j){return j.visto<10||j.id===0;});if(l.length<2)return;Sala.fase='jogo';novoJogo(l,eu.nivel);comeca('mestre');};

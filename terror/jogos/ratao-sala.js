@@ -11,7 +11,7 @@ var pares={},caixa=[],timer=0,vez=0,ultN={},falhas=0;
 function post(o){
   var b=new URLSearchParams();for(var k in o)b.set(k,o[k]);
   var ct=new AbortController(),t=setTimeout(function(){ct.abort();},9000);
-  return fetch('sala8.php',{method:'POST',body:b,signal:ct.signal,cache:'no-store'})
+  return fetch('../sala8.php',{method:'POST',body:b,signal:ct.signal,cache:'no-store'})
     .then(function(r){return r.json();}).finally(function(){clearTimeout(t);});
 }
 S.temServidor=function(){return post({acao:'ping'}).then(function(r){return !!r.ok;}).catch(function(){return false;});};
@@ -68,6 +68,6 @@ function recado(m){
 }
 S.envia=function(o){var t=JSON.stringify(o);for(var k in pares){var d=pares[k].dc;if(d&&d.readyState==='open'&&d.bufferedAmount<20000)try{d.send(t);}catch(e){}}};
 setInterval(function(){for(var k in pares){var d=pares[k].dc;if(d&&d.readyState==='open')try{d.send('.');}catch(e){}}},700);
-addEventListener('pagehide',function(){if(S.on&&navigator.sendBeacon){var b=new URLSearchParams({acao:'sair',code:S.code,id:S.id,tok:S.tok});navigator.sendBeacon('sala8.php',b);}});
+addEventListener('pagehide',function(){if(S.on&&navigator.sendBeacon){var b=new URLSearchParams({acao:'sair',code:S.code,id:S.id,tok:S.tok});navigator.sendBeacon('../sala8.php',b);}});
 window.Sala=S;
 })();

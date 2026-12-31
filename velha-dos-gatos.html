@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vovó Faixa-Preta dos Gatos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --creme:#fff4e2;
+    --rosa:#ffb3c6;
+    --rosa-forte:#ff5d8f;
+    --marrom:#7a4b2e;
+    --verde:#7cc99a;
+    --roxo:#9b6dd6;
+    --sombra: rgba(122,75,46,.25);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overflow:hidden;font-family:'Fredoka',sans-serif;}
+  body{
+    background:
+      radial-gradient(circle at 20% 10%, #ffe9c7 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, #ffd2e0 0%, transparent 45%),
+      #ffe4cf;
+    display:flex;align-items:center;justify-content:center;
+    touch-action:none;
+  }
+  #wrap{
+    position:relative;
+    width:100vw;height:100vh;
+    max-width:620px; max-height:1000px;
+    overflow:hidden;
+  }
+  canvas{display:block;width:100%;height:100%;}
+
+  /* HUD */
+  #hud{
+    position:absolute;top:0;left:0;right:0;
+    display:flex;justify-content:space-between;align-items:flex-start;
+    padding:12px 14px;pointer-events:none;z-index:5;
+  }
+  .pill{
+    background:#fff;border:3px solid var(--marrom);
+    border-radius:18px;padding:6px 12px;
+    box-shadow:0 4px 0 var(--sombra);
+    font-weight:700;color:var(--marrom);font-size:15px;
+    display:flex;align-items:center;gap:6px;line-height:1;
+  }
+  .pill small{font-size:11px;font-weight:600;opacity:.7;}
+  #hud .right{display:flex;flex-direction:column;gap:8px;align-items:flex-end;}
+
+  /* telas */
+  .screen{
+    position:absolute;inset:0;z-index:10;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:28px;gap:18px;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(255,255,255,.7), transparent 60%),
+      rgba(255,228,207,.97);
+    backdrop-filter:blur(2px);
+  }
+  .screen.hidden{display:none;}
+  h1{
+    font-size:34px;line-height:1.05;color:var(--rosa-forte);
+    text-shadow:3px 3px 0 #fff, 6px 6px 0 var(--sombra);
+    letter-spacing:.5px;
+  }
+  h1 .sub{display:block;font-size:18px;color:var(--marrom);margin-top:6px;text-shadow:2px 2px 0 #fff;}
+  .story{
+    font-family:'Patrick Hand',cursive;font-size:19px;color:var(--marrom);
+    max-width:380px;line-height:1.45;
+  }
+  .story b{color:var(--rosa-forte);}
+  button{
+    font-family:'Fredoka',sans-serif;font-weight:700;font-size:20px;
+    color:#fff;background:var(--rosa-forte);
+    border:none;border-bottom:6px solid #d63a6e;
+    padding:14px 34px;border-radius:22px;cursor:pointer;
+    box-shadow:0 6px 14px rgba(214,58,110,.4);
+    transition:transform .08s, border-width .08s;
+  }
+  button:active{transform:translateY(4px);border-bottom-width:2px;}
+  .tip{font-size:13px;color:var(--marrom);opacity:.75;max-width:320px;font-family:'Patrick Hand',cursive;}
+  .emoji-row{font-size:30px;letter-spacing:4px;}
+  #winScreen h1{color:var(--verde);}
+  #winScreen button{background:var(--verde);border-bottom-color:#4f9e70;box-shadow:0 6px 14px rgba(79,158,112,.4);}
+  .stat{font-size:18px;color:var(--marrom);font-weight:600;}
+
+  #grito{
+    position:absolute;bottom:18px;left:50%;transform:translateX(-50%);
+    z-index:6;pointer-events:auto;
+    background:var(--roxo);color:#fff;
+    border:none;border-bottom:6px solid #6a48a0;
+    font-family:'Fredoka',sans-serif;font-weight:700;font-size:16px;
+    padding:11px 22px;border-radius:20px;
+    box-shadow:0 5px 12px rgba(155,109,214,.45);
+  }
+  #grito:active{transform:translateX(-50%) translateY(4px);border-bottom-width:2px;}
+  #grito:disabled{opacity:.45;filter:grayscale(.7);}
+  #grito.hidden{display:none;}
+  #impossivel{
+    position:absolute;top:54px;left:50%;transform:translateX(-50%) rotate(-4deg);
+    z-index:5;pointer-events:none;
+    background:#1c1c1c;color:#ff5d8f;font-weight:700;font-size:13px;
+    padding:4px 14px;border-radius:8px;letter-spacing:1px;
+    box-shadow:0 3px 0 rgba(0,0,0,.3);
+  }
+  #impossivel.hidden{display:none;}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+
+  <div id="impossivel" class="hidden">🔥 MODO FERA 🔥</div>
+
+  <div id="hud" class="hidden">
+    <div class="pill">🐾 <span id="caught">0</span>/15 <small>gatos</small></div>
+    <div class="right">
+      <div class="pill">⭐ Nível <span id="level">1</span></div>
+      <div class="pill">⏱️ <span id="time">0.0</span><small>s</small></div>
+    </div>
+  </div>
+
+  <!-- Tela inicial -->
+  <div id="startScreen" class="screen">
+    <div class="emoji-row">🥋🐈🐈‍⬛🐈🥋</div>
+    <h1>Vovó Faixa-Preta<span class="sub">A Caçada dos 15 Gatos</span></h1>
+    <p class="story">
+      Dona Cida tem <b>15 gatos</b> e uma faixa-preta de jiu-jitsu.
+      Tudo ia bem... até a <b>visita</b> tocar a campainha! 🔔<br><br>
+      No susto, <b>todos os gatos fugiram</b> pela sala!
+      Pegue um por um com seus golpes lendários. A cada gato no colo,
+      seu <b>nível sobe</b> — mas os bichanos ficam mais espertos!
+    </p>
+    <button id="startBtn">COMEÇAR A CAÇADA</button>
+    <p class="tip">📱 Arraste o dedo na tela para guiar a vovó.<br>💻 Ou use as setas / WASD.</p>
+  </div>
+
+  <!-- Tela de vitória -->
+  <div id="winScreen" class="screen hidden">
+    <div class="emoji-row">🏆😻🥋😻🏆</div>
+    <h1>TODOS NO COLO!</h1>
+    <p class="story">A visita ficou impressionada. Dona Cida pegou os <b>15 gatos</b> sem amassar o quimono!</p>
+    <p class="stat">⏱️ Tempo: <span id="finalTime">0</span>s</p>
+    <p class="stat">⭐ Nível final: 15 (mestre dos felinos)</p>
+    <button id="againBtn">JOGAR DE NOVO</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const cv = document.getElementById('game');
+  const ctx = cv.getContext('2d');
+  const wrap = document.getElementById('wrap');
+
+  let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize(){
+    const r = wrap.getBoundingClientRect();
+    W = r.width; H = r.height;
+    cv.width = W * DPR; cv.height = H * DPR;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---------- Estado ----------
+  let state = 'start'; // start | play | win
+  let caught = 0, level = 1, elapsed = 0;
+  let furniture = [];
+  let cats = [];
+  let player = null;
+  let strike = null; // animação de golpe
+  let particles = [];
+  let lastT = 0;
+
+  const STRIKES = ["MATA-LEÃO!","ARMLOCK!","RASPAGEM!","TRIÂNGULO!","KIMURA!","BERIMBOLO!","GUILHOTINA!","OMOPLATA!"];
+  const CAT_COLORS = [
+    "#ff9e6d","#9d8189","#6d6875","#ffb4a2","#e5989b",
+    "#b5838d","#cdb4db","#a2d2ff","#bde0fe","#ffc8dd",
+    "#ffafcc","#c8b6ff","#d4a373","#8d99ae","#fefae0"
+  ];
+  const CAT_NAMES = ["Mingau","Frajola","Salém","Bilu","Pipoca","Tofu","Nuvem","Boris","Lua","Tigrão","Fubá","Pretinho","Mel","Jujuba","Capitão"];
+
+  // ---------- Helpers ----------
+  const rand = (a,b)=>a+Math.random()*(b-a);
+  const dist = (a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  function circlesHitRect(c, r, rad){
+    rad = (rad==null) ? c.r : rad;
+    const nx = Math.max(r.x, Math.min(c.x, r.x+r.w));
+    const ny = Math.max(r.y, Math.min(c.y, r.y+r.h));
+    return Math.hypot(c.x-nx, c.y-ny) < rad;
+  }
+  function keepOutOfFurniture(o, rad){
+    rad = (rad==null) ? o.r : rad;
+    for(const f of furniture){
+      if(circlesHitRect(o, f, rad)){
+        const cx = f.x+f.w/2, cy = f.y+f.h/2;
+        const dx = o.x-cx, dy = o.y-cy;
+        if(Math.abs(dx)/f.w > Math.abs(dy)/f.h){
+          o.x = dx>0 ? f.x+f.w+rad : f.x-rad;
+          o.vx = -o.vx*0.5;
+        } else {
+          o.y = dy>0 ? f.y+f.h+rad : f.y-rad;
+          o.vy = -o.vy*0.5;
+        }
+      }
+    }
+  }
+
+  // ---------- Setup do nível ----------
+  function buildFurniture(){
+    // posições relativas para escalar com a tela
+    const F = (rx,ry,rw,rh,color,type)=>({x:rx*W,y:ry*H,w:rw*W,h:rh*H,color,type});
+    furniture = [
+      F(0.06,0.16,0.34,0.10,"#c98a5e","sofa"),
+      F(0.62,0.20,0.30,0.09,"#a86b3c","estante"),
+      F(0.40,0.46,0.22,0.14,"#d6a06a","mesa"),
+      F(0.10,0.66,0.16,0.16,"#7cc99a","planta"),
+      F(0.74,0.70,0.18,0.12,"#c98a5e","tapete"),
+    ];
+  }
+
+  function spawnCats(){
+    cats = [];
+    for(let i=0;i<15;i++){
+      let p, tries=0;
+      do{
+        p = {x:rand(40,W-40), y:rand(H*0.20,H-40), r:16};
+        tries++;
+      } while(furniture.some(f=>circlesHitRect(p,f,26)) && tries<40);
+      cats.push({
+        x:p.x, y:p.y, r:15, vx:rand(-1,1), vy:rand(-1,1),
+        color:CAT_COLORS[i%CAT_COLORS.length],
+        name:CAT_NAMES[i],
+        wob:Math.random()*Math.PI*2,
+        ear:0, jukeCd:0, jukeT:0, jukeDir:Math.random()<0.5?-1:1
+      });
+    }
+  }
+
+  function startGame(){
+    caught=0; level=1; elapsed=0; strike=null; particles=[];
+    document.getElementById('caught').textContent = '0';
+    document.getElementById('level').textContent = '1';
+    document.getElementById('time').textContent = '0.0';
+    buildFurniture();
+    spawnCats();
+    player = {x:W*0.5, y:H*0.85, r:22, vx:0, vy:0, face:1, walk:0};
+    document.getElementById('hud').classList.remove('hidden');
+    document.getElementById('impossivel').classList.remove('hidden');
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('winScreen').classList.add('hidden');
+    state='play';
+    lastT = performance.now();
+  }
+
+  // ---------- Controles ----------
+  const keys = {};
+  window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;});
+  window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+
+  let touch = null; // {sx,sy,x,y}
+  function getPos(e){
+    const r = cv.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return {x:t.clientX-r.left, y:t.clientY-r.top};
+  }
+  cv.addEventListener('touchstart',e=>{e.preventDefault();const p=getPos(e);touch={sx:p.x,sy:p.y,x:p.x,y:p.y};},{passive:false});
+  cv.addEventListener('touchmove',e=>{e.preventDefault();if(touch){const p=getPos(e);touch.x=p.x;touch.y=p.y;}},{passive:false});
+  cv.addEventListener('touchend',e=>{e.preventDefault();touch=null;},{passive:false});
+  cv.addEventListener('mousedown',e=>{const p=getPos(e);touch={sx:p.x,sy:p.y,x:p.x,y:p.y};});
+  cv.addEventListener('mousemove',e=>{if(touch){const p=getPos(e);touch.x=p.x;touch.y=p.y;}});
+  window.addEventListener('mouseup',()=>{touch=null;});
+
+  // ---------- Update ----------
+  function update(dt){
+    if(state!=='play') return;
+
+    if(strike){
+      strike.t -= dt;
+      if(strike.t<=0) strike=null;
+      // durante o golpe, pequena pausa dramática (jogador ainda controla)
+    }
+
+    elapsed += dt;
+    document.getElementById('time').textContent = elapsed.toFixed(1);
+
+    // velocidade do jogador
+    const pspeed = 220;
+    let ax=0, ay=0;
+    if(keys['arrowleft']||keys['a']) ax-=1;
+    if(keys['arrowright']||keys['d']) ax+=1;
+    if(keys['arrowup']||keys['w']) ay-=1;
+    if(keys['arrowdown']||keys['s']) ay+=1;
+    if(touch){
+      const dx=touch.x-player.x, dy=touch.y-player.y;
+      const d=Math.hypot(dx,dy);
+      if(d>6){ ax=dx/d; ay=dy/d; }
+    }
+    const al=Math.hypot(ax,ay)||1;
+    player.vx = (ax/al)*pspeed;
+    player.vy = (ay/al)*pspeed;
+    if(Math.abs(ax)>0.1) player.face = ax>0?1:-1;
+    const moving = Math.abs(ax)+Math.abs(ay)>0.1;
+    player.walk += moving ? dt*10 : 0;
+
+    player.x += player.vx*dt;
+    player.y += player.vy*dt;
+    player.x = Math.max(player.r, Math.min(W-player.r, player.x));
+    player.y = Math.max(H*0.16, Math.min(H-player.r, player.y));
+    keepOutOfFurniture(player);
+
+    // gatos — rápidos, espertos, pegáveis só na perícia
+    const detect = 200 + level*12;   // raio de fuga cresce com o nível
+    const catSpeed = 175 + level*6;  // veloz; nos níveis altos passa a vovó (aí só encurralando)
+    const RGAT = player.r + 2;       // onde o gato vai, a vovó alcança
+
+    for(let i=cats.length-1;i>=0;i--){
+      const c = cats[i];
+      c.wob += dt*6;
+      const d = dist(c, player);
+
+      // separação: gatos se espalham
+      for(const o of cats){
+        if(o===c) continue;
+        const sx=c.x-o.x, sy=c.y-o.y, sd=Math.hypot(sx,sy);
+        if(sd>0 && sd<48){ c.vx += (sx/sd)*dt*45; c.vy += (sy/sd)*dt*45; }
+      }
+      // timers de drible
+      if(c.jukeCd>0) c.jukeCd-=dt;
+      if(c.jukeT>0)  c.jukeT-=dt;
+
+      if(d < detect){
+        // foge prevendo PRA ONDE a vovó vai (corta o caminho)
+        const tx = player.x + player.vx*0.30;
+        const ty = player.y + player.vy*0.30;
+        const dx=c.x-tx, dy=c.y-ty, dd=Math.hypot(dx,dy)||1;
+        const nx=dx/dd, ny=dy/dd;
+        const px=-ny, py=nx;
+        c.vx += nx*dt*20; c.vy += ny*dt*20;
+        // DRIBLE: finta lateral quando a vovó cola
+        if(d < detect*0.55 && c.jukeCd<=0 && c.jukeT<=0){
+          const leftX = c.x + px*60, rightX = c.x - px*60;
+          const space = x => Math.min(x, W-x);
+          c.jukeDir = space(leftX) >= space(rightX) ? 1 : -1;
+          c.jukeT = 0.4; c.jukeCd = 0.45;
+        }
+        if(c.jukeT>0){ c.vx += px*c.jukeDir*dt*64; c.vy += py*c.jukeDir*dt*64; }
+        else { const sway=Math.sin(c.wob*2.2)*0.5; c.vx+=px*dt*7*sway; c.vy+=py*dt*7*sway; }
+        c.ear = 1;
+      } else {
+        if(Math.random()<0.02){ c.vx+=rand(-1,1); c.vy+=rand(-1,1); }
+        c.ear *= 0.95;
+      }
+
+      // limita velocidade
+      const sp=Math.hypot(c.vx,c.vy);
+      const max = c.jukeT>0 ? catSpeed*1.5 : (d<detect? catSpeed : catSpeed*0.5);
+      if(sp>0){ c.vx=c.vx/sp*Math.min(sp,max); c.vy=c.vy/sp*Math.min(sp,max); }
+      c.x += c.vx*dt; c.y += c.vy*dt;
+
+      // bordas e móveis (mesma pegada da vovó)
+      if(c.x<RGAT){c.x=RGAT;c.vx=Math.abs(c.vx);}
+      if(c.x>W-RGAT){c.x=W-RGAT;c.vx=-Math.abs(c.vx);}
+      if(c.y<H*0.16){c.y=H*0.16;c.vy=Math.abs(c.vy);}
+      if(c.y>H-RGAT){c.y=H-RGAT;c.vy=-Math.abs(c.vy);}
+      keepOutOfFurniture(c, RGAT);
+
+      // 🥋 CAPTURA: encostou, aplicou o golpe!
+      if(d < player.r + c.r + 2 && !strike){
+        cats.splice(i,1);
+        caught++; level = caught+1;
+        document.getElementById('caught').textContent = caught;
+        document.getElementById('level').textContent = Math.min(level,15);
+        strike = {x:c.x, y:c.y-30, t:0.9, text:STRIKES[Math.floor(Math.random()*STRIKES.length)]};
+        for(let k=0;k<10;k++) particles.push({x:c.x,y:c.y,vx:rand(-80,80),vy:rand(-160,-40),t:0.9,emoji:Math.random()<0.5?'💖':'😺'});
+        if(caught>=15){
+          setTimeout(()=>{
+            state='win';
+            document.getElementById('finalTime').textContent = elapsed.toFixed(1);
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('impossivel').classList.add('hidden');
+            document.getElementById('winScreen').classList.remove('hidden');
+          }, 700);
+        }
+      }
+    }
+
+
+    // partículas
+    for(let i=particles.length-1;i>=0;i--){
+      const p=particles[i];
+      p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=300*dt; p.t-=dt;
+      if(p.t<=0) particles.splice(i,1);
+    }
+  }
+
+  // ---------- Desenho ----------
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  function drawFloor(){
+    // piso aconchegante
+    ctx.fillStyle = "#fbe3c5";
+    ctx.fillRect(0, H*0.16, W, H);
+    // parede
+    const g = ctx.createLinearGradient(0,0,0,H*0.16);
+    g.addColorStop(0,"#ffe6cc"); g.addColorStop(1,"#ffd9b3");
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H*0.16);
+    // rodapé
+    ctx.fillStyle="#e9c79f"; ctx.fillRect(0,H*0.16-6,W,6);
+    // ladrilhos sutis
+    ctx.strokeStyle="rgba(201,138,94,.12)"; ctx.lineWidth=1;
+    for(let x=0;x<W;x+=46){ctx.beginPath();ctx.moveTo(x,H*0.16);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=H*0.16;y<H;y+=46){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    // janelinha + visita (decorativos)
+    ctx.fillStyle="#bfe3ff"; roundRect(W*0.10,H*0.04,W*0.20,H*0.085,8); ctx.fill();
+    ctx.strokeStyle="#a86b3c"; ctx.lineWidth=4; ctx.stroke();
+    // a visita espiando na porta (direita)
+    ctx.font="26px serif"; ctx.textAlign="center"; ctx.fillText("🧍",W*0.93,H*0.10);
+    ctx.font="12px Fredoka"; ctx.fillStyle="#7a4b2e"; ctx.fillText("visita",W*0.93,H*0.135);
+  }
+
+  function drawFurniture(){
+    for(const f of furniture){
+      ctx.save();
+      ctx.fillStyle="rgba(122,75,46,.18)";
+      roundRect(f.x+4,f.y+6,f.w,f.h,12); ctx.fill();
+      ctx.fillStyle=f.color;
+      roundRect(f.x,f.y,f.w,f.h,12); ctx.fill();
+      ctx.strokeStyle="rgba(122,75,46,.4)"; ctx.lineWidth=3; ctx.stroke();
+      ctx.font=(Math.min(f.h,34))+"px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+      const emoji={sofa:"🛋️",estante:"📚",mesa:"🪑",planta:"🪴",tapete:"🧶"}[f.type]||"";
+      ctx.fillText(emoji, f.x+f.w/2, f.y+f.h/2);
+      ctx.restore();
+    }
+  }
+
+  function drawCat(c){
+    // rastro de velocidade (foguete, não lesma)
+    const speed = Math.hypot(c.vx,c.vy);
+    if(speed>240){
+      const a=Math.atan2(c.vy,c.vx);
+      for(let t=1;t<=3;t++){
+        ctx.save();
+        ctx.globalAlpha=0.12/t;
+        ctx.fillStyle=c.color;
+        ctx.beginPath();
+        ctx.ellipse(c.x-Math.cos(a)*t*10, c.y-Math.sin(a)*t*10, c.r*0.9, c.r*0.8,0,0,7);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    ctx.save();
+    ctx.translate(c.x,c.y);
+    const bob = Math.sin(c.wob)*2;
+    // sombra
+    ctx.fillStyle="rgba(122,75,46,.18)";
+    ctx.beginPath(); ctx.ellipse(0,c.r+4,c.r*0.9,5,0,0,7); ctx.fill();
+    // corpo
+    ctx.translate(0,bob);
+    ctx.fillStyle=c.color;
+    ctx.beginPath(); ctx.ellipse(0,2,c.r*0.95,c.r*0.85,0,0,7); ctx.fill();
+    // cabeça
+    ctx.beginPath(); ctx.arc(0,-c.r*0.5,c.r*0.7,0,7); ctx.fill();
+    // orelhas (levantam quando assustado: c.ear)
+    const ey = -c.r*0.5 - c.r*0.55 - c.ear*3;
+    ctx.beginPath();
+    ctx.moveTo(-c.r*0.55,-c.r*0.6); ctx.lineTo(-c.r*0.3,ey); ctx.lineTo(-c.r*0.1,-c.r*0.7); ctx.closePath();
+    ctx.moveTo(c.r*0.55,-c.r*0.6); ctx.lineTo(c.r*0.3,ey); ctx.lineTo(c.r*0.1,-c.r*0.7); ctx.closePath();
+    ctx.fill();
+    // rabo
+    ctx.strokeStyle=c.color; ctx.lineWidth=5; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(c.r*0.7,4);
+    ctx.quadraticCurveTo(c.r*1.5,-2+Math.sin(c.wob*1.5)*4, c.r*1.3,-c.r*0.6); ctx.stroke();
+    // olhos
+    ctx.fillStyle="#2b2b2b";
+    const eo = c.ear>0.4?1.4:1;
+    ctx.beginPath(); ctx.arc(-c.r*0.28,-c.r*0.55,2.2*eo,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(c.r*0.28,-c.r*0.55,2.2*eo,0,7); ctx.fill();
+    // nariz
+    ctx.fillStyle="#ff7a9c";
+    ctx.beginPath(); ctx.arc(0,-c.r*0.4,1.8,0,7); ctx.fill();
+    // bochechas
+    ctx.fillStyle="rgba(255,120,150,.4)";
+    ctx.beginPath(); ctx.arc(-c.r*0.45,-c.r*0.35,3,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(c.r*0.45,-c.r*0.35,3,0,7); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawGranny(){
+    const p=player;
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    const bob = Math.sin(p.walk)*3;
+    // sombra
+    ctx.fillStyle="rgba(122,75,46,.22)";
+    ctx.beginPath(); ctx.ellipse(0,p.r+8,p.r*1.1,7,0,0,7); ctx.fill();
+    ctx.scale(p.face,1);
+    ctx.translate(0,bob);
+
+    // quimono (corpo) branco com faixa preta
+    ctx.fillStyle="#ffffff";
+    ctx.strokeStyle="#d9d2c5"; ctx.lineWidth=2;
+    roundRect(-p.r*0.85,-p.r*0.2,p.r*1.7,p.r*1.5,10); ctx.fill(); ctx.stroke();
+    // lapela do quimono
+    ctx.fillStyle="#f0ece2";
+    ctx.beginPath();
+    ctx.moveTo(-p.r*0.85,-p.r*0.2); ctx.lineTo(0,-p.r*0.1); ctx.lineTo(p.r*0.85,-p.r*0.2);
+    ctx.lineTo(p.r*0.85,p.r*0.2); ctx.lineTo(0,p.r*0.35); ctx.lineTo(-p.r*0.85,p.r*0.2);
+    ctx.closePath(); ctx.fill();
+    // faixa preta
+    ctx.fillStyle="#1c1c1c";
+    ctx.fillRect(-p.r*0.85,p.r*0.45,p.r*1.7,p.r*0.32);
+    // nó da faixa
+    ctx.fillRect(-p.r*0.18,p.r*0.42,p.r*0.36,p.r*0.5);
+
+    // braços (pose de luta)
+    ctx.strokeStyle="#ffffff"; ctx.lineWidth=8; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(-p.r*0.6,p.r*0.1); ctx.lineTo(-p.r*1.05,-p.r*0.15); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p.r*0.6,p.r*0.1); ctx.lineTo(p.r*1.1,p.r*0.05); ctx.stroke();
+    // punhos
+    ctx.fillStyle="#f6cda0";
+    ctx.beginPath(); ctx.arc(-p.r*1.1,-p.r*0.18,5,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.r*1.15,p.r*0.05,5,0,7); ctx.fill();
+
+    // cabeça
+    ctx.fillStyle="#f6cda0";
+    ctx.beginPath(); ctx.arc(0,-p.r*0.65,p.r*0.62,0,7); ctx.fill();
+    // cabelo grisalho (coque)
+    ctx.fillStyle="#dcdcdc";
+    ctx.beginPath(); ctx.arc(0,-p.r*0.95,p.r*0.5,Math.PI,0); ctx.fill();
+    ctx.beginPath(); ctx.arc(0,-p.r*1.25,p.r*0.28,0,7); ctx.fill(); // coque
+    // óculos
+    ctx.strokeStyle="#5a3d28"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(-p.r*0.2,-p.r*0.6,p.r*0.2,0,7); ctx.stroke();
+    ctx.beginPath(); ctx.arc(p.r*0.22,-p.r*0.6,p.r*0.2,0,7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-p.r*0.01,-p.r*0.6); ctx.lineTo(p.r*0.03,-p.r*0.6); ctx.stroke();
+    // olhos determinados
+    ctx.fillStyle="#2b2b2b";
+    ctx.beginPath(); ctx.arc(-p.r*0.2,-p.r*0.58,2,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.r*0.22,-p.r*0.58,2,0,7); ctx.fill();
+    // sorriso confiante
+    ctx.strokeStyle="#a85b4b"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(0,-p.r*0.45,p.r*0.18,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
+    // bochechas
+    ctx.fillStyle="rgba(255,120,150,.45)";
+    ctx.beginPath(); ctx.arc(-p.r*0.42,-p.r*0.45,4,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.r*0.42,-p.r*0.45,4,0,7); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStrike(){
+    if(!strike) return;
+    const a = Math.min(1, strike.t/0.9);
+    const scale = 1 + (1-a)*0.6;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, strike.t*2.5);
+    ctx.translate(strike.x, strike.y);
+    ctx.scale(scale,scale);
+    ctx.font="800 26px Fredoka, sans-serif";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.lineWidth=6; ctx.strokeStyle="#fff"; ctx.strokeText(strike.text,0,0);
+    ctx.fillStyle="#ff5d8f"; ctx.fillText(strike.text,0,0);
+    // estrelinha de impacto
+    ctx.font="30px serif"; ctx.fillText("💥",-58,-2); ctx.fillText("💥",58,-2);
+    ctx.restore();
+  }
+
+  function drawParticles(){
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    for(const p of particles){
+      ctx.globalAlpha=Math.min(1,p.t*1.6);
+      ctx.font="20px serif";
+      ctx.fillText(p.emoji,p.x,p.y);
+    }
+    ctx.globalAlpha=1;
+  }
+
+  function render(){
+    ctx.clearRect(0,0,W,H);
+    if(state==='start'){ drawFloor(); return; }
+    drawFloor();
+    drawFurniture();
+
+    // ordena por Y pra dar profundidade
+    const drawables = [...cats.map(c=>({y:c.y,fn:()=>drawCat(c)})), {y:player.y,fn:drawGranny}];
+    drawables.sort((a,b)=>a.y-b.y).forEach(d=>d.fn());
+    drawParticles();
+    drawStrike();
+  }
+
+  function loop(t){
+    const dt = Math.min(0.05,(t-lastT)/1000)||0;
+    lastT=t;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // ---------- Botões ----------
+  document.getElementById('startBtn').onclick = startGame;
+  document.getElementById('againBtn').onclick = startGame;
+})();
+</script>
+</body>
+</html>

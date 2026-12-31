@@ -7,6 +7,7 @@ $JOGOS = [
   'ratao' => ['A Noite do Ratão', 'Fuja do rato gigante no escuro. Sozinho ou com até 8 jogadores.', 'ratao.html', '#ffc93c'],
   'ovo'   => ['O Falso Super Ovo', 'Você tem 3 dias para descobrir o que há de errado com ele.', 'ovo-falso.html', '#4db4f0'],
   'van'   => ['A Última Van', 'Apocalipse zumbi em 3D. Conserte a van e fuja da cidade.', 'ultima-van.html', '#a8cf5c'],
+  'parkour' => ['Parkour do Pesadelo', 'Todo mundo junto na mesma pista, sem código de sala. Não caia!', 'parkour.html', '#8fe36b'],
   'fora'  => ['O Monstro Lá Fora', 'Um enfrenta o monstro, outro cuida da base. De 1 a 5 jogadores. A senha é só deste jogo.', 'la-fora.html', '#ff9ccf',
     '$2y$12$7EcNKeu.s8Cb8dva63va8Ou7N5Q2YCpfBTbqICXmAgdqUP1E/Ri.u'],
 ];

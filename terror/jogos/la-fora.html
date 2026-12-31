@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>O Monstro Lá Fora</title>
+<meta name="claude:search" content="Jogo 3D de terror em português para 1 a 5 pessoas. A galinha enfrenta um monstro na floresta escura, o rato melhora a base num quarto fofinho e os sapos buscam caixas. Cada personagem vê o mesmo mundo de um jeito.">
+<meta name="description" content="A galinha enfrenta o monstro, o rato cuida da base e os sapos buscam as coisas. De 1 a 5 jogadores.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--f:#0d1018;--p:#232a3d;--l:#f4efe4;--a:#a9b1c6;--g:#ff5a4d;--r:#ff9ccf;--s:#7fd66a;--lin:#05070c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--f);color:var(--l);font:16px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+h1,h2,.bt,#msg,#kT,.cod{font-family:'Baloo 2',Fredoka,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}canvas{display:block}#c3{position:fixed;inset:0;width:100%;height:100%}
+.pag{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto;touch-action:pan-y;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.pag.on{display:flex}.col{width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px}.vao{flex:1 0 200px}
+.bt{border:3px solid var(--lin);border-radius:18px;background:var(--p);box-shadow:0 5px 0 var(--lin);min-height:52px;padding:7px 12px;font-size:19px;display:grid;place-items:center;text-decoration:none;color:var(--l)}
+.bt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--lin)}.bt:disabled{opacity:.45}.bt.q{background:#ffd23f;color:#2a1a00;font-size:22px;min-height:58px}.bt.leve{background:rgba(35,42,61,.75);box-shadow:none;font-size:16px;min-height:46px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--l);outline-offset:2px}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}#menu h1{font-size:clamp(40px,12vw,56px);text-align:center;text-shadow:0 4px 0 #000,0 0 22px #000}
+.pap{min-height:92px;align-content:center;font-size:23px;gap:2px}.pap small{font:500 14px/1.2 Fredoka}.pap.g{background:var(--g);color:#2b0400}.pap.r{background:var(--r);color:#4a0a2c}
+.fun{background:rgba(9,11,18,.86);border-radius:22px;padding:12px}.dica{color:var(--a);margin:0;text-align:center;font-size:15px}.av{color:#ffb3a8;text-align:center;min-height:21px;font-weight:500}
+input{width:100%;min-height:54px;border-radius:16px;border:3px solid #46506e;background:var(--lin);padding:8px 14px;font-size:20px;user-select:text;-webkit-user-select:text}#inCod{font:800 36px 'Baloo 2';letter-spacing:.22em;text-align:center;color:#ffd23f}
+label{color:var(--a);font-size:15px}.volta{align-self:flex-start;color:var(--a);min-height:42px;background:none;border:0;padding:0}
+.cod{font-size:54px;letter-spacing:.12em;text-align:center;color:#ffd23f}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tri button{border:3px solid var(--lin);border-radius:14px;background:var(--p);min-height:46px;font-weight:600;padding:3px}.tri button[aria-pressed=true]{background:#ffd23f;color:#2a1a00}
+#quem{display:grid;gap:5px}#quem div{display:flex;justify-content:space-between;background:var(--p);border-radius:12px;padding:6px 12px;font-weight:600}#quem .p1{color:var(--g)}#quem .p2{color:var(--r)}#quem .p3{color:var(--s)}
+ol,ul{margin:0;padding-left:20px;display:grid;gap:8px}
+#hud{position:fixed;inset:0;display:none;pointer-events:none;padding:calc(10px + env(safe-area-inset-top)) 12px}#hud.on{display:block}
+.lin{display:flex;gap:7px;flex-wrap:wrap;padding-right:50px}.pil{background:rgba(5,7,12,.74);border-radius:13px;padding:4px 11px;font:800 18px 'Baloo 2'}
+#mon{width:min(62vw,300px);height:13px;border-radius:9px;background:rgba(5,7,12,.74);overflow:hidden;margin-top:7px}#mon i{display:block;height:100%;background:#c22a2a}#fol{width:110px;height:7px;border-radius:9px;background:rgba(5,7,12,.74);overflow:hidden;margin-top:6px}#fol i{display:block;height:100%;background:#7fd3ff}
+.rato .pil{background:rgba(255,255,255,.88);color:#5b2a6e}.rato #mon{background:rgba(255,255,255,.8)}.rato #mon i{background:#b48cf2}.rato #fol{display:none}
+#alvo{position:absolute;right:62px;top:calc(48px + env(safe-area-inset-top));text-align:center;font-weight:600;font-size:14px;text-shadow:0 1px 4px #000;width:92px}#alvo svg{display:block;margin:auto;width:28px;height:28px}
+#msg{position:absolute;left:16px;right:16px;top:24%;text-align:center;font-size:25px;text-shadow:0 0 12px #000,0 2px 0 #000;opacity:0;transition:opacity .3s}#msg.on{opacity:1}#msg.mau{color:var(--g)}.rato #msg{color:#fff;text-shadow:0 2px 0 #7a3a8c,0 0 10px #7a3a8c}
+.ac{position:absolute;pointer-events:auto;border:3px solid var(--lin);border-radius:50%;background:rgba(35,42,61,.85);width:72px;height:72px;font-weight:600;font-size:14px;line-height:1.1;touch-action:none;padding:2px}.ac.on{background:#ffe08a;color:#2a1a00}
+#aB{right:14px;bottom:calc(20px + env(safe-area-inset-bottom));width:92px;height:92px;background:rgba(214,62,48,.92);font-size:17px}#aO{right:114px;bottom:calc(18px + env(safe-area-inset-bottom))}#aC{right:16px;bottom:calc(122px + env(safe-area-inset-bottom))}#aL{right:98px;bottom:calc(100px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:12px}
+#aA{left:50%;transform:translateX(-50%);bottom:calc(208px + env(safe-area-inset-bottom));width:auto;height:58px;min-width:140px;border-radius:18px;padding:0 18px;font:800 20px 'Baloo 2';white-space:nowrap;background:#7fd66a;color:#0f2a08;display:none}.rato #aA{bottom:calc(34px + env(safe-area-inset-bottom));left:auto;right:14px;transform:none;height:74px;background:#ff7fbf;color:#4a0a2c;border-color:#fff}
+#aH{right:14px;bottom:calc(122px + env(safe-area-inset-bottom));width:auto;height:58px;border-radius:18px;padding:0 16px;background:#ffe066;color:#4a3200;border-color:#fff;font:800 18px 'Baloo 2'}
+#aX{right:12px;top:calc(10px + env(safe-area-inset-top));width:42px;height:42px;font-size:18px}
+#joy{position:fixed;width:112px;height:112px;margin:-56px;border:3px solid rgba(244,239,228,.4);border-radius:50%;display:none;pointer-events:none}#joy i{position:absolute;left:33px;top:33px;width:40px;height:40px;border-radius:50%;background:rgba(244,239,228,.55)}
+#dor{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,transparent 40%,rgba(140,0,6,.9))}#preto{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
+#cart{position:fixed;inset:0;display:none;place-content:center;justify-items:center;gap:12px;background:#05060a;text-align:center;padding:24px}#cart.on{display:grid}#cart.fofo{background:#ffd9ee;color:#6a2a62}#kT{font-size:44px}#cart p{max-width:320px;margin:0;font-size:18px;opacity:.85}
+#fim{background:rgba(5,6,10,.84)}#fim.fofo{background:rgba(255,205,232,.9);color:#5b1f55}#fim.fofo .dica{color:#7d4076}#fim .col{margin:auto;text-align:center}#fim h2{font-size:42px}
+@media (orientation:landscape) and (max-height:520px){.vao{flex:0 0 6px}#menu,#espera{align-items:flex-end}#menu h1{font-size:32px}#aA{bottom:22px}#msg{top:16%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c3"></canvas>
+<main id="menu" class="pag on"><h1>O Monstro<br>Lá Fora</h1><div class="vao"></div><div class="col">
+  <div id="soloCx" class="col"><p class="dica" style="color:var(--l)">Jogar sozinho. Quem você quer ser?</p>
+  <div class="dois"><button class="bt pap g" id="bG">Galinha<small>Enfrenta o monstro.<br>Difícil e assustador</small></button><button class="bt pap r" id="bR">Rato<small>Cuida da base.<br>Fácil e fofinho</small></button></div></div>
+  <div class="dois" id="salaCx"><button class="bt" id="bCriar">Criar sala</button><button class="bt" id="bEnt">Tenho um código</button></div>
+  <div class="av" id="avM" role="status"></div>
+  <div class="dois"><button class="bt leve" id="bComo">Como jogar</button><a class="bt leve" id="bSite" href="./">Outros jogos</a></div></div></main>
+<section id="como" class="pag" style="background:rgba(9,11,18,.94)"><div class="col"><h2 style="font-size:36px">Como jogar</h2><ul>
+  <li><b style="color:var(--g)">Galinha:</b> saia da base e derrote o monstro com bicadas e ovos. Ele leva mais dano quando grita ou fica tonto. Volte para o ninho para se curar e para a cesta para pegar ovos.</li>
+  <li><b style="color:var(--r)">Rato:</b> fique no quarto e melhore a base. Tudo o que você melhora ajuda quem está lá fora. Use a Luz Forte para deixar o monstro tonto. O rato nunca perde.</li>
+  <li><b style="color:var(--s)">Sapo:</b> pegue moedas, compre caixas na lojinha e entregue na portinha do rato. Só aparece em salas de 3 a 5 pessoas.</li>
+  <li>Vocês ganham quando o monstro for derrotado.</li></ul>
+  <p class="dica">No computador: WASD anda, mouse olha (clique para prender), clique ou J bica, Q joga ovo, Shift corre, Espaço pula, E age, F lanterna.</p><button class="bt q" data-v>Entendi</button></div></section>
+<section id="entra" class="pag" style="background:rgba(9,11,18,.94)"><div class="col"><button class="volta" data-v>← Voltar</button><h2 id="eT" style="font-size:36px">Entrar na sala</h2>
+  <div id="cxC"><label for="inCod">Código da sala</label><input id="inCod" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="00000"></div>
+  <div><label for="inNome">Seu apelido (não use nome e sobrenome)</label><input id="inNome" maxlength="12" autocomplete="off"></div><button class="bt q" id="bVai">Entrar</button><div class="av" id="avE" role="status"></div></div></section>
+<section id="espera" class="pag"><button class="volta" id="bDeixa">← Sair da sala</button><div class="vao"></div><div class="col fun"><div class="cod" id="cod"></div><button class="bt leve" id="bConv">Copiar convite</button><div id="quem"></div>
+  <div class="tri" id="quer"><button>Galinha</button><button>Rato</button><button>Sapo</button></div><p class="dica" id="dQ"></p>
+  <div class="tri" id="enf"><button>Cor</button><button>Chapéu</button><button>Enfeite</button></div>
+  <button class="bt q" id="bCom">Começar</button><p class="dica" id="dE"></p></div></section>
+<div id="dor"></div><div id="hud"><div class="lin"><div class="pil" id="h1"></div><div class="pil" id="h2"></div></div><div id="mon"><i></i></div><div id="fol"><i></i></div>
+  <div id="alvo"><svg viewBox="0 0 24 24"><path d="M12 2l8 19-8-5-8 5z" fill="#ffd23f" stroke="#000" stroke-width="1.4"/></svg><span></span></div><div id="msg" role="status"></div>
+  <button class="ac" id="aX" aria-label="Sair">✕</button><button class="ac" id="aA">Agir</button><button class="ac" id="aH">Luz Forte!</button><button class="ac" id="aL">Lanterna</button><button class="ac" id="aC">Correr</button><button class="ac" id="aO">Ovo</button><button class="ac" id="aB">Bicar</button></div>
+<div id="joy"><i></i></div><div id="preto"></div><div id="cart"><div id="kT"></div><p id="kS"></p></div>
+<section id="fim" class="pag"><div class="col"><h2 id="zT"></h2><p class="dica" id="zD" style="font-size:18px"></p><button class="bt q" id="bDe">Jogar de novo</button><button class="bt leve" id="bMe" style="color:var(--l);background:var(--p)">Menu</button></div></section>
+<script src="three.min.js"></script><script src="terror-som.js"></script><script src="la-fora-arte.js"></script><script src="la-fora-sala.js"></script><script src="la-fora.js"></script>
+</body>
+</html>

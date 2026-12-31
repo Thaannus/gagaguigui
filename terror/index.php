@@ -6,6 +6,7 @@ $JOGOS = [
   'ratao' => ['A Noite do Ratão', 'Fuja do rato gigante no escuro. Sozinho ou com até 8 jogadores.', 'ratao.html', '#ffc93c'],
   'ovo'   => ['O Falso Super Ovo', 'Você tem 3 dias para descobrir o que há de errado com ele.', 'ovo-falso.html', '#4db4f0'],
   'van'   => ['A Última Van', 'Apocalipse zumbi em 3D. Conserte a van e fuja da cidade.', 'ultima-van.html', '#a8cf5c'],
+  'fora'  => ['O Monstro Lá Fora', 'Galinha corajosa, rato na base e sapos ajudantes. De 1 a 5 jogadores.', 'la-fora.html', '#ff9ccf'],
 ];
 session_set_cookie_params(['path' => '/terror/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
 session_name('terror'); session_start();
@@ -37,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($JOGOS[$j])) {
   if ($c >= 10) $erro = 'Muitas tentativas. Espere 10 minutos.';
   elseif (strlen($s) <= 60 && password_verify($s, SENHA)) {
     @unlink($arq); $_SESSION['entrada'] = $j;
-    header('Location: ./?j=' . $j . ($sala && $j === 'ratao' ? '&sala=' . $sala : ''), true, 303); exit;
+    header('Location: ./?j=' . $j . ($sala && in_array($j, ['ratao', 'fora']) ? '&sala=' . $sala : ''), true, 303); exit;
   } else { @file_put_contents($arq, '<?php exit; ?>' . ($c + 1)); $erro = 'Senha errada… alguém ouviu você errar.'; }
 }
 /* ---- entrada vale uma vez só: recarregou, pede a senha de novo ---- */
@@ -46,7 +47,7 @@ elseif (isset($JOGOS[$j]) && ($_SESSION['entrada'] ?? '') === $j) {
   $h = file_get_contents(__DIR__ . '/jogos/' . $JOGOS[$j][2]);
   echo preg_replace('/<script src="([a-z0-9.-]+\.js)">/', '<script src="./?f=$1">', $h); exit;
 }
-if ($sala && !$j) $j = 'ratao';
+if ($sala && $j !== 'fora') $j = 'ratao';
 $e = fn($t) => htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
@@ -67,7 +68,7 @@ button{min-height:50px;font:800 19px 'Baloo 2',sans-serif;border:3px solid #0a05
 </style></head><body><main>
 <div class="olhos" aria-hidden="true"><i></i><i></i></div><h1>Jogos de Terror</h1>
 <p class="t"><?= $sala ? 'Um amigo chamou você para a sala ' . $sala . '. Qual é a senha?' : 'Só entra quem sabe a senha.' ?></p>
-<?php foreach ($JOGOS as $k => $g): if ($sala && $k !== 'ratao') continue; ?>
+<?php foreach ($JOGOS as $k => $g): if ($sala && $k !== $j) continue; ?>
 <form method="post" action="./" style="--c:<?= $g[3] ?>"><h2><?= $e($g[0]) ?></h2><p><?= $e($g[1]) ?></p>
 <input type="hidden" name="j" value="<?= $k ?>"><?php if ($sala): ?><input type="hidden" name="sala" value="<?= $sala ?>"><?php endif ?>
 <div class="l"><input name="senha" type="password" maxlength="40" required placeholder="Senha" aria-label="Senha de <?= $e($g[0]) ?>" autocomplete="off" autocapitalize="none"><button>Jogar</button></div>

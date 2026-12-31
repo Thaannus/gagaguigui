@@ -15,9 +15,9 @@ var som=(function(){
   S.clima=function(v,t){if(!A)return;zum.gain.setTargetAtTime(v,A.currentTime,.6);rz.frequency.setTargetAtTime(260+500*t+Math.sin(performance.now()/2300)*90,A.currentTime,.5);};
   function saida(v,pan){var g=A.createGain();g.gain.value=v;if(pan&&A.createStereoPanner){var p=A.createStereoPanner();p.pan.value=lim(pan,-1,1);g.connect(p);p.connect(m);}else g.connect(m);return g;}
   function tom(tp,f0,f1,dur,v,pan,at){if(!A)return;var t=A.currentTime+(at||0),o=A.createOscillator(),g=saida(0,pan);o.type=tp;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.02,dur/4));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);o.start(t);o.stop(t+dur+.05);}
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+Math.min(.02,dur/4));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);o.start(t);o.stop(t+dur+.05);}
   function chi(tp,f,q,dur,v,pan,at,f1){if(!A)return;var t=A.currentTime+(at||0),s=A.createBufferSource(),b=A.createBiquadFilter(),g=saida(0,pan);s.buffer=ru;b.type=tp;b.frequency.setValueAtTime(f,t);if(f1)b.frequency.exponentialRampToValueAtTime(f1,t+dur);b.Q.value=q;
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.03,dur/4));g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(b);b.connect(g);s.start(t,Math.random());s.stop(t+dur+.05);}
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+Math.min(.03,dur/4));g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(b);b.connect(g);s.start(t,Math.random());s.stop(t+dur+.05);}
   S.passo=function(v,pan){chi('lowpass',rnd(260,420),1,.09,v,pan);};
   S.patada=function(v,pan){tom('sine',90,38,.18,v,pan);chi('lowpass',500,1,.1,v*.5,pan);};
   S.coracao=function(v){tom('sine',62,40,.13,v);tom('sine',55,36,.16,v*.75,0,.17);};

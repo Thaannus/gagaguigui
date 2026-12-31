@@ -1,12 +1,14 @@
 <?php
 /* Pasta de jogos de terror. Cada vez que alguém vai jogar, precisa da senha.
-   A senha NÃO está escrita aqui, só o embaralhado dela. */
+   A senha NÃO está escrita aqui, só o embaralhado dela.
+   Um jogo pode ter senha própria: é o 5º item da linha dele. */
 const SENHA = '$2y$12$DbgsHBAbqP0skjEmWhiP6OUTo/YYWvGlX53UIFzKnoibdTg4rFIEq';
 $JOGOS = [
   'ratao' => ['A Noite do Ratão', 'Fuja do rato gigante no escuro. Sozinho ou com até 8 jogadores.', 'ratao.html', '#ffc93c'],
   'ovo'   => ['O Falso Super Ovo', 'Você tem 3 dias para descobrir o que há de errado com ele.', 'ovo-falso.html', '#4db4f0'],
   'van'   => ['A Última Van', 'Apocalipse zumbi em 3D. Conserte a van e fuja da cidade.', 'ultima-van.html', '#a8cf5c'],
-  'fora'  => ['O Monstro Lá Fora', 'Galinha corajosa, rato na base e sapos ajudantes. De 1 a 5 jogadores.', 'la-fora.html', '#ff9ccf'],
+  'fora'  => ['O Monstro Lá Fora', 'Um enfrenta o monstro, outro cuida da base. De 1 a 5 jogadores. A senha é só deste jogo.', 'la-fora.html', '#ff9ccf',
+    '$2y$12$7EcNKeu.s8Cb8dva63va8Ou7N5Q2YCpfBTbqICXmAgdqUP1E/Ri.u'],
 ];
 session_set_cookie_params(['path' => '/terror/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
 session_name('terror'); session_start();
@@ -36,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($JOGOS[$j])) {
   $c = is_file($arq) && $agora - filemtime($arq) < 600 ? (int)substr((string)file_get_contents($arq), 14) : 0;
   $s = mb_strtolower(trim(is_string($_POST['senha'] ?? null) ? $_POST['senha'] : ''));
   if ($c >= 10) $erro = 'Muitas tentativas. Espere 10 minutos.';
-  elseif (strlen($s) <= 60 && password_verify($s, SENHA)) {
+  elseif (strlen($s) <= 60 && password_verify($s, $JOGOS[$j][4] ?? SENHA)) {
     @unlink($arq); $_SESSION['entrada'] = $j;
     header('Location: ./?j=' . $j . ($sala && in_array($j, ['ratao', 'fora']) ? '&sala=' . $sala : ''), true, 303); exit;
   } else { @file_put_contents($arq, '<?php exit; ?>' . ($c + 1)); $erro = 'Senha errada… alguém ouviu você errar.'; }

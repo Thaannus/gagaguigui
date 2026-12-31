@@ -115,7 +115,7 @@ if ($acao === 'troca' || $acao === 'sair') {
   $id = (string)(int)campo('id'); $tok = campo('tok');
   $msgs = json_decode(campo('m'), true); if (!is_array($msgs)) $msgs = [];
   $est = campo('e'); if (strlen($est) > 8000) $est = '';
-  $fase = campo('f'); $la = campo('la') === '1' ? 1 : 0;
+  $fase = campo('f'); $la = max(0, min(5, (int)campo('la')));
   $r = mexe($code, function(&$s) use ($id, $tok, $msgs, $est, $fase, $acao, $la) {
     if (!isset($s['j'][$id]) || !hash_equals($s['j'][$id]['tok'], $tok)) return ['ok' => false, 'erro' => 'fora'];
     if ($acao === 'sair') { unset($s['j'][$id], $s['e'][$id]); return ['ok' => true]; }

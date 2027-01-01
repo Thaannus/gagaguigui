@@ -136,7 +136,9 @@
     transition:transform .08s;
   }
   .opAnimal .em{font-size:26px;line-height:1;}
+  .opAnimal.larga{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px;}
   .opAnimal .nm{font-size:10px;font-weight:700;color:#7a5a2a;}
+  .opAnimal.larga .nm{font-size:14px;}
   .opAnimal:active{transform:scale(.92);}
   .opAnimal.sel{border-color:#5FB23E;background:#fff;box-shadow:0 4px 0 #cfe8bf;}
   .opAnimal:focus-visible{outline:3px solid #2c5e1a;outline-offset:2px;}
@@ -298,16 +300,16 @@
     esquilo: {nome:'Esquilo',emoji:'🐿️', cor:'#C76A33', corE:'#9E4F1E', orelha:'gato',     rabo:'esquilo', focinho:'esquilo',  marca:'none'},
     preguica:{nome:'Preguiça',emoji:'🦥', cor:'#C07B45', corE:'#915729', orelha:'none',     rabo:'none',    focinho:'preguica', marca:'none'},
     sapo:    {nome:'Sapo',   emoji:'🐸', cor:'#86C44B', corE:'#5E9A2E', orelha:'none',     rabo:'none',    focinho:'sapo',     marca:'none', olhosAlto:true},
-    // Galinha e rato jogam juntos, no mesmo time (dupla = companheiro de time)
-    galinha: {nome:'Galinha',emoji:'🐔', cor:'#FFFDF6', corE:'#D9B98A', orelha:'galinha',  rabo:'galinha', focinho:'galinha',  marca:'none', corPe:'#FFB02E', corPeE:'#DB8A12', dupla:'rato',    emojiTime:'🐔🐭', nomeTime:'O time da Galinha e do Rato'},
-    rato:    {nome:'Rato',   emoji:'🐭', cor:'#A9A6B2', corE:'#7C7888', orelha:'rato',     rabo:'rato',    focinho:'rato',     marca:'none', corPe:'#F7A9B8', corPeE:'#D67F92', dupla:'galinha', emojiTime:'🐔🐭', nomeTime:'O time da Galinha e do Rato'},
+    galinha: {nome:'Galinha',emoji:'🐔', cor:'#FFFDF6', corE:'#D9B98A', orelha:'galinha',  rabo:'galinha', focinho:'galinha',  marca:'none', corPe:'#FFB02E', corPeE:'#DB8A12', nomeTime:'A Galinha'},
+    rato:    {nome:'Rato',   emoji:'🐭', cor:'#A9A6B2', corE:'#7C7888', orelha:'rato',     rabo:'rato',    focinho:'rato',     marca:'none', corPe:'#F7A9B8', corPeE:'#D67F92'},
+    // Time misto: elenco = [atacante, meia, goleiro]
+    galinharato:{nome:'Galinha e Rato', emoji:'🐔🐭', elenco:['galinha','rato','rato'], nomeTime:'O time da Galinha e do Rato'},
   };
-  const emojiTime = id => ANIMAIS[id].emojiTime || ANIMAIS[id].emoji;
   const porEscudo = (elId, id) => {
     const el=document.getElementById(elId);
-    el.textContent=emojiTime(id); el.classList.toggle('dupla', !!ANIMAIS[id].dupla);
+    el.textContent=ANIMAIS[id].emoji; el.classList.toggle('dupla', !!ANIMAIS[id].elenco);
   };
-  const parceiro  = id => ANIMAIS[id].dupla || id;
+  const bichoDo = (id, pos) => ANIMAIS[id].elenco ? ANIMAIS[id].elenco[pos] : id;
   const IDS_ANIMAIS = Object.keys(ANIMAIS);
   let meuAnimal = 'gato', oponenteAnimal = 'cachorro';
   let meuPapel = 'jogador';   // 'jogador' (linha) ou 'goleiro'
@@ -357,13 +359,13 @@
     const foraAtac = oponenteAnimal;
     jogadores = [
       // Seu time — ataca pra cima
-      criarJogador(W/2, H*0.66, 'casa', meuAnimal, 'atacante', voceJoga),
-      criarJogador(W*0.28, H*0.55, 'casa', parceiro(meuAnimal), 'meia'),
-      criarJogador(W/2, H-GOL_PROF-30, 'casa', meuAnimal, 'goleiro', voceGol),
+      criarJogador(W/2, H*0.66, 'casa', bichoDo(meuAnimal,0), 'atacante', voceJoga),
+      criarJogador(W*0.28, H*0.55, 'casa', bichoDo(meuAnimal,1), 'meia'),
+      criarJogador(W/2, H-GOL_PROF-30, 'casa', bichoDo(meuAnimal,2), 'goleiro', voceGol),
       // Time adversário — ataca pra baixo
-      criarJogador(W*0.5, H*0.34, 'fora', foraAtac, 'atacante'),
-      criarJogador(W*0.72, H*0.45, 'fora', parceiro(foraAtac), 'meia'),
-      criarJogador(W/2, GOL_PROF+30, 'fora', foraAtac, 'goleiro'),
+      criarJogador(W*0.5, H*0.34, 'fora', bichoDo(foraAtac,0), 'atacante'),
+      criarJogador(W*0.72, H*0.45, 'fora', bichoDo(foraAtac,1), 'meia'),
+      criarJogador(W/2, GOL_PROF+30, 'fora', bichoDo(foraAtac,2), 'goleiro'),
     ];
     // No host, o amigo controla o atacante adversário
     if(modo==='host') jogadores[3].humano2 = true;
@@ -593,8 +595,8 @@
 
   function fazerGol(quem){
     if(estado!=='jogando') return;
-    if(quem==='casa'){ golsCasa++; golTexto='GOOOL! '+emojiTime(meuAnimal); }
-    else { golsFora++; golTexto='Gol do '+emojiTime(oponenteAnimal)+'...'; }
+    if(quem==='casa'){ golsCasa++; golTexto='GOOOL! '+ANIMAIS[meuAnimal].emoji; }
+    else { golsFora++; golTexto='Gol do '+ANIMAIS[oponenteAnimal].emoji+'...'; }
     document.getElementById('golsCasa').textContent=golsCasa;
     document.getElementById('golsFora').textContent=golsFora;
     estado='gol'; golTimer = reduzMov?1.0:1.8;
@@ -640,7 +642,7 @@
     const souFora = (modo==='guest');
     const meusGols = souFora ? golsFora : golsCasa;
     const advGols  = souFora ? golsCasa : golsFora;
-    const meu=emojiTime(meuAnimal), op=emojiTime(oponenteAnimal);
+    const meu=ANIMAIS[meuAnimal].emoji, op=ANIMAIS[oponenteAnimal].emoji;
     if(meusGols>advGols){ titulo.textContent='Você venceu!'; emoji.textContent=meu+'🏆'; }
     else if(advGols>meusGols){ titulo.textContent=(ANIMAIS[oponenteAnimal].nomeTime||'O '+ANIMAIS[oponenteAnimal].nome)+' venceu!'; emoji.textContent=op+'🏆'; }
     else { titulo.textContent='Empate!'; emoji.textContent='🤝'; }
@@ -1419,7 +1421,7 @@
     for(const id of IDS_ANIMAIS){
       const a=ANIMAIS[id];
       const b=document.createElement('button');
-      b.className='opAnimal'+(id===meuAnimal?' sel':'');
+      b.className='opAnimal'+(a.elenco?' larga':'')+(id===meuAnimal?' sel':'');
       b.innerHTML='<span class="em">'+a.emoji+'</span><span class="nm">'+a.nome+'</span>';
       b.addEventListener('click', ()=>escolherAnimal(id));
       g.appendChild(b);
@@ -1427,17 +1429,17 @@
   }
   function escolherAnimal(id){
     meuAnimal=id;
-    if(oponenteAnimal===id || oponenteAnimal===parceiro(id)) sortearOponente();
+    if(oponenteAnimal===id) sortearOponente();
     montarGrade(); atualizarConfronto();
   }
   function sortearOponente(){
-    const outros=IDS_ANIMAIS.filter(i=>i!==meuAnimal && i!==parceiro(meuAnimal));
+    const outros=IDS_ANIMAIS.filter(i=>i!==meuAnimal);
     oponenteAnimal=outros[Math.floor(Math.random()*outros.length)];
     atualizarConfronto();
   }
   function atualizarConfronto(){
-    document.getElementById('confMeu').textContent=emojiTime(meuAnimal);
-    document.getElementById('confOp').textContent=emojiTime(oponenteAnimal);
+    document.getElementById('confMeu').textContent=ANIMAIS[meuAnimal].emoji;
+    document.getElementById('confOp').textContent=ANIMAIS[oponenteAnimal].emoji;
   }
 
   // ----- Começar / reiniciar -----

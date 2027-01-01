@@ -11,7 +11,8 @@ const SX = 700; const SY = 515; const ESPERA_ATAQUE = 17; const ESPERA_REUNIAO =
 const CORES = ['#ff5b6e','#ff9a3f','#ffd23f','#5bd96b','#39c7b0','#4aa3ff','#7d8cff','#b07bff','#ff7bd0','#ffffff'];
 const CHAPEUS = ['none','party','cap','bow','flower','crown','prop','top'];
 const NOMES = ['Pim','Tuca','Belo','Nina','Zuzu','Dudu','Lilo','Fofo','Tito','Mel','Bibi','Juba','Pipo','Nico'];
-$DIR = __DIR__ . '/salas';
+if (!defined('PASSOU')) { http_response_code(403); exit; }
+$DIR = dirname(__DIR__, 2) . '/salas';
 if (!is_dir($DIR)) { @mkdir($DIR, 0775, true); }
 function out($a){ echo json_encode($a, JSON_UNESCAPED_UNICODE); exit; }
 function campo($k){ return isset($_POST[$k]) && is_string($_POST[$k]) ? $_POST[$k] : ''; }

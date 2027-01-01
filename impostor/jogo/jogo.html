@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>O Bichinho Impostor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --space-1:#160f33; --space-2:#241a55; --ship:#3a3170; --ship-line:#5a4fa0;
+    --cream:#fdf2e3; --ink:#1a1338;
+    --crew:#5bd96b; --imp:#ff5b6e; --gold:#ffd23f; --sky:#4aa3ff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--space-1);
+    font-family:'Fredoka',system-ui,sans-serif;color:var(--cream);}
+  #game{position:fixed;inset:0;display:block;touch-action:none;}
+
+  /* ---------- HUD ---------- */
+  #hud{position:fixed;top:0;left:0;right:0;padding:10px 12px;pointer-events:none;
+    display:flex;flex-direction:column;gap:8px;z-index:5;}
+  .barwrap{background:rgba(22,15,51,.7);border:2px solid var(--ship-line);
+    border-radius:14px;padding:8px 12px;backdrop-filter:blur(4px);max-width:520px;}
+  .barlabel{font-size:13px;font-weight:600;display:flex;justify-content:space-between;
+    align-items:center;letter-spacing:.3px;}
+  .bartrack{height:12px;background:#0f0a26;border-radius:8px;margin-top:6px;overflow:hidden;}
+  .barfill{height:100%;width:0%;border-radius:8px;
+    background:linear-gradient(90deg,#5bd96b,#9ef7a8);transition:width .3s ease;}
+  #rolepill{align-self:flex-start;font-weight:700;font-size:13px;padding:5px 12px;
+    border-radius:999px;background:rgba(22,15,51,.7);border:2px solid var(--ship-line);}
+
+  /* ---------- Controls ---------- */
+  #joystick{position:fixed;width:120px;height:120px;border-radius:50%;
+    background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.25);
+    z-index:6;display:none;pointer-events:none;}
+  #stick{position:absolute;width:54px;height:54px;border-radius:50%;
+    background:rgba(255,255,255,.55);left:33px;top:33px;}
+  #buttons{position:fixed;right:18px;bottom:26px;display:flex;flex-direction:column;
+    gap:12px;align-items:flex-end;z-index:6;}
+  .abtn{pointer-events:auto;border:none;font-family:inherit;font-weight:700;
+    color:#fff;border-radius:50%;width:92px;height:92px;font-size:16px;line-height:1.05;
+    box-shadow:0 6px 0 rgba(0,0,0,.25);cursor:pointer;transition:transform .06s,filter .2s;
+    display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;}
+  .abtn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25);}
+  .abtn:disabled{filter:grayscale(.7) brightness(.6);cursor:default;}
+  #btnAction{background:linear-gradient(160deg,#4aa3ff,#2d6fd6);}
+  #btnKill{background:linear-gradient(160deg,#ff5b6e,#d62d44);width:108px;height:108px;font-size:18px;}
+  #btnMeet{background:linear-gradient(160deg,#ffd23f,#e0a800);color:#5a3d00;
+    width:66px;height:66px;font-size:13px;}
+  .cool{position:absolute;font-size:22px;font-weight:700;}
+
+  /* ---------- Overlays ---------- */
+  .overlay{position:fixed;inset:0;z-index:20;display:none;align-items:center;
+    justify-content:center;padding:20px;background:rgba(11,7,28,.82);backdrop-filter:blur(6px);}
+  .panel{background:linear-gradient(180deg,#2a2160,#1c1542);border:3px solid var(--ship-line);
+    border-radius:22px;max-width:560px;width:100%;padding:26px 24px;text-align:center;
+    box-shadow:0 18px 50px rgba(0,0,0,.5);max-height:92vh;overflow:auto;}
+  .panel h1{margin:0 0 6px;font-size:34px;font-weight:700;letter-spacing:.5px;}
+  .panel h2{margin:0 0 14px;font-size:24px;font-weight:700;}
+  .panel p{margin:8px 0;font-size:16px;line-height:1.5;color:#e7defb;}
+  .big{font-size:42px;font-weight:700;margin:10px 0;}
+  .btn{font-family:inherit;font-weight:700;font-size:19px;border:none;cursor:pointer;
+    color:#1a1338;background:linear-gradient(160deg,#ffd23f,#ffb01f);
+    padding:14px 30px;border-radius:16px;margin-top:16px;box-shadow:0 5px 0 #c98a00;
+    transition:transform .06s,box-shadow .06s;}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c98a00;}
+  .btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.3);}
+  .help{text-align:left;background:rgba(0,0,0,.22);border-radius:14px;padding:14px 16px;
+    margin-top:14px;font-size:14.5px;line-height:1.7;}
+  .help b{color:var(--gold);}
+
+  /* voting */
+  #voteList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;}
+  .voteItem{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);
+    border:2px solid transparent;border-radius:14px;padding:10px;cursor:pointer;
+    font-weight:600;font-size:16px;transition:border-color .15s,background .15s;}
+  .voteItem:hover{border-color:var(--gold);}
+  .voteItem.dead{opacity:.4;cursor:default;pointer-events:none;text-decoration:line-through;}
+  .voteItem.picked{border-color:var(--gold);background:rgba(255,210,63,.18);}
+  .voteItem .dot{width:26px;height:26px;border-radius:50%;flex:0 0 auto;
+    border:2px solid rgba(255,255,255,.5);}
+  .votecount{margin-left:auto;font-size:14px;color:#ffd23f;}
+  #voteTimer{font-weight:700;font-size:20px;color:var(--gold);}
+
+  .quem{display:flex;flex-direction:column;text-align:left;min-width:0;}
+  .dizendo{font-size:13px;font-weight:500;color:#cfc6ff;line-height:1.25;}
+  #voteMsg{font-weight:700;color:var(--gold);margin:4px 0;}
+  #voteMsg:empty{display:none;}
+  #falaBar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+  .fala{font:600 14px 'Fredoka',sans-serif;color:#fff;background:rgba(255,255,255,.12);border:0;border-radius:12px;padding:10px 12px;cursor:pointer;}
+  #skipVote.picked{outline:3px solid var(--gold);}
+  #netBtn,#playBtn{display:block;width:100%;}
+  .campo{display:block;text-align:left;font-weight:600;font-size:15px;margin-top:14px;}
+  .campo small{display:block;font-weight:500;color:#b8aee0;font-size:13px;line-height:1.35;}
+  .campo input{width:100%;margin-top:6px;font:600 18px 'Fredoka',sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--ship-line);background:#0f0a26;color:#fff;}
+  #naveLista{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0;min-height:44px;}
+  .tripul{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border-radius:12px;padding:8px 12px;font-weight:600;}
+  .tripul i{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.5);}
+  #sairNet{position:fixed;top:10px;right:10px;z-index:7;display:none;width:44px;height:44px;border-radius:12px;border:2px solid var(--ship-line);background:rgba(22,15,51,.8);color:#fff;font-size:18px;}
+  #hud{right:60px;}
+  @media (max-width:520px){#voteList{grid-template-columns:1fr;gap:6px}.voteItem{padding:8px 10px}}
+
+  /* minigame */
+  #miniArea{margin:16px auto;}
+  .wireRow{display:flex;justify-content:space-between;align-items:center;gap:40px;}
+  .wireCol{display:flex;flex-direction:column;gap:18px;}
+  .wireDot{width:40px;height:40px;border-radius:10px;cursor:pointer;border:3px solid #0006;}
+  .holdBtn{width:160px;height:160px;border-radius:50%;border:5px solid #fff6;
+    background:radial-gradient(circle at 35% 30%,#7ad9ff,#2d6fd6);margin:0 auto;
+    cursor:pointer;font-size:18px;font-weight:700;color:#fff;display:flex;
+    align-items:center;justify-content:center;user-select:none;}
+  .tapTarget{position:absolute;width:46px;height:46px;border-radius:50%;cursor:pointer;
+    background:radial-gradient(circle at 35% 30%,#ffe680,#ffb01f);border:3px solid #fff8;}
+
+  .small{font-size:13px;color:#b8aee0;margin-top:10px;}
+  .pickhint{font-size:13px;color:#b8aee0;margin:12px 0 6px;font-weight:600;text-align:left;}
+  .creator{display:flex;gap:16px;align-items:center;justify-content:center;
+    background:rgba(0,0,0,.22);border-radius:16px;padding:14px;margin-top:6px;}
+  #prev{flex:0 0 auto;border-radius:14px;background:radial-gradient(circle at 50% 38%,#2c2363,#160f33);}
+  .creatorCols{flex:1;min-width:0;}
+  .swatches{display:flex;flex-wrap:wrap;gap:8px;}
+  .sw{width:36px;height:36px;border-radius:10px;cursor:pointer;border:3px solid transparent;
+    transition:border-color .12s,transform .06s;flex:0 0 auto;}
+  .sw:active{transform:scale(.92);}
+  .sw.on{border-color:var(--gold);}
+  .swhat{width:44px;height:44px;border-radius:10px;cursor:pointer;border:3px solid transparent;
+    background:rgba(255,255,255,.06);transition:border-color .12s,transform .06s;flex:0 0 auto;}
+  .swhat:active{transform:scale(.92);}
+  .swhat.on{border-color:var(--gold);background:rgba(255,210,63,.14);}
+  .howto{margin-top:14px;text-align:left;}
+  .howto summary{cursor:pointer;font-weight:600;color:var(--gold);font-size:14.5px;}
+  .howto .help{margin-top:10px;}
+  @media (max-width:520px){.panel h1{font-size:28px}.big{font-size:34px}
+    .creator{flex-direction:column;gap:4px;padding:10px} #prev{height:112px;width:auto} .panel{padding:20px 18px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div id="rolepill">—</div>
+  <div class="barwrap">
+    <div class="barlabel"><span>🛠️ Tarefas da tripulação</span><span id="taskPct">0%</span></div>
+    <div class="bartrack"><div class="barfill" id="taskFill"></div></div>
+  </div>
+</div>
+
+<div id="joystick"><div id="stick"></div></div>
+<div id="buttons">
+  <button class="abtn" id="btnMeet">📢 Reunião</button>
+  <button class="abtn" id="btnAction">Usar</button>
+  <button class="abtn" id="btnKill" style="display:none">Matar</button>
+</div>
+
+<!-- START -->
+<div class="overlay" id="startScreen" style="display:flex">
+  <div class="panel">
+    <h1>🛸 O Bichinho Impostor</h1>
+    <p>Monte o seu bichinho e entre na nave!</p>
+
+    <div class="creator">
+      <canvas id="prev" width="170" height="180"></canvas>
+      <div class="creatorCols">
+        <div class="pickhint">Cor</div>
+        <div class="swatches" id="colorSwatches"></div>
+        <div class="pickhint">Chapéu</div>
+        <div class="swatches" id="hatSwatches"></div>
+      </div>
+    </div>
+
+    <button class="btn" id="netBtn">🌐 Jogar com amigos</button>
+    <button class="btn ghost" id="playBtn">Jogar sozinho</button>
+    <details class="howto"><summary>Como jogar</summary>
+      <div class="help">
+        <p>🟢 <b>Tripulante:</b> ande pela nave e <b>complete as tarefas</b> (🛠️) para encher a barra. Achou um bichinho caído? <b>Reporte</b> e vote em quem é o impostor!</p>
+        <p>🔴 <b>Impostor:</b> finja fazer tarefas, fique perto de um bichinho sozinho e use <b>Matar</b>. Parede tampa a visão, então ataque escondido. Fingir tarefa faz os outros confiarem em você, e na reunião dá para acusar alguém!</p>
+        <p>🌐 <b>Com amigos:</b> todo mundo entra na mesma nave, sem código. Faltou gente? Os bichinhos do computador completam.</p>
+        <p><b>Controles:</b> celular = arraste o lado esquerdo pra andar; PC = setas/WASD. Botões à direita: <b>Usar</b>/Reportar, <b>Matar</b>, <b>Reunião</b>. Seu papel é sempre <b>surpresa</b>!</p>
+      </div>
+    </details>
+    <p class="small">Feito para o gagaguigui • personagens originais</p>
+  </div>
+</div>
+
+<button id="sairNet" aria-label="Sair da nave">✕</button>
+
+<!-- ONLINE: entrar -->
+<div class="overlay" id="netScreen">
+  <div class="panel">
+    <h2>🌐 Jogar com amigos</h2>
+    <label class="campo">Seu apelido<input id="netNome" maxlength="12" autocomplete="off" placeholder="Só letras, sem nome completo"></label>
+    <label class="campo">Palavra da turma (opcional)<small>Quem escreve a mesma palavra cai na mesma nave, só vocês. Em branco, entra na nave de todo mundo que tem a senha do jogo.</small><input id="netPal" maxlength="20" autocomplete="off"></label>
+    <p class="small" id="netErro" role="status"></p>
+    <button class="btn" id="netGo">Entrar na nave</button>
+    <button class="btn ghost" id="netVolta">Voltar</button>
+  </div>
+</div>
+
+<!-- ONLINE: esperando -->
+<div class="overlay" id="naveScreen">
+  <div class="panel">
+    <h2>🛸 Na nave</h2>
+    <div id="naveLista"></div>
+    <p id="naveTxt"></p>
+    <button class="btn" id="naveGo">Começar ▶</button>
+    <button class="btn ghost" id="naveSair">Sair</button>
+  </div>
+</div>
+
+<!-- ROLE REVEAL -->
+<div class="overlay" id="roleScreen">
+  <div class="panel">
+    <p>O seu papel é...</p>
+    <div class="big" id="roleBig">—</div>
+    <p id="roleDesc"></p>
+    <button class="btn" id="roleGo">Entrar na nave</button>
+  </div>
+</div>
+
+<!-- MINIGAME -->
+<div class="overlay" id="miniScreen">
+  <div class="panel">
+    <h2 id="miniTitle">Tarefa</h2>
+    <p id="miniHint"></p>
+    <div id="miniArea"></div>
+    <button class="btn ghost" id="miniClose">Sair</button>
+  </div>
+</div>
+
+<!-- MEETING / VOTE -->
+<div class="overlay" id="voteScreen">
+  <div class="panel">
+    <h2 id="voteTitle">📢 Reunião!</h2>
+    <p id="voteSub"></p>
+    <p id="voteMsg"></p>
+    <p>Tempo: <span id="voteTimer">20</span>s</p>
+    <div id="voteList"></div>
+    <div id="falaBar"></div>
+    <button class="btn ghost" id="skipVote">Pular voto</button>
+  </div>
+</div>
+
+<!-- END -->
+<div class="overlay" id="endScreen">
+  <div class="panel">
+    <div class="big" id="endIcon">🎉</div>
+    <h1 id="endTitle">—</h1>
+    <p id="endSub"></p>
+    <button class="btn" id="againBtn">Jogar de novo</button>
+    <button class="btn ghost" id="menuBtn">Menu</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =================================================================
+   O BICHINHO IMPOSTOR — jogo original de dedução social (Canvas)
+   ================================================================= */
+
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d');
+let SW=0, SH=0, DPR=1;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  SW = window.innerWidth; SH = window.innerHeight;
+  cv.width = SW*DPR; cv.height = SH*DPR; cv.style.width=SW+'px'; cv.style.height=SH+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize', resize); resize();
+
+/* ---------- Mapa: união de retângulos andáveis (mundo) ---------- */
+const WORLD = {w:1400, h:980};
+const ROOMS = [
+  {x:560,y:400,w:280,h:230,name:'Refeitório'},     // central hub
+  {x:600,y:210,w:220,h:160,name:'Comando'},
+  {x:230,y:215,w:210,h:175,name:'Reator'},
+  {x:960,y:215,w:215,h:175,name:'Laboratório'},
+  {x:230,y:600,w:210,h:175,name:'Motores'},
+  {x:960,y:600,w:215,h:175,name:'Depósito'},
+  {x:230,y:425,w:185,h:160,name:'Enfermaria'},
+  {x:985,y:425,w:185,h:160,name:'Rádio'},
+];
+// corredores (também andáveis) garantindo conectividade
+const HALLS = [
+  {x:200,y:150,w:1000,h:62},   // hall topo
+  {x:200,y:768,w:1000,h:62},   // hall base
+  {x:150,y:150,w:62,h:680},    // hall esquerda
+  {x:1188,y:150,w:62,h:680},   // hall direita
+  {x:300,y:206,w:60,h:14},     // reator->topo
+  {x:1040,y:206,w:60,h:14},    // lab->topo
+  {x:300,y:760,w:60,h:14},     // motores->base
+  {x:1040,y:760,w:60,h:14},    // depósito->base
+  {x:680,y:206,w:60,h:8},      // comando->topo
+  {x:680,y:368,w:60,h:36},     // comando->refeitório
+  {x:206,y:480,w:30,h:60},     // enfermaria->hall esq
+  {x:1170,y:480,w:30,h:60},    // rádio->hall dir
+  {x:410,y:488,w:155,h:54},    // enfermaria->refeitório
+  {x:835,y:488,w:155,h:54},    // refeitório->rádio
+  {x:678,y:626,w:64,h:146},    // refeitório->base
+];
+const AREAS = ROOMS.concat(HALLS);
+function inArea(x,y){
+  for(const a of AREAS){ if(x>=a.x&&x<=a.x+a.w&&y>=a.y&&y<=a.y+a.h) return true; }
+  return false;
+}
+function roomAt(x,y){
+  for(const r of ROOMS){ if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h) return r.name; }
+  return null;
+}
+const SPAWN = {x:700, y:515}; // refeitório
+
+/* ---------- Tarefas (pontos no mundo) ---------- */
+const TASK_SPOTS = [
+  {x:300,y:300,type:'wire', room:'Reator'},
+  {x:1060,y:300,type:'hold', room:'Laboratório'},
+  {x:300,y:690,type:'tap',  room:'Motores'},
+  {x:1060,y:690,type:'wire',room:'Depósito'},
+  {x:320,y:505,type:'hold', room:'Enfermaria'},
+  {x:1075,y:505,type:'tap', room:'Rádio'},
+  {x:700,y:280,type:'wire', room:'Comando'},
+];
+let TASKS_TOTAL = 16;   // quantas tarefas a tripulação precisa para vencer
+let tasksDone = 0;
+
+/* ---------- Personagens ---------- */
+const PALETTE = [
+  {c:'#ff5b6e', n:'Pim'},
+  {c:'#4aa3ff', n:'Tuca'},
+  {c:'#5bd96b', n:'Belo'},
+  {c:'#ffd23f', n:'Nina'},
+  {c:'#b07bff', n:'Zuzu'},
+  {c:'#ff9a3f', n:'Dudu'},
+];
+const NAMES = ['Pim','Tuca','Belo','Nina','Zuzu','Dudu','Lola','Fofo','Tito','Mel'];
+// paleta do criador (cores que o jogador pode escolher)
+const ALLCOLORS = ['#ff5b6e','#ff9a3f','#ffd23f','#5bd96b','#39c7b0','#4aa3ff',
+                   '#7d8cff','#b07bff','#ff7bd0','#ffffff'];
+// chapéus disponíveis (desenhados no canvas)
+const HATS = ['none','party','cap','bow','flower','crown','prop','top'];
+// escolha do jogador
+let chosenColor = '#4aa3ff';
+let chosenHat = 'party';
+
+const SIGHT = 200;       // até onde um bichinho do computador enxerga
+const VER_TRIP = 250;    // até onde a tripulação (gente de verdade) enxerga
+const VER_IMP = 350;     // o impostor enxerga mais longe
+const KILL_RANGE = 64;   // alcance pra matar
+const USE_RANGE = 60;    // alcance pra usar tarefa
+const REPORT_RANGE = 80; // alcance pra reportar corpo
+const SPEED = 175;       // px/s
+const KILL_CD = 17;      // segundos
+const BOT_TAREFA = 5;      // segundos que um bichinho do computador leva na tarefa
+const POR_TRIP = 8.5;       // tarefas para cada tripulante
+const MEET_CD = 18;      // segundos
+
+let players=[], me=null, impostorBot=null;
+let bodies=[];           // {x,y,color,name}
+let meetCool=MEET_CD;     // (a espera do ataque fica em cada bichinho: p.kc)
+let NET=null;            // preenchido pelo impostor-rede.js quando é online
+let gameTime=0;          // relógio interno (segundos de jogo) p/ memória da IA
+let running=false, paused=true, state='menu';
+let last=0;
+
+function rand(a,b){return a+Math.random()*(b-a);}
+// a enxerga b? Parede tampa a visão.
+function linhaLivre(a,b){ const d=dist(a,b), n=Math.ceil(d/3); for(let i=1;i<n;i++) if(!inArea(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n)) return false; return true; }
+function enxerga(a,b,raio){ return dist(a,b)<raio && linhaLivre(a,b); }
+// bichinho do computador: só vê para o lado que está virado (bem pertinho vê tudo)
+function botVe(p,q){ const d=dist(p,q); if(d>=SIGHT) return false;
+  if(d>55 && (p.faceLeft ? q.x>p.x+20 : q.x<p.x-20)) return false; return linhaLivre(p,q); }
+function pick(a){return a[(Math.random()*a.length)|0];}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+
+let roleChoice='random';   // 'random' | 'crew' | 'imp'
+let crewStreak=0;          // partidas seguidas como tripulante (modo Surpresa)
+function assignRoles(){
+  const n=players.length;
+  const meIdx=(Math.random()*n)|0;
+  let wantImp;
+  if(roleChoice==='imp') wantImp=true;
+  else if(roleChoice==='crew') wantImp=false;
+  else wantImp = (crewStreak>=3) ? true : (Math.random()<0.34); // Surpresa
+  let impIdx;
+  if(wantImp){ impIdx=meIdx; }
+  else { do{ impIdx=(Math.random()*n)|0; } while(impIdx===meIdx); }
+  players[meIdx].isMe=true; players[meIdx].name='Você';
+  players[impIdx].isImp=true;
+  me=players[meIdx];
+  crewStreak = me.isImp ? 0 : crewStreak+1;
+}
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+// cabeça de cada bichinho
+function memoria(){ return {
+  suspicion:{},          // suspicion[id] = quanto desconfio do id
+  alibi:{},              // alibi[id] = {t,x,y} última vez que vi
+  confia:{},             // confia[id] = vi fazendo tarefa (fingir conta!)
+  witnessKiller:null, goReport:false,
+  fleeT:0, fleeTo:null, nav:null, navDest:null,
+  kc:KILL_CD,            // espera do ataque
+  fz:false,              // está numa tarefa (ou fingindo)
+}; }
+function newGame(){
+  bodies=[]; tasksDone=0; meetCool=MEET_CD; gameTime=0;
+  // cores dos bots: distintas e diferentes da cor escolhida pelo jogador
+  const botColors = shuffle(ALLCOLORS.filter(c=>c!==chosenColor)).slice(0,6);
+  const names = shuffle(NAMES.slice());
+  players = [];
+  for(let i=0;i<6;i++){
+    players.push({
+      id:i, x:SPAWN.x+rand(-60,60), y:SPAWN.y+rand(-50,50),
+      color:botColors[i], name:names[i], hat:pick(HATS),
+      alive:true, isImp:false, isMe:false,
+      target:null, dwell:0, faceLeft:false, anim:0,
+      ...memoria() });
+  }
+  assignRoles(); // define quem é "Você" e quem é o impostor
+  // aplica o personagem montado pelo jogador
+  me.color = chosenColor; me.hat = chosenHat;
+  impostorBot = players.find(p=>p.isImp && !p.isMe) || null;
+  // tarefas: o número total escala com a tripulação
+  const crew = players.filter(p=>!p.isImp).length;
+  TASKS_TOTAL = Math.round(crew*POR_TRIP);
+  for(const p of players) p.bot=!p.isMe;
+  showRole();
+}
+
+/* =================================================================
+   (removido: bloco antigo)
+   ================================================================= */
+
+/* =================================================================
+   IA dos bots
+   ================================================================= */
+function pickTaskSpot(){ return pick(TASK_SPOTS); }
+// próxima tarefa: sorteada, fugindo de onde já tem gente indo -> os bichinhos se espalham pela nave
+function nextSpot(p){
+  let best=null,bs=1e9;
+  for(const s of TASK_SPOTS){ if(s===p.lastSpot) continue;
+    let n=0; for(const q of players) if(q!==p&&q.alive&&q.bot&&q.lastSpot===s) n++;
+    const v=dist(p,s)*.25+n*20+rand(0,420); if(v<bs){bs=v;best=s;} }
+  p.lastSpot = best||TASK_SPOTS[0]; return p.lastSpot;
+}
+
+// atualiza a memória: quem cada bot viu vivo, onde, e quem viu trabalhando
+function updateAwareness(dt){
+  for(const p of players){
+    if(!p.alive||!p.bot) continue;
+    for(const q of players){
+      if(q===p||!q.alive||!botVe(p,q)) continue;
+      p.alibi[q.id]={t:gameTime,x:q.x,y:q.y};
+      if(q.fz) p.confia[q.id]=Math.min(5,(p.confia[q.id]||0)+dt*1.2);
+    }
+  }
+}
+
+function botCrewThink(p,dt){
+  if(p.wantNewGoal){ p.wantNewGoal=false; p.target=null; p.goReport=false; p.nav=null; p.navDest=null; }
+  // 0) corpo largado há muito tempo sem ninguém achar -> chama reunião de emergência
+  if(meetCool<=0){
+    for(const b of bodies){ if(gameTime-(b.t||0)>32){ callMeeting(p,null); return; } }
+  }
+  // 1) vê um corpo (ou está indo reportar um que viu) -> corre reportar
+  let near=null,bd=1e9;
+  for(const b of bodies){ const d=dist(p,b); if(d<bd && botVe(p,b)){bd=d;near=b;} }
+  if(near || p.goReport){
+    const tgt = near || p.target;
+    if(tgt) navToward(p,tgt,dt);
+    for(const b of bodies){ if(dist(p,b)<REPORT_RANGE){ callMeeting(p,b); return; } }
+    if(bodies.length===0){ p.goReport=false; p.target=null; }
+    return;
+  }
+  // 2) tarefa normal -> contribui na barra
+  if(!p.target){ const s=nextSpot(p); p.target={x:s.x+rand(-10,10),y:s.y+rand(-10,10)}; }
+  navToward(p,p.target,dt);
+  p.fz=false;
+  if(dist(p,p.target)<26){
+    p.fz=true; p.dwell+=dt;
+    if(p.dwell>BOT_TAREFA){ p.dwell=0; p.target=null; p.fz=false; tarefaFeita(p); }
+  }
+}
+
+function botImpThink(p,dt){
+  if(p.wantNewGoal){ p.wantNewGoal=false; p.target=null; p.nav=null; p.navDest=null; }
+  // logo após matar: foge do corpo para não ser pego ao lado dele
+  if(gameTime < p.fleeT){
+    if(p.fleeTo) navToward(p,p.fleeTo,dt);
+    return;
+  }
+  // escolhe uma vítima SEGURA: ninguém vendo, e isolada do resto
+  let victim=null, score=-1e9;
+  for(const q of players){
+    if(q===p||!q.alive||q.isImp) continue;
+    let wit=0, nearestOther=1e9;
+    for(const w of players){
+      if(w===p||w===q||!w.alive) continue;
+      const d=dist(w,q); if(d<SIGHT) wit++; if(d<nearestOther) nearestOther=d;
+    }
+    if(wit>0) continue;                 // só ataca se ninguém testemunha
+    const s = nearestOther - dist(p,q)*1.3;   // perto de mim e longe dos outros
+    if(s>score){ score=s; victim=q; }
+  }
+  p.fz=false;
+  if(victim && p.kc<3){
+    navToward(p,victim,dt);
+    if(dist(p,victim)<KILL_RANGE && p.kc<=0){
+      let wit=0; for(const w of players){ if(w!==p&&w!==victim&&w.alive&&dist(w,victim)<SIGHT) wit++; }
+      if(wit===0) doKill(p,victim);     // recheca antes do golpe
+    }
+    return;
+  }
+  // sem alvo seguro: finge tarefa parado num ponto (constrói álibi)
+  if(!p.target){ const s=nextSpot(p); p.target={x:s.x+rand(-10,10),y:s.y+rand(-10,10)}; }
+  navToward(p,p.target,dt);
+  if(dist(p,p.target)<26){ p.fz=true; p.dwell+=dt; if(p.dwell>3.0){p.dwell=0;p.target=null;} }
+}
+
+function fleeSpotAwayFrom(b){
+  let best=null,bd=-1;
+  for(const s of TASK_SPOTS){ const d=dist(s,b); if(d>bd){bd=d;best=s;} }
+  return best?{x:best.x,y:best.y}:{x:SPAWN.x,y:SPAWN.y};
+}
+
+function maybeReport(p){
+  for(const b of bodies){ if(dist(p,b)<REPORT_RANGE){ callMeeting(p, b); return; } }
+}
+
+function moveToward(p, t, dt){
+  const dx=t.x-p.x, dy=t.y-p.y, d=Math.hypot(dx,dy)||1;
+  const step = SPEED*dt;
+  let nx=p.x + dx/d*step, ny=p.y + dy/d*step;
+  p.faceLeft = dx<0;
+  tryMove(p, nx, ny);
+  p.anim += dt*10;
+}
+function tryMove(p, nx, ny){
+  if(inArea(nx,ny)){ p.x=nx; p.y=ny; return; }
+  if(inArea(nx,p.y)){ p.x=nx; return; }
+  if(inArea(p.x,ny)){ p.y=ny; return; }
+}
+
+/* ---------- Navegação (grade + BFS) para os bots contornarem paredes ---------- */
+const NAV={cell:10,cols:0,rows:0,grid:null};
+function buildNav(){
+  NAV.cols=Math.ceil(WORLD.w/NAV.cell); NAV.rows=Math.ceil(WORLD.h/NAV.cell);
+  NAV.grid=[];
+  for(let r=0;r<NAV.rows;r++){ const row=new Uint8Array(NAV.cols);
+    for(let c=0;c<NAV.cols;c++){ row[c]=inArea(c*NAV.cell+NAV.cell/2, r*NAV.cell+NAV.cell/2)?1:0; }
+    NAV.grid.push(row); }
+}
+function cellC(x){ return Math.max(0,Math.min(NAV.cols-1,(x/NAV.cell)|0)); }
+function cellR(y){ return Math.max(0,Math.min(NAV.rows-1,(y/NAV.cell)|0)); }
+function nearestWalkable(c,r){
+  if(NAV.grid[r]&&NAV.grid[r][c]) return [c,r];
+  for(let rad=1;rad<8;rad++)
+    for(let dr=-rad;dr<=rad;dr++)for(let dc=-rad;dc<=rad;dc++){
+      const nr=r+dr,nc=c+dc;
+      if(nr>=0&&nr<NAV.rows&&nc>=0&&nc<NAV.cols&&NAV.grid[nr][nc]) return [nc,nr];
+    }
+  return [c,r];
+}
+function findPath(from,to){
+  const cols=NAV.cols,rows=NAV.rows,grid=NAV.grid;
+  const [sc,sr]=nearestWalkable(cellC(from.x),cellR(from.y));
+  const [ec,er]=nearestWalkable(cellC(to.x),cellR(to.y));
+  const sIdx=sr*cols+sc, eIdx=er*cols+ec;
+  const prev=new Int32Array(cols*rows).fill(-2); prev[sIdx]=-1;
+  const q=[sIdx]; let head=0, found=false;
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  while(head<q.length){
+    const idx=q[head++]; if(idx===eIdx){found=true;break;}
+    const cc=idx%cols, cr=(idx/cols)|0;
+    for(const [dc,dr] of dirs){ const nc=cc+dc,nr=cr+dr;
+      if(nc<0||nc>=cols||nr<0||nr>=rows||!grid[nr][nc]) continue;
+      const ni=nr*cols+nc; if(prev[ni]!==-2) continue;
+      prev[ni]=idx; q.push(ni);
+    }
+  }
+  const path=[];
+  if(found){ let idx=eIdx; while(idx!==-1){ const cc=idx%cols, cr=(idx/cols)|0;
+    path.push({x:cc*NAV.cell+NAV.cell/2, y:cr*NAV.cell+NAV.cell/2}); idx=prev[idx]; }
+    path.reverse(); }
+  path.push({x:to.x,y:to.y});   // destino exato no fim
+  return path;
+}
+// vai até 'dest' contornando paredes (recalcula só quando o destino muda)
+function navToward(p,dest,dt){
+  if(!p.nav || !p.navDest || dist(dest,p.navDest)>28){
+    p.nav=findPath(p,dest); p.navDest={x:dest.x,y:dest.y};
+  }
+  while(p.nav.length>1 && dist(p,p.nav[0])<14) p.nav.shift();
+  const px=p.x, py=p.y;
+  moveToward(p, p.nav[0]||dest, dt);
+  // rede de segurança contra emperrar em parede fina
+  if(Math.abs(p.x-px)+Math.abs(p.y-py) < 0.6){
+    p.stuckT=(p.stuckT||0)+dt;
+    if(p.stuckT>0.5){ p.nav=null; p.navDest=null;     // recalcula
+      const a=Math.random()*6.283, nx=p.x+Math.cos(a)*9, ny=p.y+Math.sin(a)*9;
+      if(inArea(nx,ny)){ p.x=nx; p.y=ny; }            // empurrãozinho
+    }
+    if(p.stuckT>2.2){ p.stuckT=0; p.wantNewGoal=true; }// pede novo objetivo ao cérebro
+  } else p.stuckT=0;
+}
+buildNav();   // pré-calcula a grade de navegação uma vez
+
+/* =================================================================
+   Matar / reportar / vencer
+   ================================================================= */
+function doKill(killer, victim){
+  if(NET){ killer.kc=1; NET.acao({t:'m',de:killer.id,q:victim.id}); return; }   // online: quem decide é o servidor
+  victim.alive=false;
+  const body={x:victim.x,y:victim.y,color:victim.color,name:victim.name,t:gameTime};
+  bodies.push(body);
+  viramAtaque(killer, victim, body);
+  if(victim.isMe){ flashDeath(); }
+  checkWin();
+}
+function viramAtaque(killer, victim, body){
+  killer.kc = KILL_CD;
+  // só quem VIU mesmo (sem parede no meio e virado para lá) corre para contar
+  for(const w of players){
+    if(w===killer||w===victim||!w.alive||!w.bot||w.isImp) continue;
+    if(botVe(w,body)&&botVe(w,killer)){ w.witnessKiller=killer.id; w.goReport=true; w.target={x:body.x,y:body.y}; }
+  }
+  if(killer.bot){ // assassino (bot) foge do corpo
+    killer.fleeT = gameTime+3.5;
+    killer.fleeTo = fleeSpotAwayFrom(body);
+    killer.target=null; killer.dwell=0;
+  }
+}
+function tarefaFeita(p){
+  if(NET){ NET.acao({t:'t',de:p.id}); return; }
+  if(tasksDone<TASKS_TOTAL){ tasksDone++; updateTaskBar(); checkWin(); }
+}
+
+function aliveCrew(){return players.filter(p=>p.alive&&!p.isImp).length;}
+function aliveImp(){return players.filter(p=>p.alive&&p.isImp).length;}
+
+function checkWin(){
+  if(NET||state==='end') return;
+  if(aliveImp()===0){ endGame('crew','reuniao'); return; }
+  if(aliveImp()>=aliveCrew()){ endGame('imp','kills'); return; }
+  if(tasksDone>=TASKS_TOTAL){ endGame('crew','tarefas'); return; }
+}
+
+/* =================================================================
+   Reunião + votação
+   ================================================================= */
+let voteTime=0, voteTimer=null, myVote=null, votei=false, voteTally={}, botVotes={}, falas={}, apurado=false;
+const FRASES=['Não fui eu!','Eu estava fazendo tarefa!','Eu estava longe!','Não sei quem foi...','Confia em mim!','Estou desconfiado...'];
+const nomeDe=p=>p?(p.isMe&&!NET?'Você':p.name):'?';
+function callMeeting(caller, body){
+  if(NET){ NET.acao({t:'r',de:caller.id,c:body?body.id:-1}); return; }
+  if(state!=='play'&&state!=='task') return;
+  hide('miniScreen'); currentSpot=null;
+  desconfia(caller, body);
+  state='meeting'; paused=true;
+  // limpa corpos, todos voltam pro refeitório
+  bodies=[];
+  for(const p of players){ p.fz=false; if(p.alive){ p.x=SPAWN.x+rand(-90,90); p.y=SPAWN.y+rand(-70,70); p.target=null; p.dwell=0; p.nav=null; p.navDest=null; } }
+  botVotes=computeVotes();
+  meetCool = MEET_CD;
+  abreReuniao(body ? `${nomeDe(caller)} encontrou ${body.name} caído!` : `${nomeDe(caller)} chamou reunião de emergência!`);
+  for(const id in botVotes) setTimeout(()=>{ if(state==='meeting'&&!apurado){ falas[id]=falaDoBot(players[id],botVotes[id]); mostraFalas(); } }, rand(700,5000));
+  voteTime = me.alive?25:7; document.getElementById('voteTimer').textContent=voteTime;
+  clearInterval(voteTimer);
+  voteTimer = setInterval(()=>{
+    voteTime--; document.getElementById('voteTimer').textContent=Math.max(0,voteTime);
+    if(voteTime<=0){ clearInterval(voteTimer); resolveVote(); }
+  },1000);
+}
+function abreReuniao(sub){
+  myVote=null; votei=false; voteTally={}; falas={}; apurado=false;
+  document.getElementById('voteSub').textContent = sub;
+  document.getElementById('voteMsg').textContent = '';
+  buildVoteList();
+  const fb=document.getElementById('falaBar'); fb.innerHTML=''; fb.style.display=me&&me.alive?'flex':'none';
+  FRASES.forEach((t,i)=>{ const b=document.createElement('button'); b.className='fala'; b.textContent=t; b.onclick=()=>falar(i); fb.appendChild(b); });
+  document.getElementById('skipVote').style.display=me&&me.alive?'':'none';
+  show('voteScreen');
+}
+function falar(i){ if(apurado||!me.alive) return; if(NET) NET.acao({t:'f',n:i}); falas[me.id]=FRASES[i]; mostraFalas(); }
+function falaDoBot(p,v){
+  const q=players.find(x=>x.id===v.q);
+  if(!q) return pick(['Não sei quem foi...','Não vi nada!','Prefiro pular.']);
+  if(v.viu) return `Eu VI! Foi ${nomeDe(q)}!`;
+  return pick([`Acho que foi ${nomeDe(q)}.`,`Desconfio de ${nomeDe(q)}...`]);
+}
+function mostraFalas(){ for(const el of document.querySelectorAll('.dizendo')) el.textContent=falas[el.dataset.id]?'💬 '+falas[el.dataset.id]:''; }
+
+function buildVoteList(){
+  const list=document.getElementById('voteList'); list.innerHTML='';
+  for(const p of players){
+    const div=document.createElement('div');
+    div.className='voteItem'+(p.alive?'':' dead'); div.dataset.id=p.id;
+    const dot=document.createElement('span'); dot.className='dot'; dot.style.background=p.color;
+    const meio=document.createElement('span'); meio.className='quem';
+    const nm=document.createElement('span'); nm.textContent=nomeDe(p)+(NET&&p.isMe?' (você)':'');
+    const fl=document.createElement('small'); fl.className='dizendo'; fl.dataset.id=p.id;
+    meio.appendChild(nm); meio.appendChild(fl);
+    const vc=document.createElement('span'); vc.className='votecount'; vc.dataset.c=p.id;
+    div.appendChild(dot); div.appendChild(meio); div.appendChild(vc);
+    if(p.alive && me && me.alive && !p.isMe) div.onclick=()=>votar(p.id);
+    list.appendChild(div);
+  }
+}
+function votar(id){ // id null = pular
+  if(apurado||!me||!me.alive) return;
+  myVote=id; votei=true; markPicked();
+  if(id!==null){ falas[me.id]='Acho que foi '+nomeDe(players.find(p=>p.id===id))+'!'; mostraFalas(); }
+  if(NET) NET.acao({t:'v',de:me.id,q:id===null?-1:id}); else voteTime=Math.min(voteTime,5);
+}
+function markPicked(){
+  document.querySelectorAll('.voteItem').forEach(el=>el.classList.toggle('picked', myVote!==null&&+el.dataset.id===myVote));
+  document.getElementById('skipVote').classList.toggle('picked', votei&&myVote===null);
+}
+function mostraContagem(cont){ for(const k in cont){ const el=document.querySelector(`.votecount[data-c="${k}"]`); if(el) el.textContent='•'.repeat(cont[k]); } }
+function textoResultado(ej){ return ej?(ej.isMe&&!NET?'Você':ej.name)+' foi ejetado(a)... '+(ej.isImp?'era um IMPOSTOR! 🎉':'não era impostor. 😬'):'Ninguém foi ejetado.'; }
+
+function resolveVote(){
+  clearInterval(voteTimer); apurado=true;
+  voteTally={};
+  const tallyAdd=(t)=>{ const k=(t===null?'skip':t); voteTally[k]=(voteTally[k]||0)+1; };
+  for(const p of players){
+    if(!p.alive) continue;
+    if(p.isMe){ tallyAdd(myVote); continue; }
+    const v=botVotes[p.id]; if(!v){ tallyAdd(null); continue; }
+    // quem está em dúvida pode acreditar na SUA acusação
+    if(!v.c && me.alive && myVote!==null && myVote!==p.id && Math.random()<.45) tallyAdd(myVote);
+    else tallyAdd(v.q);
+  }
+  mostraContagem(voteTally);
+  let winner=null, max=0, tie=false;
+  for(const k in voteTally){
+    if(voteTally[k]>max){max=voteTally[k];winner=k;tie=false;}
+    else if(voteTally[k]===max){tie=true;}
+  }
+  let ej=null;
+  if(winner!==null && winner!=='skip' && !tie){ ej=players[+winner]; ej.alive=false; if(ej.isMe) flashDeath(); }
+  document.getElementById('voteMsg').textContent=textoResultado(ej);
+  esqueceRodada();
+  setTimeout(()=>{
+    hide('voteScreen');
+    if(state!=='end'){ state='play'; paused=false; }
+    checkWin();
+  }, 3200);
+}
+function esqueceRodada(){
+  for(const p of players){
+    p.witnessKiller=null; p.goReport=false; p.target=null; p.dwell=0; p.fleeT=0; p.fz=false;
+    p.nav=null; p.navDest=null; p.kc=Math.max(p.kc||0,8);
+    for(const k in p.suspicion) p.suspicion[k]*=0.3;
+  }
+}
+// corpo encontrado: cada bot desconfia de quem VIU por perto (e um tiquinho de quem achou)
+function desconfia(caller, body){
+  for(const p of players){ if(!p.alive||!p.bot) continue;
+    for(const q of players){ if(q===p||!q.alive) continue;
+      let s=rand(0,1.2);
+      if(body){ const a=p.alibi[q.id]; if(a&&gameTime-a.t<9&&dist(a,body)<170) s+=rand(1,4); if(q===caller) s+=rand(0,1.3); }
+      p.suspicion[q.id]=(p.suspicion[q.id]||0)+s;
+    }
+  }
+}
+
+// decide o voto dos bots: {q: em quem (null = pula), c: 1 se tem certeza, viu: 1 se foi testemunha}
+function computeVotes(){
+  const vivos=players.filter(p=>p.alive), votes={};
+  for(const v of vivos){ if(!v.bot||v.isImp) continue;
+    const w=v.witnessKiller!==null&&vivos.find(t=>t.id===v.witnessKiller);
+    if(w){ votes[v.id]={q:w.id,c:1,viu:1}; continue; }
+    let best=null,bs=-1e9;
+    for(const t of vivos){ if(t===v) continue; const s=(v.suspicion[t.id]||0)-(v.confia[t.id]||0); if(s>bs){bs=s;best=t;} }
+    votes[v.id]={q: bs>1.4?best.id:null, c:0};   // sem pista, pula: nada de adivinhar
+  }
+  // uma testemunha convence quase todos (mas dá para virar o jogo acusando alguém)
+  const teste=Object.values(votes).filter(v=>v.viu);
+  for(const id in votes){ const v=votes[id]; if(v.viu||!teste.length) continue;
+    const t=pick(teste); if(t.q!==+id && Math.random()<.85) v.q=t.q; }
+  // impostor do computador: devolve a acusação ou disfarça
+  for(const v of vivos){ if(!v.bot||!v.isImp) continue;
+    const ac=Object.keys(votes).find(k=>votes[k].q===v.id), gente=vivos.filter(t=>!t.isImp);
+    const q=ac!==undefined?+ac:(Math.random()<.5&&gente.length?pick(gente).id:null);
+    votes[v.id]={q,c:1}; }
+  return votes;
+}
+
+/* =================================================================
+   Minigames (tarefas do jogador)
+   ================================================================= */
+let currentSpot=null;
+function openTask(spot){
+  currentSpot=spot; paused=true; state='task'; me.fz=true;
+  const title=document.getElementById('miniTitle');
+  const hint=document.getElementById('miniHint');
+  const area=document.getElementById('miniArea');
+  area.innerHTML=''; area.style.position='static'; area.style.height='auto';
+  if(me.isImp){
+    // impostor finge: barra falsa
+    title.textContent='Tarefa (fingida)';
+    hint.textContent='Quem vir você trabalhando vai confiar mais em você. Cuidado: o jogo continua lá fora!';
+    const w=document.createElement('div'); w.className='holdBtn'; w.textContent='Segure';
+    let t=0,down=false;
+    const tick=()=>{ if(state!=='task'||currentSpot!==spot)return; if(down){t+=0.03; w.textContent=Math.min(100,(t*40)|0)+'%';
+      if(t>=2.5){ closeTask(false); return;} } requestAnimationFrame(tick); };
+    w.onpointerdown=()=>down=true; w.onpointerup=()=>down=false; w.onpointerleave=()=>down=false;
+    area.appendChild(w); tick();
+    return;
+  }
+  if(spot.type==='wire') miniWire(title,hint,area);
+  else if(spot.type==='hold') miniHold(title,hint,area);
+  else miniTap(title,hint,area);
+}
+function closeTask(completed){
+  if(state!=='task'){ hide('miniScreen'); return; }
+  paused=false; state='play'; me.fz=false;
+  hide('miniScreen');
+  if(completed && currentSpot && !me.isImp){
+    tarefaFeita(me);
+  }
+  currentSpot=null;
+}
+function miniWire(title,hint,area){
+  title.textContent='Ligar os fios';
+  hint.textContent='Toque numa cor da esquerda e na mesma cor à direita.';
+  const cols=['#ff5b6e','#4aa3ff','#5bd96b','#ffd23f'];
+  const right=cols.slice(); for(let i=right.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[right[i],right[j]]=[right[j],right[i]];}
+  const row=document.createElement('div'); row.className='wireRow';
+  const L=document.createElement('div'); L.className='wireCol';
+  const R=document.createElement('div'); R.className='wireCol';
+  let sel=null, done=0;
+  cols.forEach(c=>{ const d=document.createElement('div'); d.className='wireDot';
+    d.style.background=c; d.dataset.c=c; d.onclick=()=>{sel=c;
+      L.querySelectorAll('.wireDot').forEach(x=>x.style.outline='');
+      d.style.outline='4px solid #fff';}; L.appendChild(d);});
+  right.forEach(c=>{ const d=document.createElement('div'); d.className='wireDot';
+    d.style.background=c; d.dataset.c=c; d.onclick=()=>{ if(sel===c){ d.style.opacity=.3; done++;
+      if(done>=cols.length) closeTask(true);} }; R.appendChild(d);});
+  row.appendChild(L); row.appendChild(R); area.appendChild(row);
+}
+function miniHold(title,hint,area){
+  title.textContent='Escanear bichinho';
+  hint.textContent='Segure o botão até completar o escaneamento.';
+  const w=document.createElement('div'); w.className='holdBtn'; w.textContent='Segure';
+  let t=0,down=false;
+  const tick=()=>{ if(state!=='task')return; if(down){t+=0.025; const pc=Math.min(100,(t*45)|0);
+    w.textContent=pc+'%'; if(pc>=100){closeTask(true);return;} } else { t=Math.max(0,t-0.02);} 
+    requestAnimationFrame(tick); };
+  w.onpointerdown=()=>down=true; w.onpointerup=()=>down=false; w.onpointerleave=()=>down=false;
+  area.appendChild(w); tick();
+}
+function miniTap(title,hint,area){
+  title.textContent='Apertar botões';
+  hint.textContent='Toque nos 5 alvos que aparecem!';
+  area.style.position='relative'; area.style.height='220px';
+  let left=5;
+  const spawn=()=>{ if(left<=0||state!=='task')return;
+    const t=document.createElement('div'); t.className='tapTarget';
+    t.style.left=rand(6,area.clientWidth-52)+'px';
+    t.style.top=rand(6,area.clientHeight-52)+'px';
+    t.onclick=()=>{ t.remove(); left--; if(left<=0)closeTask(true); else spawn(); };
+    area.appendChild(t);
+  };
+  spawn();
+}
+
+/* =================================================================
+   Render
+   ================================================================= */
+let cam={x:0,y:0};
+let deathFlash=0;
+function flashDeath(){ deathFlash=1.2; }
+
+function draw(){
+  // câmera segue jogador (ou último vivo controlado)
+  const focus = me;
+  cam.x = Math.max(0, Math.min(WORLD.w-SW, focus.x-SW/2));
+  cam.y = Math.max(0, Math.min(WORLD.h-SH, focus.y-SH/2));
+  if(WORLD.w<SW) cam.x=(WORLD.w-SW)/2;
+  if(WORLD.h<SH) cam.y=(WORLD.h-SH)/2;
+
+  ctx.clearRect(0,0,SW,SH);
+  // espaço + estrelas
+  ctx.fillStyle='#160f33'; ctx.fillRect(0,0,SW,SH);
+  drawStars();
+
+  ctx.save(); ctx.translate(-cam.x,-cam.y);
+  // chão das salas/corredores
+  for(const a of AREAS){
+    rrect(a.x,a.y,a.w,a.h,16,'#3a3170');
+  }
+  for(const r of ROOMS){
+    rrect(r.x,r.y,r.w,r.h,16,'#3a3170','#5a4fa0',3);
+    ctx.fillStyle='rgba(255,255,255,.55)'; ctx.font='600 15px Fredoka';
+    ctx.textAlign='center'; ctx.fillText(r.name, r.x+r.w/2, r.y+22);
+  }
+  // pontos de tarefa
+  for(const s of TASK_SPOTS){
+    const near = !me.assiste && !me.isImp && dist(me,s)<USE_RANGE;
+    ctx.beginPath(); ctx.arc(s.x,s.y,16,0,7);
+    ctx.fillStyle = near? '#ffd23f' : 'rgba(255,210,63,.35)'; ctx.fill();
+    ctx.font='16px Fredoka'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('🛠️', s.x, s.y+1);
+  }
+  ctx.textBaseline='alphabetic';
+  // corpos
+  const fant=!me.alive, raio=me.isImp?VER_IMP:VER_TRIP;
+  const vejo=q=>fant||q===me||enxerga(me,q,raio);
+  for(const b of bodies) if(vejo(b)) drawBody(b);
+  // personagens (vivos), ordenados por y
+  const order=players.filter(p=>(p.alive||(fant&&(NET||p.isMe)))&&vejo(p)).sort((a,b)=>a.y-b.y);
+  for(const p of order){ ctx.globalAlpha=p.alive?1:.45; drawChar(p); }
+  ctx.globalAlpha=1;
+  ctx.restore();
+  // escuro em volta: cada um só enxerga perto de si
+  if(!fant){ const ex=me.x-cam.x, ey=me.y-cam.y, g=ctx.createRadialGradient(ex,ey,raio*.62,ex,ey,raio);
+    g.addColorStop(0,'rgba(11,7,28,0)'); g.addColorStop(1,'rgba(11,7,28,.9)'); ctx.fillStyle=g; ctx.fillRect(0,0,SW,SH); }
+
+  // vinheta de morte
+  if(deathFlash>0){
+    ctx.fillStyle=`rgba(255,40,70,${0.35*deathFlash})`; ctx.fillRect(0,0,SW,SH);
+  }
+  if(me && !me.alive && state!=='end'){
+    ctx.fillStyle='#fff'; ctx.font='600 16px Fredoka'; ctx.textAlign='center';
+    ctx.fillText(me.assiste?'👀 Assistindo: você entra na próxima':'👻 Fantasma: ainda dá para fazer tarefas', SW/2, SH-28);
+  }
+}
+
+let stars=[];
+function initStars(){ stars=[]; for(let i=0;i<90;i++) stars.push({x:Math.random()*SW,y:Math.random()*SH,r:Math.random()*1.6+0.3,a:Math.random()}); }
+initStars(); window.addEventListener('resize',initStars);
+function drawStars(){ for(const s of stars){ ctx.globalAlpha=0.4+0.6*Math.abs(Math.sin(s.a+performance.now()/1400));
+  ctx.fillStyle='#cfc6ff'; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,7); ctx.fill(); } ctx.globalAlpha=1; }
+
+function rrect(x,y,w,h,r,fill,stroke,sw){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=sw||2;ctx.stroke();}
+}
+
+// desenha um bichinho (corpo+visor+chapéu) em qualquer contexto — usado no jogo e na prévia
+function drawCreature(g,x,y,r,color,hat,faceLeft){
+  // sombra
+  g.fillStyle='rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x,y+r,r*0.9,r*0.34,0,0,7); g.fill();
+  // perninhas
+  g.fillStyle=shade(color,-30);
+  g.beginPath(); g.ellipse(x-7,y+r-2,5,7,0,0,7); g.fill();
+  g.beginPath(); g.ellipse(x+7,y+r-2,5,7,0,0,7); g.fill();
+  // mochilinha (atrás)
+  const bx = faceLeft? x+r-2 : x-r+2;
+  g.fillStyle=shade(color,-25); g.beginPath(); g.ellipse(bx,y+1,6,11,0,0,7); g.fill();
+  // corpo
+  const grd=g.createLinearGradient(x,y-r,x,y+r);
+  grd.addColorStop(0,shade(color,25)); grd.addColorStop(1,color);
+  g.fillStyle=grd; g.strokeStyle=shade(color,-40); g.lineWidth=3;
+  g.beginPath(); g.ellipse(x,y,r,r+3,0,0,7); g.fill(); g.stroke();
+  // visor
+  const vx = faceLeft? x-5 : x+5;
+  g.fillStyle='#bfe9ff'; g.strokeStyle='#7fb8e6'; g.lineWidth=2.5;
+  g.beginPath(); g.ellipse(vx,y-3,9,7,0,0,7); g.fill(); g.stroke();
+  g.fillStyle='#fff'; g.beginPath(); g.ellipse(vx-2,y-5,2.6,2,0,0,7); g.fill();
+  // bochechas
+  g.fillStyle='rgba(255,120,150,.5)';
+  g.beginPath(); g.arc(vx-7,y+3,2.4,0,7); g.fill();
+  g.beginPath(); g.arc(vx+9,y+3,2.4,0,7); g.fill();
+  // chapéu
+  drawHat(g,x,y,r,hat,faceLeft);
+}
+
+function drawHat(g,x,y,r,t,faceLeft){
+  if(!t||t==='none') return;
+  const top = y-r-2;              // base do chapéu, logo acima da cabeça
+  const dir = faceLeft? -1 : 1;
+  if(t==='party'){
+    g.fillStyle='#ff5b6e';
+    g.beginPath(); g.moveTo(x,top-22); g.lineTo(x-11,top+3); g.lineTo(x+11,top+3); g.closePath(); g.fill();
+    g.fillStyle='#ffd23f';
+    g.beginPath(); g.arc(x-3,top-6,2.2,0,7); g.fill();
+    g.beginPath(); g.arc(x+3,top-13,2.2,0,7); g.fill();
+    g.fillStyle='#fff'; g.beginPath(); g.arc(x,top-22,4,0,7); g.fill();
+  } else if(t==='cap'){
+    g.fillStyle='#4aa3ff';
+    g.beginPath(); g.arc(x,top+4,12,Math.PI,2*Math.PI); g.closePath(); g.fill();
+    g.beginPath(); g.ellipse(x+dir*13,top+4,9,4,0,0,7); g.fill();  // aba
+    g.fillStyle='#fff'; g.beginPath(); g.arc(x,top-6,2.2,0,7); g.fill();
+  } else if(t==='bow'){
+    g.fillStyle='#ff7bd0';
+    g.beginPath(); g.moveTo(x,top-3); g.lineTo(x-14,top-10); g.lineTo(x-14,top+4); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(x,top-3); g.lineTo(x+14,top-10); g.lineTo(x+14,top+4); g.closePath(); g.fill();
+    g.fillStyle='#e2479f'; g.beginPath(); g.arc(x,top-3,4,0,7); g.fill();
+  } else if(t==='flower'){
+    g.fillStyle='#ff9ad1';
+    for(let i=0;i<5;i++){const a=i/5*Math.PI*2; g.beginPath();
+      g.arc(x+Math.cos(a)*7, top-4+Math.sin(a)*7, 4.2,0,7); g.fill();}
+    g.fillStyle='#ffd23f'; g.beginPath(); g.arc(x,top-4,4,0,7); g.fill();
+  } else if(t==='crown'){
+    g.fillStyle='#ffd23f';
+    g.beginPath();
+    g.moveTo(x-12,top+3); g.lineTo(x-12,top-6); g.lineTo(x-6,top-1);
+    g.lineTo(x,top-11); g.lineTo(x+6,top-1); g.lineTo(x+12,top-6);
+    g.lineTo(x+12,top+3); g.closePath(); g.fill();
+    g.fillStyle='#ff5b6e'; g.beginPath(); g.arc(x,top-2,2,0,7); g.fill();
+  } else if(t==='prop'){
+    g.fillStyle='#5bd96b';
+    g.beginPath(); g.arc(x,top+4,11,Math.PI,2*Math.PI); g.closePath(); g.fill();
+    g.strokeStyle='#2f7d3a'; g.lineWidth=3;
+    g.beginPath(); g.moveTo(x-12,top-7); g.lineTo(x+12,top-7); g.stroke();
+    g.fillStyle='#333'; g.beginPath(); g.arc(x,top-7,2.4,0,7); g.fill();
+  } else if(t==='top'){
+    g.fillStyle='#3a2e5e';
+    g.fillRect(x-9,top-20,18,20);
+    g.beginPath(); g.ellipse(x,top,15,4,0,0,7); g.fill();
+    g.fillStyle='#ff5b6e'; g.fillRect(x-9,top-6,18,4);
+  }
+}
+
+function drawChar(p){
+  const bob = Math.sin(p.anim)*2;
+  const y = p.y+bob;
+  drawCreature(ctx, p.x, y, 18, p.color, p.hat, p.faceLeft);
+  // nome
+  ctx.font='600 12px Fredoka'; ctx.textAlign='center';
+  ctx.fillStyle = (me.isImp&&p.isImp&&!p.isMe)?'#ff5b6e':p.isMe? '#ffd23f':'#fff';
+  ctx.fillText(p.name, p.x, y-30);
+}
+function drawBody(b){
+  ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(b.x,b.y+10,18,6,0,0,7); ctx.fill();
+  ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(0.5);
+  const g=ctx.createLinearGradient(0,-16,0,16);
+  g.addColorStop(0,shade(b.color,25)); g.addColorStop(1,b.color);
+  ctx.fillStyle=g; ctx.strokeStyle=shade(b.color,-40); ctx.lineWidth=3;
+  ctx.beginPath(); ctx.ellipse(0,4,17,15,0,0,7); ctx.fill(); ctx.stroke();
+  // olhinhos x_x
+  ctx.strokeStyle='#3a2a2a'; ctx.lineWidth=2.4;
+  for(const sx of [-6,6]){ ctx.beginPath(); ctx.moveTo(sx-3,-2);ctx.lineTo(sx+3,4);
+    ctx.moveTo(sx+3,-2);ctx.lineTo(sx-3,4); ctx.stroke(); }
+  ctx.restore();
+}
+function shade(hex,amt){
+  let c=hex.replace('#',''); let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
+  r=Math.max(0,Math.min(255,r+amt));g=Math.max(0,Math.min(255,g+amt));b=Math.max(0,Math.min(255,b+amt));
+  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+
+/* =================================================================
+   Input
+   ================================================================= */
+const keys={};
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;keys[e.key.toLowerCase()]=true;
+  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+
+// joystick (toque no lado esquerdo)
+const joy=document.getElementById('joystick'), stick=document.getElementById('stick');
+let joyId=null, joyBase={x:0,y:0}, joyVec={x:0,y:0};
+cv.addEventListener('pointerdown',e=>{
+  if(e.clientX < SW*0.55 && joyId===null){
+    joyId=e.pointerId; joyBase={x:e.clientX,y:e.clientY};
+    joy.style.left=(e.clientX-60)+'px'; joy.style.top=(e.clientY-60)+'px'; joy.style.display='block';
+  }
+});
+cv.addEventListener('pointermove',e=>{
+  if(e.pointerId===joyId){
+    let dx=e.clientX-joyBase.x, dy=e.clientY-joyBase.y; const m=Math.hypot(dx,dy)||1;
+    const cl=Math.min(m,48); dx=dx/m*cl; dy=dy/m*cl;
+    stick.style.left=(33+dx)+'px'; stick.style.top=(33+dy)+'px';
+    joyVec={x:dx/48,y:dy/48};
+  }
+});
+function endJoy(e){ if(e.pointerId===joyId){ joyId=null; joyVec={x:0,y:0};
+  joy.style.display='none'; stick.style.left='33px'; stick.style.top='33px'; } }
+cv.addEventListener('pointerup',endJoy); cv.addEventListener('pointercancel',endJoy);
+
+function moveInput(dt){
+  if(!me.alive){ // fantasma anda livre, sem colisão
+    let dx=0,dy=0;
+    if(keys['arrowleft']||keys['a'])dx-=1; if(keys['arrowright']||keys['d'])dx+=1;
+    if(keys['arrowup']||keys['w'])dy-=1; if(keys['arrowdown']||keys['s'])dy+=1;
+    dx+=joyVec.x; dy+=joyVec.y; const m=Math.hypot(dx,dy);
+    if(m>0.1){ me.x+=dx/m*SPEED*dt; me.y+=dy/m*SPEED*dt; me.faceLeft=dx<0; me.anim+=dt*10;
+      me.x=Math.max(0,Math.min(WORLD.w,me.x)); me.y=Math.max(0,Math.min(WORLD.h,me.y)); }
+    return;
+  }
+  let dx=0,dy=0;
+  if(keys['arrowleft']||keys['a'])dx-=1; if(keys['arrowright']||keys['d'])dx+=1;
+  if(keys['arrowup']||keys['w'])dy-=1; if(keys['arrowdown']||keys['s'])dy+=1;
+  dx+=joyVec.x; dy+=joyVec.y; const m=Math.hypot(dx,dy);
+  if(m>0.1){ const nx=me.x+dx/m*SPEED*dt, ny=me.y+dy/m*SPEED*dt;
+    me.faceLeft=dx<0; me.anim+=dt*10; tryMove(me,nx,ny); }
+}
+
+/* botões de ação */
+const btnAction=document.getElementById('btnAction');
+const btnKill=document.getElementById('btnKill');
+const btnMeet=document.getElementById('btnMeet');
+
+btnAction.onclick=()=>{
+  if(state!=='play'||me.assiste) return;
+  // reportar corpo perto?
+  if(me.alive) for(const b of bodies){ if(dist(me,b)<REPORT_RANGE){ callMeeting(me,b); return; } }
+  // usar tarefa perto?
+  let nearest=null,bd=USE_RANGE;
+  for(const s of TASK_SPOTS){ const d=dist(me,s); if(d<bd){bd=d;nearest=s;} }
+  if(nearest){ show('miniScreen'); openTask(nearest); }
+};
+btnKill.onclick=()=>{
+  if(state!=='play'||!me.alive||!me.isImp||me.kc>0) return;
+  let victim=null,bd=KILL_RANGE;
+  for(const q of players){ if(q!==me&&q.alive&&!q.isImp){ const d=dist(me,q); if(d<bd){bd=d;victim=q;} } }
+  if(victim){ doKill(me,victim); }
+};
+btnMeet.onclick=()=>{
+  if(state!=='play'||!me.alive||meetCool>0) return;
+  // só no refeitório
+  if(roomAt(me.x,me.y)==='Refeitório'){ callMeeting(me,null); }
+};
+// teclas de atalho
+addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT') return;
+  const k=e.key.toLowerCase();
+  if(e.repeat) return;
+  if(k==='e') btnAction.onclick();
+  if(k===' '||k==='q') btnKill.onclick();
+  if(k==='r') btnMeet.onclick();
+});
+
+function updateButtons(){
+  if(!me) return;
+  // matar
+  btnKill.style.display = (me.isImp) ? 'flex':'none';
+  if(me.isImp){
+    btnKill.disabled = !(me.alive && me.kc<=0 && nearVictim());
+    btnKill.textContent = me.kc>0 ? Math.ceil(me.kc)+'s' : 'Matar';
+  }
+  // ação (usar/reportar)
+  let label='Usar', enable=false;
+  if(!me.assiste){
+    if(me.alive) for(const b of bodies){ if(dist(me,b)<REPORT_RANGE){ label='📢 Reportar'; enable=true; } }
+    if(!enable){ for(const s of TASK_SPOTS){ if(dist(me,s)<USE_RANGE){ enable=true; if(me.isImp)label='Fingir'; } } }
+  }
+  btnAction.textContent=label; btnAction.disabled=!enable;
+  // reunião
+  const canMeet = me.alive && meetCool<=0 && roomAt(me.x,me.y)==='Refeitório';
+  btnMeet.disabled=!canMeet;
+  btnMeet.textContent = meetCool>0 ? '📢 '+Math.ceil(meetCool)+'s' : '📢 Reunião';
+}
+function nearVictim(){ for(const q of players){ if(q!==me&&q.alive&&!q.isImp&&dist(me,q)<KILL_RANGE)return true;} return false; }
+
+function updateTaskBar(){
+  const pct=Math.round(tasksDone/TASKS_TOTAL*100);
+  document.getElementById('taskFill').style.width=pct+'%';
+  document.getElementById('taskPct').textContent=pct+'%';
+}
+
+/* =================================================================
+   Loop
+   ================================================================= */
+function loop(ts){
+  const dt=Math.min(0.05,(ts-last)/1000)||0; last=ts;
+  if(running){
+    if(NET) NET.passo(dt);
+    else if((state==='play' && !paused) || (state==='task' && me.isImp)){
+      gameTime += dt;
+      for(const p of players) if(p.kc>0) p.kc-=dt;
+      if(meetCool>0)meetCool-=dt;
+      if(state==='play') moveInput(dt);
+      updateAwareness(dt);
+      for(const p of players){
+        if(state==='meeting'||state==='end') break;
+        if(!p.alive||p.isMe) continue;
+        if(p.isImp) botImpThink(p,dt); else botCrewThink(p,dt);
+      }
+    }
+    if(deathFlash>0) deathFlash-=dt;
+    if(me){ updateButtons(); draw(); }
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* =================================================================
+   Telas / fluxo
+   ================================================================= */
+function show(id){document.getElementById(id).style.display='flex';}
+function hide(id){document.getElementById(id).style.display='none';}
+
+function showRole(){
+  const big=document.getElementById('roleBig'), desc=document.getElementById('roleDesc');
+  if(me.isImp){
+    big.textContent='🔴 IMPOSTOR'; big.style.color='var(--imp)';
+    desc.textContent='Parede tampa a visão: ataque longe dos outros e saia de perto. Finja tarefas para confiarem em você e, na reunião, acuse alguém!';
+    const par=players.filter(p=>p.isImp&&!p.isMe); if(par.length) desc.textContent+=' Seu parceiro é '+par.map(p=>p.name).join(', ')+'.';
+    document.getElementById('rolepill').textContent='🔴 Você é o IMPOSTOR';
+  }else{
+    big.textContent='🟢 TRIPULANTE'; big.style.color='var(--crew)';
+    desc.textContent='Complete as tarefas para encher a barra. Cuidado com o impostor — reporte corpos e vote certo!';
+    document.getElementById('rolepill').textContent='🟢 Você é TRIPULANTE';
+  }
+  show('roleScreen');
+}
+
+/* ---------- Criador de personagem ---------- */
+const prevCv = document.getElementById('prev');
+const prevCtx = prevCv.getContext('2d');
+function drawPreview(){
+  prevCtx.clearRect(0,0,prevCv.width,prevCv.height);
+  drawCreature(prevCtx, prevCv.width/2, prevCv.height/2+18, 34, chosenColor, chosenHat, false);
+}
+function buildCreator(){
+  const cs = document.getElementById('colorSwatches');
+  cs.innerHTML='';
+  ALLCOLORS.forEach(c=>{
+    const d=document.createElement('div'); d.className='sw'+(c===chosenColor?' on':'');
+    d.style.background=c; d.dataset.c=c; d.title=c;
+    d.onclick=()=>{ chosenColor=c;
+      cs.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on', x.dataset.c===chosenColor));
+      drawPreview(); };
+    cs.appendChild(d);
+  });
+  const hs = document.getElementById('hatSwatches');
+  hs.innerHTML='';
+  HATS.forEach(h=>{
+    const cnv=document.createElement('canvas'); cnv.width=44; cnv.height=44;
+    cnv.className='swhat'+(h===chosenHat?' on':''); cnv.dataset.h=h;
+    const g=cnv.getContext('2d');
+    if(h==='none'){ g.fillStyle='#b8aee0'; g.font='12px Fredoka'; g.textAlign='center';
+      g.fillText('sem', 22, 26); }
+    else drawCreature(g, 22, 30, 14, '#cdbff5', h, false);
+    cnv.onclick=()=>{ chosenHat=h;
+      hs.querySelectorAll('.swhat').forEach(x=>x.classList.toggle('on', x.dataset.h===h));
+      drawPreview(); };
+    hs.appendChild(cnv);
+  });
+  drawPreview();
+}
+buildCreator();
+
+document.getElementById('playBtn').onclick=()=>{ hide('startScreen'); running=true; newGame(); };
+document.getElementById('roleGo').onclick=()=>{ hide('roleScreen'); if(NET) return; state='play'; paused=false; updateTaskBar(); last=performance.now(); };
+document.getElementById('miniClose').onclick=()=>closeTask(false);
+document.getElementById('skipVote').onclick=()=>votar(null);
+
+function endGame(side,reason){
+  state='end'; paused=true; clearInterval(voteTimer);
+  const win = (side==='crew' && !me.isImp) || (side==='imp' && me.isImp);
+  const icon=document.getElementById('endIcon'), tt=document.getElementById('endTitle'), sub=document.getElementById('endSub');
+  if(side==='crew'){
+    tt.textContent='Tripulação venceu! 🟢';
+    sub.textContent = reason==='tarefas' ? 'Todas as tarefas foram concluídas!' : 'O impostor foi ejetado!';
+  }else{
+    tt.textContent='Impostor venceu! 🔴';
+    sub.textContent='Não sobraram tripulantes suficientes.';
+  }
+  if(NET){ const im=players.filter(p=>p.isImp).map(p=>p.name); sub.textContent+=(im.length>1?' Impostores: ':' Impostor: ')+im.join(' e ')+'.'; }
+  icon.textContent = me.assiste ? '👀' : win ? '🎉' : '💀';
+  if(!me.assiste) tt.textContent += win ? ' Você ganhou!' : ' Você perdeu.';
+  show('endScreen');
+}
+document.getElementById('againBtn').onclick=()=>{ hide('endScreen'); if(NET) NET.saguao(); else newGame(); };
+document.getElementById('menuBtn').onclick=()=>{ hide('endScreen'); if(NET) NET.sair(); else { running=false; me=null; state='menu'; show('startScreen'); } };
+</script>
+<script src="./?f=1"></script>
+</body>
+</html>

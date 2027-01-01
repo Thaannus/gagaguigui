@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id), ATRASO=320;
 let on=false,id=0,tok='',nave='',pal='',nome='',vez=0,timer=0,falhas=0,fila=[],ep=-1,fase='',mae=false,resta=0,chegou=0,ultEv=0,nova=true,noSaguao=true,votosBots=false,voltando=false;
 const ls={get(k){try{return localStorage.getItem(k)||'';}catch(e){return'';}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
 function post(o){ const b=new URLSearchParams(o),c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
-  return fetch('impostor.php',{method:'POST',body:b,signal:c.signal,cache:'no-store'}).then(r=>r.json()).finally(()=>clearTimeout(t)); }
+  return fetch('./?r=1',{method:'POST',body:b,signal:c.signal,cache:'no-store'}).then(r=>r.json()).finally(()=>clearTimeout(t)); }
 const telas=['roleScreen','miniScreen','voteScreen','endScreen','naveScreen','netScreen','startScreen'];
 function so(t){ telas.forEach(x=>x===t?show(x):hide(x)); }
 
@@ -31,7 +31,7 @@ function sair(){ if(on) post({acao:'sair',nave,id,tok}).catch(()=>{}); desliga()
 function desliga(){ on=false; vez++; clearTimeout(timer); NET=null; running=false; me=null; state='menu'; players=[]; bodies=[]; $('sairNet').style.display='none'; }
 $('naveSair').onclick=$('sairNet').onclick=sair;
 $('naveGo').onclick=()=>{ acao({t:'c'}); $('naveGo').disabled=true; };
-addEventListener('pagehide',()=>{ if(on&&navigator.sendBeacon) navigator.sendBeacon('impostor.php',new URLSearchParams({acao:'sair',nave,id,tok})); });
+addEventListener('pagehide',()=>{ if(on&&navigator.sendBeacon) navigator.sendBeacon('./?r=1',new URLSearchParams({acao:'sair',nave,id,tok})); });
 addEventListener('pageshow',e=>{ if(e.persisted&&on){ vez++; clearTimeout(timer); entra().catch(()=>gira(vez)); } });
 document.addEventListener('visibilitychange',()=>{ if(on){ clearTimeout(timer); gira(++vez); } });
 

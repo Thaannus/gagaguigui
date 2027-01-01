@@ -24,7 +24,7 @@ function corpo(c,ch,p){
   var im=imagem(ch),t=DA[ch]?DA[ch].t:1;
   if(!im){c.fillStyle='rgba(74,59,92,.25)';c.beginPath();c.arc(0,-130,60,0,7);c.fill();return 200;}
   var e=t*Math.min(375/im.naturalHeight,400/im.naturalWidth),w=im.naturalWidth*e,h=im.naturalHeight*e;
-  c.save();if(p.leg){c.rotate(p.leg*.07);}c.translate(0,-Math.abs(p.leg)*12);if(p.fala)c.scale(1,1+Math.sin(p.t*18)*.018);c.drawImage(im,-w/2,-h,w,h);c.restore();return h;
+  c.save();if(p.leg){c.rotate(p.leg*.07);}c.translate(0,-Math.abs(p.leg)*12);if(p.fala)c.scale(1,1+Math.sin(p.t*18)*.018);if(p.r)Fantasias.pinta(c,p.r,ch,w,h,p.t,0);c.drawImage(im,-w/2,-h,w,h);if(p.r)Fantasias.pinta(c,p.r,ch,w,h,p.t,1);c.restore();return p.r&&p.r[0]!=='h'?h*1.1:h;
 }
 function prof(y){return .78*(.82+(y-610)/250*.3);}
 
@@ -33,11 +33,11 @@ function tam(){var r=$('palco').getBoundingClientRect(),d=Math.min(2,window.devi
 addEventListener('resize',tam);if(window.ResizeObserver)new ResizeObserver(tam).observe($('palco'));
 function meu(id){return!rede||id.indexOf(rede.id+'_')===0;}
 function meus(){return Object.keys(S.a).filter(meu);}
-function poeAtor(ch,nome,src){
+function poeAtor(ch,nome,src,rp){
   var id=novoId(),n=meus().length,x=560+Math.random()*480,y=720+Math.random()*100;
   if(src&&!imgs[ch])carrega(ch,src);
-  S.a[id]={c:ch,n:nome||'',x:x,y:y,s:1,f:1,dx:x,dy:y,v:0,src:src,nasce:agora};sel=id;
-  op({k:'a+',i:id,c:ch,n:nome||'',x:x,y:y,s:1,f:1});return id;
+  S.a[id]={c:ch,n:nome||'',x:x,y:y,s:1,f:1,dx:x,dy:y,v:0,src:src,nasce:agora,r:rp===undefined?nova(ch):rp};sel=id;
+  op({k:'a+',i:id,c:ch,n:nome||'',x:x,y:y,s:1,f:1,r:S.a[id].r});return id;
 }
 function muda(id,o){var a=S.a[id];if(!a)return;Object.assign(a,o);o.k='a';o.i=id;op(o);}
 function faz(tipo){var a=S.a[sel];if(!a)return;
@@ -81,7 +81,7 @@ function objeto(c,o,id){var s=tamO(o);c.fillStyle='rgba(40,25,60,.16)';if(o.dy>6
   if(/^d\d/.test(o.e)||/^dL/.test(o.e)){var im=imagem(o.e);if(im){var e=s*1.5/Math.max(im.naturalWidth,im.naturalHeight);o.w=im.naturalWidth*e;o.h=im.naturalHeight*e;c.drawImage(im,o.dx-o.w/2,o.dy-o.h,o.w,o.h);}}
   else{o.w=s;o.h=s;emoji(c,o.e,o.dx,o.dy-s*.1,s);}}
 function ator(c,a,id,limpo){
-  var s=prof(a.dy)*a.s,t=agora-(a.acI===undefined?-99:a.acI),tp=a.ac&&a.ac[0],p={t:agora,leg:a.anda?Math.sin(a.v):0,bob:0,tilt:0,blink:(agora*.7+a.x*.01)%3<.1,medo:0},y=0,rot=0,sx=DA[a.c]&&DA[a.c].e?-a.f:a.f,sy=1,fal=a.falaI!==undefined&&agora-a.falaI<Math.min(2.6,dur(a.fala[0]));
+  var s=prof(a.dy)*a.s,t=agora-(a.acI===undefined?-99:a.acI),tp=a.ac&&a.ac[0],p={r:a.r,t:agora,leg:a.anda?Math.sin(a.v):0,bob:0,tilt:0,blink:(agora*.7+a.x*.01)%3<.1,medo:0},y=0,rot=0,sx=DA[a.c]&&DA[a.c].e?-a.f:a.f,sy=1,fal=a.falaI!==undefined&&agora-a.falaI<Math.min(2.6,dur(a.fala[0]));
   p.fala=fal;if(fal){p.bob=Math.sin(agora*16)*4;p.tilt=Math.sin(agora*5)*.05;}
   if(tp==='pula'&&t<.75)y=-Math.sin(t/.75*Math.PI)*190;
   if(tp==='danca'&&t<4){rot=Math.sin(t*9)*.16;y=-Math.abs(Math.sin(t*9))*34;p.leg=Math.sin(t*9);if((t*1.43|0)%2)sx*=-1;}
@@ -169,20 +169,29 @@ $('bObj').onclick=function(){var f=abre('Pôr uma coisa na história');el('butto
   var d=el('div','gr','',f);['🎂','🎁','🎈','⚽','🍕','🍎','🥕','🍪','🐶','🐱','🐰','🐔','🐸','🦄','🦋','🐝','🚗','🚲','🚀','⛵','🏠','🏰','🌳','🌻','🔥','⛄','☂️','🌈','🌙','⭐','👑','🪄','🗝️','💎','📦','🎸','📚','🛏️','🪑','👻'].forEach(function(e){el('button','',e,d,function(){poeObj(e);fecha();});});
   el('p','','Toque numa coisa para mudar o tamanho. Arraste para mover ou para jogar na lixeira.',f);};
 $('bMais').onclick=function(){var f=abre('Seus personagens'),l=meus();var d=el('div','turma','',f);
-  l.forEach(function(id){var w=el('div','p','',d),b=el('button','','',w,function(){sel=id;fecha();});retrato(S.a[id].c,b);el('span','',(id===sel?'⭐ ':'')+(S.a[id].n||'Sem nome'),b);
+  l.forEach(function(id){var w=el('div','p','',d),b=el('button','','',w,function(){sel=id;fecha();});retrato(S.a[id].c,b,null,S.a[id].r);el('span','',(id===sel?'⭐ ':'')+(S.a[id].n||'Sem nome'),b);
     var x=el('button','del','✕',w,function(){delete S.a[id];tomb[id]=agora;op({k:'a-',i:id});if(sel===id)sel=meus()[0]||null;$('bMais').onclick();});x.setAttribute('aria-label','Tirar '+S.a[id].n);});
   el('button','bt v',l.length<max()?'➕ Pôr mais um personagem':'Já tem '+max()+' personagens',f,function(){fecha();escolher();}).disabled=l.length>=max();
   if(rede)el('p','','Na sala: '+Object.keys(S.j).map(function(k){return S.j[k];}).join(', '),f);};
 function max(){return rede?4:8;}
 $('bCena').onclick=function(){var f=el('div','gr rot','',abre('Para onde a turma vai?'));Object.keys(Cenas.lista).forEach(function(k){var q=Cenas.lista[k],b=el('button','',q.i,f,function(){S.cena=k;cenT=agora;op({k:'cena',c:k});fecha();rotulo();som('danca');});el('span','',q.n,b);});};
-function rotulo(){$('bCena').textContent=Cenas.lista[S.cena].i+(innerWidth>360?' Lugar':'');}
+function rotulo(){$('bCena').textContent=Cenas.lista[S.cena].i+(innerWidth>(seg?480:360)?' Lugar':'');}
 $('bFoto').onclick=function(){var k=document.createElement('canvas');k.width=1600;k.height=900;var s=sel,v=cam.k;cam.k=.6;desenha(k.getContext('2d'),1,0,0,1600,900,true);cam.k=v;som('pop');
   k.toBlob(function(b){var f=new File([b],'historinha-quitanda.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){navigator.share({files:[f]}).catch(function(){});return;}
     var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();avisa('Foto guardada!');});};
 
+/* ---------- fantasias secretas: dependem do apelido (só o resumo dele fica aqui) ---------- */
+var seg='',SEG={'0eeed01dadad1bed78c595907eb5b481045923fcd0b0f89d89117140143d35a1':'g','c723012b245e8ac57ac67e62506f445fa01788c914977b6be6dd7fd6510e0cd3':'r','dd292758a87077a23e780e5d7741969db90fad34ddfa86559f02346c2214596f':'h'};
+function segredo(n){seg='';try{n=n.trim().toLowerCase().replace(/[áàã]/g,'a').replace(/[éê]/g,'e').replace(/ó/g,'o');
+  crypto.subtle.digest('SHA-256',new TextEncoder().encode('fora:'+n)).then(function(b){seg=SEG[[].map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2);}).join('')]||'';$('bFan').hidden=!seg;if(emJogo)rotulo();});}catch(e){}$('bFan').hidden=true;}
+function nova(ch){if(seg!=='h')return seg;var l=Object.keys(Fantasias.herois),u={};Object.keys(S.a).forEach(function(i){u[S.a[i].r]=1;});var v=l.filter(function(k){return!u[k];});return(v.length?v:l)[0];}
+function veste(x){if(!S.a[sel])return;muda(sel,{r:x});S.a[sel].nasce=agora;som('danca');}
+$('bFan').onclick=function(){if(!precisa())return;var a=S.a[sel];if(seg!=='h'){veste(a.r?'':seg);return;}
+  var d=el('div','turma','',abre('Qual super-herói?'));Object.keys(Fantasias.herois).concat(['']).forEach(function(k){var w=el('div','p','',d),b=el('button','','',w,function(){veste(k);fecha();});retrato(a.c,b,null,k);el('span','',k?Fantasias.nome(k):'Sem fantasia',b);});};
+
 /* ---------- escolher personagem ---------- */
-function retrato(ch,pai,src){if(src){var i=el('img','','',pai);i.src=src;i.alt='';return;}var k=el('canvas','','',pai);k.width=230;k.height=250;var c=k.getContext('2d');
-  (function pinta(){var im=imgs[ch];if(im&&!im.complete){setTimeout(pinta,120);return;}c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,230,250);c.translate(115,244);c.scale(.57,.57);corpo(c,ch,{t:0,leg:0});})();}
+function retrato(ch,pai,src,rp){if(src){var i=el('img','','',pai);i.src=src;i.alt='';return;}var k=el('canvas','','',pai);k.width=230;k.height=250;var c=k.getContext('2d');
+  (function pinta(){var im=imgs[ch];if(im&&!im.complete){setTimeout(pinta,120);return;}c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,230,250);c.translate(115,244);c.scale(rp?.46:.57,rp?.46:.57);corpo(c,ch,{t:0,leg:0,r:rp});})();}
 function usados(){var u={};Object.keys(S.a).forEach(function(i){u[S.a[i].c]=1;});return u;}
 function escolher(){
   var u=usados(),t=$('turma');t.textContent='';fecha();
@@ -208,7 +217,7 @@ function posta(o){var f=new URLSearchParams();if(rede&&!o.semsala){o.sala=rede.s
 function sobe(u){if(!rede){var ch='dL'+(ndx++);carrega(ch,u);return Promise.resolve(ch);}
   if(rede.enviados[u])return Promise.resolve(rede.enviados[u]);var r0=rede;
   return posta({acao:'img',d:u}).then(function(r){if(!r.ok)throw 0;var ch='d'+r.n;r0.enviados[u]=ch;carrega(ch,u);return ch;});}
-function apelido(){var n=$('nome').value.trim();guarda('quitanda_nome',n);return n||'Amigo';}
+function apelido(){var n=$('nome').value.trim();guarda('quitanda_nome',n);segredo(n);return n||'Amigo';}
 function entrar(cod){cod=cod.toUpperCase().replace(/[^A-Z0-9]/g,'');if(cod.length!==6){avisa('O código tem 6 letras e números.');return;}
   ocupa(true);posta({acao:'entrar',sala:cod,nome:apelido(),semsala:1}).then(function(r){ocupa(false);if(!r.ok){avisa(r.erro==='cheia'?'Essa sala já está cheia (8 pessoas).':r.erro==='sala'?'Não achei essa sala. Confira o código.':'Não deu para entrar.');return;}
     zera();rede={sala:cod,id:r.id,tok:r.tok,enviados:{}};$('bSala').hidden=false;$('bSala').textContent='👥 '+cod;escolher();$('inicio').hidden=true;laco(rede);}).catch(semNet);}
@@ -229,7 +238,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&red
 /* o celular dormiu e a sala tirou a gente: entra de novo e repõe os personagens */
 function volta(r0){posta({acao:'entrar',sala:r0.sala,nome:apelido(),semsala:1}).then(function(r){if(rede!==r0)return;if(!r.ok){fimSala();return;}
     var v=meus().map(function(i){return S.a[i];}),q=S.a[sel];meus().forEach(function(i){delete S.a[i];});fila=[];r0.id=r.id;r0.tok=r.tok;sel=null;
-    v.forEach(function(a){var i=poeAtor(a.c,a.n,a.src);var b=S.a[i];b.x=b.dx=a.x;b.y=b.dy=a.y;b.s=a.s;b.f=a.f;op({k:'a',i:i,x:a.x,y:a.y,s:a.s,f:a.f});if(a===q)q=i;});if(typeof q==='string')sel=q;laco(r0);}).catch(function(){proximo(r0,2000);});}
+    v.forEach(function(a){var i=poeAtor(a.c,a.n,a.src,a.r||'');var b=S.a[i];b.x=b.dx=a.x;b.y=b.dy=a.y;b.s=a.s;b.f=a.f;op({k:'a',i:i,x:a.x,y:a.y,s:a.s,f:a.f});if(a===q)q=i;});if(typeof q==='string')sel=q;laco(r0);}).catch(function(){proximo(r0,2000);});}
 function fimSala(){avisa('Essa sala acabou.');sair();}
 function recebe(r){
   if(r.cena!==S.cena&&agora-cenT>2.5){S.cena=r.cena;rotulo();fecha();som('danca');}S.j=r.j;
@@ -238,7 +247,7 @@ function recebe(r){
   Object.keys(S.a).forEach(function(i){if(!meu(i)&&!r.a[i])delete S.a[i];});
   Object.keys(r.a).forEach(function(i){if(meu(i))return;var b=r.a[i],a=S.a[i];
     if(!a){a=S.a[i]=Object.assign({},b,{dx:b.x,dy:b.y,v:0,nasce:agora});a.falaN=b.fala&&b.fala[1];a.emN=b.em&&b.em[1];a.acN=b.ac&&b.ac[1];if(b.ac&&b.ac[0]==='dorme')a.acI=agora;if(!$('escolha').hidden)escolherAtualiza();return;}
-    a.x=b.x;a.y=b.y;a.s=b.s;if(Math.abs(a.x-a.dx)<8)a.f=b.f;
+    a.x=b.x;a.y=b.y;a.s=b.s;a.r=b.r;if(Math.abs(a.x-a.dx)<8)a.f=b.f;
     if(b.fala&&b.fala[1]!==a.falaN){a.fala=b.fala;a.falaN=b.fala[1];a.falaI=agora;som('fala');}
     if(b.em&&b.em[1]!==a.emN){a.em=b.em;a.emN=b.em[1];a.emI=agora;}
     if(b.ac&&b.ac[1]!==a.acN){a.ac=b.ac;a.acN=b.ac[1];a.acI=agora;som(b.ac[0]);}});

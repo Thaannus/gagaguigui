@@ -50,7 +50,7 @@ function aplica(&$s, $id, $o){
       $meus = 0;
       foreach ($s['a'] as $q => $a) { if ($q === $i) continue; if ($c[0] === 't' && $a['c'] === $c) return $i; if (strpos($q, $id . '_') === 0) $meus++; }
       if ($meus >= MAX_ATOR) return $i;
-      $s['a'][$i] = ['c' => $c, 'n' => txt($o['n'] ?? '', 16), 'x' => 800, 'y' => 760, 's' => 1, 'f' => 1];
+      $s['a'][$i] = ['c' => $c, 'n' => txt($o['n'] ?? '', 16), 'x' => 800, 'y' => 760, 's' => 1, 'f' => 1, 'r' => ''];
     }
     if (!isset($s['a'][$i])) return $i;
     $a = &$s['a'][$i];
@@ -58,6 +58,7 @@ function aplica(&$s, $id, $o){
     if (isset($o['y'])) $a['y'] = num($o['y'], 300, 900);
     if (isset($o['s'])) $a['s'] = num($o['s'], .5, 1.7);
     if (isset($o['f'])) $a['f'] = $o['f'] < 0 ? -1 : 1;
+    if (isset($o['r']) && is_string($o['r']) && preg_match('/^(g|r|h[1-8])?$/', $o['r'])) $a['r'] = $o['r'];   /* fantasia */
     foreach (['ac' => 12, 'em' => 12, 'fala' => 90] as $q => $max)
       if (isset($o[$q]) && is_array($o[$q])) $a[$q] = [txt($o[$q][0] ?? '', $max), (int)num($o[$q][1] ?? 0, 0, 1e9)];
     return null;

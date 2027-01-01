@@ -992,7 +992,7 @@ const FANTASIA={
   pug:       {cab:'#e6c391',corpo:'#e6c391',pe:'#c79d66',tam:1},
   lince:     {cab:'#7ed957',corpo:'#a5e87f',pe:'#55b33a',tam:1},
   ovelha:    {cab:'#ffffff',corpo:'#ffffff',pe:'#5d4a44',tam:1},
-  robo:      {cab:'#8a4fd6',corpo:'#7440bd',pe:'#e0a92e',tam:1.32},
+  troll:     {cab:'#86ad6c',corpo:'#86ad6c',pe:'#6d9155',tam:1.32},
   flores:    {cab:'#ffe1ee',corpo:'#ffe1ee',pe:'#7cc77a',tam:1},
   preguica:  {cab:'#a88a68',corpo:'#987a5a',pe:'#6b533b',tam:1},
 };
@@ -1026,18 +1026,14 @@ function drawFantasiado(g,x,y,r,color,t,faceLeft){
     el(5,1,12,12.5,'#f8dcc0','#c69a78');
     for(const [a,b] of [[-4,-15],[4,-18],[12,-14]]) el(a,b,6,5.5,'#fff'); linha('#c9c3d6',1.6,[-9,-18,-4,-24,0,-20,4,-27,9,-20,15,-22,17,-14]);
   } else if(t==='galinha'||t==='pug'||t==='preguica'||t==='flores'){ el(0,0,18,20,f.cab,bc); }
-  else if(t==='robo'){
-    const cx=(a,b,w,h,q,cor,borda)=>{ g.beginPath(); g.moveTo(a+q,b); g.arcTo(a+w,b,a+w,b+h,q); g.arcTo(a+w,b+h,a,b+h,q); g.arcTo(a,b+h,a,b,q); g.arcTo(a,b,a+w,b,q); g.closePath(); g.fillStyle=cor; g.fill(); if(borda){ g.lineWidth=1.6; g.strokeStyle=borda; g.stroke(); } };
-    const ou='#f2c14e', ob='#9a6a10', rx='#3f1d78';
-    linha(ob,3.4,[-2,-20,-2,-25,-3,-30]); linha(ou,1.8,[-2,-20,-2,-25,-3,-30]); el(-3,-32,3.2,3.2,'#ff5b6e','#a81626');   // antena
-    for(const e of [-1,1]){ linha(rx,6,[e*13,8,e*20,8,e*20,12]); linha('#b9b4c8',3.4,[e*13,8,e*20,8,e*20,12]);   // braços e garras
-      linha('#5d5870',2.6,[e*20,12,e*16,14,e*17,18]); linha('#5d5870',2.6,[e*20,12,e*24,14,e*23,18]); }
-    cx(-13,14,11,8,3,ou,ob); cx(2,14,11,8,3,ou,ob);   // botas
-    cx(-14,3,28,15,5,f.corpo,rx); cx(-14,13.5,28,3.2,1.2,ou,ob);   // corpo e cinto
-    for(const e of [-17.5,14.5]) cx(e,-9,4,9,1.6,ou,ob);   // parafusões
-    cx(-15,-19,30,24,8,f.cab,rx); cx(-11,-17.5,22,3.6,1.6,ou,ob);   // cabeça e faixa
-    el(-7,9,3.4,3.4,'#fff',ob); linha('#d8344a',1.3,[-7,9,-6,8,-5,7]);   // reloginho
-    el(2,9,1.7,1.7,'#6df08a','#1f7a38'); el(7.5,9,1.7,1.7,'#6df08a','#1f7a38');   // luzinhas
+  else if(t==='troll'){
+    linha('#5d3d1f',6,[22,13,25,2,27,-9]); el(28,-13,6.5,8.5,'#8a5c30','#5d3d1f',.25); el(26,-15,1.6,1.6,'#5d3d1f'); el(30,-10,1.4,1.4,'#5d3d1f');   // porrete
+    for(const e of [-1,1]) forma(f.cab,bc,[e*14,-9,e*29,-13,e*25,-4,e*15,-1]);   // orelhonas
+    el(0,0,18,20,f.cab,bc);
+    g.save(); g.beginPath(); g.ellipse(0,0,17.1,19.1,0,0,7); g.clip(); g.fillStyle='#8b5e3c'; g.beginPath(); g.moveTo(-20,11.5); g.quadraticCurveTo(0,19,20,11.5); g.lineTo(20,22); g.lineTo(-20,22); g.closePath(); g.fill();   // roupa de couro
+    g.fillStyle='#c79355'; g.fillRect(-9,14,5.5,4.5); g.restore();   // remendo
+    forma('#4d3320','#33200f',[-14,-11,-17,-19,-11,-17,-11,-25,-5,-20,-2,-27,2,-20,8,-25,8,-18,14,-18,12,-12,4,-15,-5,-15]);   // cabelo bagunçado
+    linha('#f6ecd8',3,[-9,-22,-9,-25,-9,-27]); g.beginPath(); g.arc(-9,-26.5,5,Math.PI,0); g.closePath(); g.fillStyle='#e8503f'; g.fill(); el(-10.5,-29,1.1,1.1,'#fff'); el(-7,-28.3,.9,.9,'#fff');   // cogumelo
   }
   else { el(0,9,16,11.5,f.corpo,bb);
     if(t==='ratoqueijo'){ // blusinha turquesa clarinha com botõezinhos
@@ -1068,8 +1064,11 @@ function drawFantasiado(g,x,y,r,color,t,faceLeft){
     for(const e of [-1,1]) forma('#f1ffe2',bc,[e*13+1,0,e*21+1,3,e*17+1,6,e*19+1,11,e*11+1,10]);   // barbicha
     el(7,6,7,5,'#f1ffe2'); forma('#d9566b',null,[5.5,3.5,11.5,3.5,8.5,6.5]); linha('#2c5a1e',1.4,[4,8,6.5,10,8.5,7,10.5,10,13,8]);
     for(const [a,b] of [[-10,-11],[-12,-5],[-6,-14],[-7,13],[-1,16],[5,14]]) el(a,b,1.8,1.4,'#35842a');
-  } else if(t==='robo'){
-    for(const a of [0,3.4,6.8,10.2]) linha('#3f1d78',1.3,[a-1,.5+4.2-2,a-1,3,a-1,4]);   // grade da boca
+  } else if(t==='troll'){
+    linha('#3f5c30',2,[-5,7,5,14.5,15.5,6.5]);   // sorrisão
+    g.fillStyle='#fffbe8'; for(const p of [[-2.5,9.3,-1.2,3.6,2.2,11],[10.3,10.2,14.2,3.2,14.4,8]]) forma('#fffbe8',null,p);   // presinhas
+    el(7.5,4.6,4.1,3.5,'#a9cf8d',bc); el(-6,5,1.5,1.3,'#6d9155'); el(-9,2,1.1,1,'#6d9155');   // narigão e verruguinhas
+    el(21,12,4.6,4,f.cab,bc);   // mão
   } else if(t==='flores'){
     const flor=(a,b,c,cor,meio)=>{ for(let i=0;i<5;i++){ const q=i*1.2566-1.57; el(a+Math.cos(q)*c,b+Math.sin(q)*c,c*.78,c*.78,cor); } el(a,b,c*.62,c*.62,meio||'#ffd23f'); };
     for(const [a,b,q] of [[-16,-13,-.7],[-7,-22,-.3],[6,-23,.4],[15,-15,.8]]) el(a,b,5,2.4,'#5bb85f',null,q);   // folhinhas

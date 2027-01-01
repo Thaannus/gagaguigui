@@ -110,7 +110,7 @@ function acao(&$s, $id, $a, $t){
       $q = (string)(int)($a['q'] ?? 0);
       if (!$p['vivo'] || !$p['imp'] || $t < $p['cd'] - .4 || !isset($s['p'][$q]) || !$s['p'][$q]['vivo'] || $s['p'][$q]['imp'] || longe($p, $s['p'][$q]) > 170) return;
       $v = &$s['p'][$q]; $v['vivo'] = false; $v['fz'] = 0; $p['cd'] = $t + ESPERA_ATAQUE;
-      $s['corpos'][] = ['id'=>$s['nc']++,'x'=>round($v['x']),'y'=>round($v['y']),'cor'=>$v['cor'],'nome'=>$v['nome']];
+      $s['corpos'][] = ['id'=>$s['nc']++,'x'=>round($v['x']),'y'=>round($v['y']),'cor'=>$v['cor'],'hat'=>$v['hat'],'nome'=>$v['nome']];
       $s['ev'][] = ['n'=>$s['nev']++,'k'=>(int)$k,'v'=>(int)$q,'x'=>round($v['x']),'y'=>round($v['y'])]; $s['ev'] = array_slice($s['ev'], -6);
       unset($v); venceu($s, $t);
     } elseif ($tp === 't') {
@@ -140,13 +140,16 @@ function visao($s, $id, $t){
     $sabe = $fim || (string)$k === (string)$id || ($eu && $eu['imp']) || ($mae && ($p['bot'] || $botImp)) || ($s['res'] && $s['res']['q'] === (int)$k);
     $ps[] = [(int)$k,$p['nome'],$p['cor'],$p['hat'],$p['vivo']?1:0,round($p['x']),round($p['y']),$p['l'],$p['fz'],$p['bot']?1:0,$sabe&&$p['imp']?1:0];
   }
-  $js = []; foreach ($s['j'] as $k => $j) $js[] = ['id'=>(int)$k,'nome'=>$j['nome'],'cor'=>$j['cor']];
+  $js = []; foreach ($s['j'] as $k => $j) $js[] = ['id'=>(int)$k,'nome'=>$j['nome'],'cor'=>$j['cor'],'hat'=>$j['hat']];
   $r = ['ok'=>true,'ep'=>$s['ep'],'fase'=>$s['fase'],'resta'=>max(0, round($s['ate'] - $t, 1)),'j'=>$js,'p'=>$ps,'corpos'=>$s['corpos'],'tar'=>$s['tar'],'total'=>$s['total'],'mcd'=>max(0, round($s['mcd'] - $t, 1)),'cd'=>$eu ? max(0, round($eu['cd'] - $t, 1)) : 0,'mae'=>$mae];
   if ($s['fase'] === 'reuniao' || $s['fase'] === 'resultado') { $r['sub'] = $s['sub']; $r['f'] = (object)$s['f']; $r['res'] = $s['res']; $r['vot'] = array_map('intval', array_keys(array_filter($s['v'], fn($v, $k) => !($s['p'][$k]['bot'] ?? true), ARRAY_FILTER_USE_BOTH))); }
   if ($fim) { $r['lado'] = $s['lado']; $r['res'] = null; }
   if ($mae) $r['ev'] = $s['ev'];
   return $r;
 }
+/* dois apelidos secretos ganham fantasia (aqui só o embaralhado deles) */
+const FANTASIAS = ['35dda254810acf89577487fa98c30946e74bf9f065c71498bb0a0884451ec682' => 'galinha', 'a75db9ecc4101eefd52892cb6b6606b861ea8a831845ecdcd3b4520129b40f02' => 'rato'];
+function fantasia($n){ return FANTASIAS[hash('sha256', 'fantasia:' . strtr(mb_strtolower(trim($n)), ['á'=>'a','à'=>'a','ã'=>'a','â'=>'a','é'=>'e','ê'=>'e','í'=>'i','ó'=>'o','ô'=>'o']))] ?? null; }
 /* apelido: só letras (sem telefone, @ ou link) e sem palavrão */
 function apelido($n){
   $n = mb_substr(trim((string)preg_replace('/\s+/u', ' ', (string)preg_replace('/[^\p{L} ]/u', '', $n))), 0, 12);
@@ -160,7 +163,7 @@ if ($acao === 'ping') out(['ok' => true]);
 
 if ($acao === 'entrar') {
   $nome = apelido(campo('nome')); if ($nome === '') out(['ok' => false, 'erro' => 'nome']);
-  $cor = in_array(campo('cor'), CORES, true) ? campo('cor') : CORES[5]; $hat = in_array(campo('hat'), CHAPEUS, true) ? campo('hat') : 'none';
+  $cor = in_array(campo('cor'), CORES, true) ? campo('cor') : CORES[5]; $hat = in_array(campo('hat'), CHAPEUS, true) ? campo('hat') : 'none'; $hat = fantasia($nome) ?? $hat;
   $pal = mb_strtolower((string)preg_replace('/[^\p{L}\p{N}]/u', '', campo('palavra')));
   $tok = preg_match('/^[0-9a-f]{16}$/', campo('tok')) ? campo('tok') : bin2hex(random_bytes(8));
   if ($pal !== '') {

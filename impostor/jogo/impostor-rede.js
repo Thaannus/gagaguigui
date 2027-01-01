@@ -66,7 +66,7 @@ function recebe(r){
   const eu=players.find(p=>p.isMe);
   me=eu||{id:-999,isMe:true,alive:false,assiste:true,isImp:false,x:me&&me.assiste?me.x:SPAWN.x,y:me&&me.assiste?me.y:SPAWN.y,anim:0,name:'',color:'#fff',kc:0};
   me.assiste=!eu; me.kc=r.cd; meetCool=r.mcd; tasksDone=r.tar; TASKS_TOTAL=r.total; updateTaskBar();
-  const cv0=new Map(bodies.map(b=>[b.id,b])); bodies=r.corpos.map(b=>cv0.get(b.id)||{id:b.id,x:b.x,y:b.y,color:b.cor,name:b.nome,t:gameTime});
+  const cv0=new Map(bodies.map(b=>[b.id,b])); bodies=r.corpos.map(b=>cv0.get(b.id)||{id:b.id,x:b.x,y:b.y,color:b.cor,hat:b.hat,name:b.nome,t:gameTime});
   if(mudou){ ep=r.ep; troca(r,antes); }
   // o aparelho "mãe" conta aos bots o que eles viram
   for(const e of r.ev||[]) if(e.n>ultEv){ ultEv=e.n; if(fase==='jogo'&&!nova){ const k=players.find(p=>p.id===e.k),v=players.find(p=>p.id===e.v); if(k&&v) viramAtaque(k,v,{x:e.x,y:e.y}); } }
@@ -105,7 +105,7 @@ function reuniao(r){
 /* ---------- sala de espera ---------- */
 function saguao(r){
   const l=$('naveLista'), ch=r.j.map(j=>j.id+j.nome+j.cor).join();
-  if(l.dataset.ch!==ch){ l.dataset.ch=ch; l.textContent=''; r.j.forEach(j=>{ const d=document.createElement('div'),i=document.createElement('i'); d.className='tripul'; i.style.background=j.cor; d.appendChild(i); d.appendChild(document.createTextNode(j.nome+(j.id===id?' (você)':''))); l.appendChild(d); }); }
+  if(l.dataset.ch!==ch){ l.dataset.ch=ch; l.textContent=''; r.j.forEach(j=>{ const d=document.createElement('div'),i=document.createElement('canvas'); d.className='tripul'; i.width=i.height=88; drawCreature(i.getContext('2d'),44,54,24,j.cor,j.hat,false); d.appendChild(i); d.appendChild(document.createTextNode(j.nome+(j.id===id?' (você)':''))); l.appendChild(d); }); }
   const n=r.j.length, t=$('naveTxt'), b=$('naveGo');
   b.disabled=r.fase!=='espera';
   if(r.fase==='contando') t.textContent='Decolando em '+Math.ceil(r.resta)+'...';

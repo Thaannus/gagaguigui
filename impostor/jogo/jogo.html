@@ -186,6 +186,16 @@
 
 <button id="sairNet" aria-label="Sair da nave">✕</button>
 
+<!-- SOZINHO: apelido -->
+<div class="overlay" id="soloScreen">
+  <div class="panel">
+    <h2>🛸 Jogar sozinho</h2>
+    <label class="campo">Seu apelido<input id="soloNome" maxlength="12" autocomplete="off" placeholder="Como você quer se chamar?"></label>
+    <button class="btn" id="soloGo">Jogar ▶</button>
+    <button class="btn ghost" id="soloVolta">Voltar</button>
+  </div>
+</div>
+
 <!-- ONLINE: entrar -->
 <div class="overlay" id="netScreen">
   <div class="panel">
@@ -333,7 +343,7 @@ const PALETTE = [
   {c:'#b07bff', n:'Zuzu'},
   {c:'#ff9a3f', n:'Dudu'},
 ];
-const NAMES = ['Pim','Tuca','Belo','Nina','Zuzu','Dudu','Lola','Fofo','Tito','Mel'];
+const NAMES = ['Pim','Tuca','Belo','Nina','Zuzu','Dudu','Lilo','Fofo','Tito','Mel'];
 // paleta do criador (cores que o jogador pode escolher)
 const ALLCOLORS = ['#ff5b6e','#ff9a3f','#ffd23f','#5bd96b','#39c7b0','#4aa3ff',
                    '#7d8cff','#b07bff','#ff7bd0','#ffffff'];
@@ -373,6 +383,7 @@ function botVe(p,q){ const d=dist(p,q); if(d>=SIGHT) return false;
 function pick(a){return a[(Math.random()*a.length)|0];}
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
 
+let soloNome='', soloHat=null;   // jogar sozinho: apelido e fantasia secreta
 let roleChoice='random';   // 'random' | 'crew' | 'imp'
 let crewStreak=0;          // partidas seguidas como tripulante (modo Surpresa)
 function assignRoles(){
@@ -407,7 +418,7 @@ function newGame(){
   bodies=[]; tasksDone=0; meetCool=MEET_CD; gameTime=0;
   // cores dos bots: distintas e diferentes da cor escolhida pelo jogador
   const botColors = shuffle(ALLCOLORS.filter(c=>c!==chosenColor)).slice(0,6);
-  const names = shuffle(NAMES.slice());
+  const names = shuffle(NAMES.filter(n=>n.toLowerCase()!==soloNome.toLowerCase()));
   players = [];
   for(let i=0;i<6;i++){
     players.push({
@@ -419,7 +430,7 @@ function newGame(){
   }
   assignRoles(); // define quem é "Você" e quem é o impostor
   // aplica o personagem montado pelo jogador
-  me.color = chosenColor; me.hat = chosenHat;
+  me.color = chosenColor; me.hat = soloHat||chosenHat; me.name = soloNome||'Você';
   impostorBot = players.find(p=>p.isImp && !p.isMe) || null;
   // tarefas: o número total escala com a tripulação
   const crew = players.filter(p=>!p.isImp).length;
@@ -651,7 +662,7 @@ function checkWin(){
    ================================================================= */
 let voteTime=0, voteTimer=null, myVote=null, votei=false, voteTally={}, botVotes={}, falas={}, apurado=false;
 const FRASES=['Não fui eu!','Eu estava fazendo tarefa!','Eu estava longe!','Não sei quem foi...','Confia em mim!','Estou desconfiado...'];
-const nomeDe=p=>p?(p.isMe&&!NET?'Você':p.name):'?';
+const nomeDe=p=>p?p.name:'?';
 function callMeeting(caller, body){
   if(NET){ NET.acao({t:'r',de:caller.id,c:body?body.id:-1}); return; }
   if(state!=='play'&&state!=='task') return;
@@ -698,7 +709,7 @@ function buildVoteList(){
     div.className='voteItem'+(p.alive?'':' dead'); div.dataset.id=p.id;
     const dot=document.createElement('span'); dot.className='dot'; dot.style.background=p.color;
     const meio=document.createElement('span'); meio.className='quem';
-    const nm=document.createElement('span'); nm.textContent=nomeDe(p)+(NET&&p.isMe?' (você)':'');
+    const nm=document.createElement('span'); nm.textContent=nomeDe(p)+(p.isMe&&p.name!=='Você'?' (você)':'');
     const fl=document.createElement('small'); fl.className='dizendo'; fl.dataset.id=p.id;
     meio.appendChild(nm); meio.appendChild(fl);
     const vc=document.createElement('span'); vc.className='votecount'; vc.dataset.c=p.id;
@@ -718,7 +729,7 @@ function markPicked(){
   document.getElementById('skipVote').classList.toggle('picked', votei&&myVote===null);
 }
 function mostraContagem(cont){ for(const k in cont){ const el=document.querySelector(`.votecount[data-c="${k}"]`); if(el) el.textContent='•'.repeat(cont[k]); } }
-function textoResultado(ej){ return ej?(ej.isMe&&!NET?'Você':ej.name)+' foi ejetado(a)... '+(ej.isImp?'era um IMPOSTOR! 🎉':'não era impostor. 😬'):'Ninguém foi ejetado.'; }
+function textoResultado(ej){ return ej?ej.name+' foi ejetado(a)... '+(ej.isImp?'era um IMPOSTOR! 🎉':'não era impostor. 😬'):'Ninguém foi ejetado.'; }
 
 function resolveVote(){
   clearInterval(voteTimer); apurado=true;
@@ -975,11 +986,12 @@ function drawCreature(g,x,y,r,color,hat,faceLeft){
 }
 
 // fantasias: cor do macacão (a mochilinha continua na cor de quem joga)
-const FANTASIA={galinha:'#fff6e6',rato:'#a9a6b8'};
+const FANTASIA={galinha:'#fff6e6',rato:'#a9a6b8',ratoqueijo:'#b9793f'};
 function rabo(g,x,y,r,t,faceLeft){
   const d=faceLeft?1:-1, k=r/18; g.save(); g.translate(x,y); g.scale(d*k,k); g.lineCap='round';
   if(t==='galinha'){ g.fillStyle='#fff6e6'; g.strokeStyle='#c9b48f'; g.lineWidth=2;
     for(const [a,b] of [[30,-16],[33,-6],[29,4]]){ g.beginPath(); g.ellipse(a*.72,b*.8,13,6,Math.atan2(b,a),0,7); g.fill(); g.stroke(); } }
+  else if(t==='ratoqueijo'){ g.strokeStyle='#e8b58a'; g.lineWidth=4; g.beginPath(); g.moveTo(13,12); g.bezierCurveTo(26,16,36,8,31,0); g.bezierCurveTo(27,-6,21,2,27,5); g.stroke(); }
   else { g.strokeStyle='#ff9fb2'; g.lineWidth=4; g.beginPath(); g.moveTo(12,13); g.bezierCurveTo(28,20,28,2,36,-4); g.stroke(); }
   g.restore();
 }
@@ -993,6 +1005,17 @@ function drawFantasia(g,x,y,r,t,faceLeft){
     g.beginPath(); g.moveTo(3,2); g.lineTo(18,6); g.lineTo(4,10); g.closePath(); g.fill(); g.stroke();
     g.fillStyle='#fff'; g.strokeStyle='#c9b48f';   // asa
     g.beginPath(); g.moveTo(-13,1); g.quadraticCurveTo(-1,0,-2,8); g.quadraticCurveTo(-5,16,-8,11); g.quadraticCurveTo(-12,14,-13,1); g.fill(); g.stroke();
+  } else if(t==='ratoqueijo'){   // ratinho caramelo com queijo na cabeça
+    for(const ex of [-15,15]){ g.fillStyle='#b9793f'; g.strokeStyle='#74451d'; g.beginPath(); g.ellipse(ex,-13,8,10,ex*.04,0,7); g.fill(); g.stroke();
+      g.fillStyle='#ffd9b0'; g.beginPath(); g.ellipse(ex,-12.5,4.5,6.3,ex*.04,0,7); g.fill(); }
+    g.fillStyle='#ffd23f'; g.strokeStyle='#c98a00';   // queijo
+    g.beginPath(); g.moveTo(-12,-17); g.lineTo(13,-17); g.lineTo(13,-25); g.lineTo(-9,-31); g.quadraticCurveTo(-14,-25,-12,-17); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle='#e0a010'; for(const [a,b,c] of [[-6,-23,2.6],[3,-21,1.9],[9,-22,1.5]]){ g.beginPath(); g.arc(a,b,c,0,7); g.fill(); }
+    g.fillStyle='#ffe6c9'; g.beginPath(); g.ellipse(8,8,8.5,6.5,0,0,7); g.fill();   // focinho claro
+    g.strokeStyle='#74451d'; g.lineWidth=1.4; g.beginPath(); g.arc(8,8,4,.3,2.8); g.stroke();   // sorriso
+    g.fillStyle='#fff'; g.fillRect(6,11.5,4.5,4.5);
+    g.fillStyle='#4a2a12'; g.beginPath(); g.arc(9,4.5,3.2,0,7); g.fill();
+    g.strokeStyle='#ff5b6e'; g.lineWidth=4; g.beginPath(); g.moveTo(-15,11); g.quadraticCurveTo(-6,19,2,17); g.stroke();   // cachecol
   } else {
     for(const ex of [-11,11]){ g.fillStyle='#a9a6b8'; g.strokeStyle='#6f6c80'; g.beginPath(); g.arc(ex,-19,8.5,0,7); g.fill(); g.stroke();
       g.fillStyle='#ffb3c4'; g.beginPath(); g.arc(ex,-18.5,5,0,7); g.fill(); }
@@ -1273,7 +1296,17 @@ function buildCreator(){
 }
 buildCreator();
 
-document.getElementById('playBtn').onclick=()=>{ hide('startScreen'); running=true; newGame(); };
+const lembra={get(){try{return localStorage.getItem('impNome')||'';}catch(e){return'';}},set(v){try{localStorage.setItem('impNome',v);}catch(e){}}};
+document.getElementById('playBtn').onclick=()=>{ hide('startScreen'); document.getElementById('soloNome').value=lembra.get(); show('soloScreen'); };
+document.getElementById('soloVolta').onclick=()=>{ hide('soloScreen'); show('startScreen'); };
+document.getElementById('soloNome').onkeydown=e=>{ if(e.key==='Enter') document.getElementById('soloGo').click(); };
+document.getElementById('soloGo').onclick=()=>{
+  const b=document.getElementById('soloGo'); if(b.disabled) return; b.disabled=true;
+  soloNome=document.getElementById('soloNome').value.replace(/[^\p{L} ]/gu,'').trim(); soloHat=null; if(soloNome) lembra.set(soloNome);
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),4000);   // sem internet, joga do mesmo jeito
+  (soloNome?fetch('./?r=1',{method:'POST',body:new URLSearchParams({acao:'fantasia',nome:soloNome}),signal:c.signal}).then(r=>r.json()).then(r=>{ soloHat=r.hat||null; }).catch(()=>{}):Promise.resolve())
+  .finally(()=>{ clearTimeout(t); b.disabled=false; hide('soloScreen'); running=true; newGame(); });
+};
 document.getElementById('roleGo').onclick=()=>{ hide('roleScreen'); if(NET) return; state='play'; paused=false; updateTaskBar(); last=performance.now(); };
 document.getElementById('miniClose').onclick=()=>closeTask(false);
 document.getElementById('skipVote').onclick=()=>votar(null);

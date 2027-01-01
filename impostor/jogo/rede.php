@@ -147,8 +147,8 @@ function visao($s, $id, $t){
   if ($mae) $r['ev'] = $s['ev'];
   return $r;
 }
-/* dois apelidos secretos ganham fantasia (aqui só o embaralhado deles) */
-const FANTASIAS = ['35dda254810acf89577487fa98c30946e74bf9f065c71498bb0a0884451ec682' => 'galinha', 'a75db9ecc4101eefd52892cb6b6606b861ea8a831845ecdcd3b4520129b40f02' => 'rato'];
+/* alguns apelidos secretos ganham fantasia (aqui só o embaralhado deles) */
+const FANTASIAS = ['35dda254810acf89577487fa98c30946e74bf9f065c71498bb0a0884451ec682' => 'galinha', 'a75db9ecc4101eefd52892cb6b6606b861ea8a831845ecdcd3b4520129b40f02' => 'rato', 'f49e95c45f53eb45210537d490b2c8195c9dd1587e75004ae5b4ebbe31e9097f' => 'ratoqueijo'];
 function fantasia($n){ return FANTASIAS[hash('sha256', 'fantasia:' . strtr(mb_strtolower(trim($n)), ['á'=>'a','à'=>'a','ã'=>'a','â'=>'a','é'=>'e','ê'=>'e','í'=>'i','ó'=>'o','ô'=>'o']))] ?? null; }
 /* apelido: só letras (sem telefone, @ ou link) e sem palavrão */
 function apelido($n){
@@ -160,6 +160,7 @@ function apelido($n){
 
 $acao = campo('acao');
 if ($acao === 'ping') out(['ok' => true]);
+if ($acao === 'fantasia') out(['ok' => true, 'hat' => fantasia(campo('nome'))]); // jogar sozinho
 
 if ($acao === 'entrar') {
   $nome = apelido(campo('nome')); if ($nome === '') out(['ok' => false, 'erro' => 'nome']);

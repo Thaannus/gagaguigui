@@ -61,6 +61,7 @@
     padding:3px 12px;color:#7a5a1a;font-weight:800;
   }
   .escudo{font-size:26px;}
+  .escudo.dupla{font-size:18px;white-space:nowrap;}
   #btnSair{
     position:absolute;top:12px;left:12px;
     pointer-events:auto;cursor:pointer;border:none;
@@ -297,7 +298,16 @@
     esquilo: {nome:'Esquilo',emoji:'🐿️', cor:'#C76A33', corE:'#9E4F1E', orelha:'gato',     rabo:'esquilo', focinho:'esquilo',  marca:'none'},
     preguica:{nome:'Preguiça',emoji:'🦥', cor:'#C07B45', corE:'#915729', orelha:'none',     rabo:'none',    focinho:'preguica', marca:'none'},
     sapo:    {nome:'Sapo',   emoji:'🐸', cor:'#86C44B', corE:'#5E9A2E', orelha:'none',     rabo:'none',    focinho:'sapo',     marca:'none', olhosAlto:true},
+    // Galinha e rato jogam juntos, no mesmo time (dupla = companheiro de time)
+    galinha: {nome:'Galinha',emoji:'🐔', cor:'#FFFDF6', corE:'#D9B98A', orelha:'galinha',  rabo:'galinha', focinho:'galinha',  marca:'none', corPe:'#FFB02E', corPeE:'#DB8A12', dupla:'rato',    emojiTime:'🐔🐭', nomeTime:'O time da Galinha e do Rato'},
+    rato:    {nome:'Rato',   emoji:'🐭', cor:'#A9A6B2', corE:'#7C7888', orelha:'rato',     rabo:'rato',    focinho:'rato',     marca:'none', corPe:'#F7A9B8', corPeE:'#D67F92', dupla:'galinha', emojiTime:'🐔🐭', nomeTime:'O time da Galinha e do Rato'},
   };
+  const emojiTime = id => ANIMAIS[id].emojiTime || ANIMAIS[id].emoji;
+  const porEscudo = (elId, id) => {
+    const el=document.getElementById(elId);
+    el.textContent=emojiTime(id); el.classList.toggle('dupla', !!ANIMAIS[id].dupla);
+  };
+  const parceiro  = id => ANIMAIS[id].dupla || id;
   const IDS_ANIMAIS = Object.keys(ANIMAIS);
   let meuAnimal = 'gato', oponenteAnimal = 'cachorro';
   let meuPapel = 'jogador';   // 'jogador' (linha) ou 'goleiro'
@@ -348,11 +358,11 @@
     jogadores = [
       // Seu time — ataca pra cima
       criarJogador(W/2, H*0.66, 'casa', meuAnimal, 'atacante', voceJoga),
-      criarJogador(W*0.28, H*0.55, 'casa', meuAnimal, 'meia'),
+      criarJogador(W*0.28, H*0.55, 'casa', parceiro(meuAnimal), 'meia'),
       criarJogador(W/2, H-GOL_PROF-30, 'casa', meuAnimal, 'goleiro', voceGol),
       // Time adversário — ataca pra baixo
       criarJogador(W*0.5, H*0.34, 'fora', foraAtac, 'atacante'),
-      criarJogador(W*0.72, H*0.45, 'fora', foraAtac, 'meia'),
+      criarJogador(W*0.72, H*0.45, 'fora', parceiro(foraAtac), 'meia'),
       criarJogador(W/2, GOL_PROF+30, 'fora', foraAtac, 'goleiro'),
     ];
     // No host, o amigo controla o atacante adversário
@@ -583,8 +593,8 @@
 
   function fazerGol(quem){
     if(estado!=='jogando') return;
-    if(quem==='casa'){ golsCasa++; golTexto='GOOOL! '+ANIMAIS[meuAnimal].emoji; }
-    else { golsFora++; golTexto='Gol do '+ANIMAIS[oponenteAnimal].emoji+'...'; }
+    if(quem==='casa'){ golsCasa++; golTexto='GOOOL! '+emojiTime(meuAnimal); }
+    else { golsFora++; golTexto='Gol do '+emojiTime(oponenteAnimal)+'...'; }
     document.getElementById('golsCasa').textContent=golsCasa;
     document.getElementById('golsFora').textContent=golsFora;
     estado='gol'; golTimer = reduzMov?1.0:1.8;
@@ -630,9 +640,9 @@
     const souFora = (modo==='guest');
     const meusGols = souFora ? golsFora : golsCasa;
     const advGols  = souFora ? golsCasa : golsFora;
-    const meu=ANIMAIS[meuAnimal].emoji, op=ANIMAIS[oponenteAnimal].emoji;
+    const meu=emojiTime(meuAnimal), op=emojiTime(oponenteAnimal);
     if(meusGols>advGols){ titulo.textContent='Você venceu!'; emoji.textContent=meu+'🏆'; }
-    else if(advGols>meusGols){ titulo.textContent='O '+ANIMAIS[oponenteAnimal].nome+' venceu!'; emoji.textContent=op+'🏆'; }
+    else if(advGols>meusGols){ titulo.textContent=(ANIMAIS[oponenteAnimal].nomeTime||'O '+ANIMAIS[oponenteAnimal].nome)+' venceu!'; emoji.textContent=op+'🏆'; }
     else { titulo.textContent='Empate!'; emoji.textContent='🤝'; }
     res.textContent=`${meu} ${meusGols}  ×  ${advGols} ${op}`;
     tFim.classList.remove('escondida');
@@ -777,7 +787,7 @@
     desenharRabo(a, x, topo, r, t);
 
     // perninhas
-    ctx.fillStyle=cor; ctx.strokeStyle=corE; ctx.lineWidth=2;
+    ctx.fillStyle=a.corPe||cor; ctx.strokeStyle=a.corPeE||corE; ctx.lineWidth=2;
     const footY = baseY + r*0.95;
     for(const s of [-1,1]){
       const off = andando ? (s<0?passo:-passo)*3 : 0;
@@ -819,7 +829,7 @@
 
     // estrela do capitão
     if(j.isVoce){
-      const cima = a.orelha==='coelho' ? hr*2.0 : hr+8;
+      const cima = a.orelha==='coelho' ? hr*2.0 : a.orelha==='galinha' ? hr*1.45+8 : hr+8;
       ctx.fillStyle='#FFD86B'; ctx.strokeStyle='#E0A93A'; ctx.lineWidth=1.5;
       desenharEstrela(hx, hy - cima, 5, 6, 3);
     }
@@ -875,6 +885,25 @@
         ctx.stroke();
         break;
       }
+      case 'galinha':{ // peninhas em leque
+        ctx.fillStyle=cor; ctx.strokeStyle=corE; ctx.lineWidth=1.8;
+        for(const ang of [0.35,-0.1,-0.55]){
+          ctx.save(); ctx.translate(x+r*0.5,topo+r*0.5); ctx.rotate(ang+Math.sin(t/260)*0.06);
+          ctx.beginPath(); ctx.ellipse(r*0.5,0,r*0.5,r*0.2,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        break;
+      }
+      case 'rato':{ // rabinho comprido e fino
+        const sw=Math.sin(t/230)*5;
+        for(const [c,l] of [['#D67F92',r*0.25],['#F7A9B8',r*0.13]]){
+          ctx.strokeStyle=c; ctx.lineWidth=l;
+          ctx.beginPath(); ctx.moveTo(x+r*0.45,topo+r*0.8);
+          ctx.bezierCurveTo(x+r*1.3,topo+r*1.15, x+r*1.1,topo+r*0.15, x+r*1.6+sw*0.4,topo+r*0.1+sw*0.4);
+          ctx.stroke();
+        }
+        break;
+      }
       case 'pompom':{
         ctx.fillStyle='#fff'; ctx.strokeStyle=corE; ctx.lineWidth=1.5;
         ctx.beginPath(); ctx.arc(x+r*0.85,topo+r*0.5,r*0.28,0,Math.PI*2); ctx.fill(); ctx.stroke();
@@ -927,6 +956,20 @@
           ctx.beginPath(); ctx.arc(hx+s*hr*0.72,hy-hr*0.78,hr*0.42,0,Math.PI*2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = corOr==='#3a3a3a' ? '#5a5a5a' : ROSA;
           ctx.beginPath(); ctx.arc(hx+s*hr*0.72,hy-hr*0.78,hr*0.2,0,Math.PI*2); ctx.fill();
+        }
+        break;
+      case 'galinha': // crista vermelha
+        ctx.fillStyle='#F0483E'; ctx.strokeStyle='#C22F28'; ctx.lineWidth=2;
+        for(const [dx,dy,rr] of [[-0.34,-1.0,0.25],[0.34,-1.0,0.25],[0,-1.14,0.31]]){
+          ctx.beginPath(); ctx.arc(hx+dx*hr,hy+dy*hr,rr*hr,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        }
+        break;
+      case 'rato': // orelhonas redondas
+        for(const s of [-1,1]){
+          ctx.fillStyle=cor; ctx.strokeStyle=corE; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.arc(hx+s*hr*0.86,hy-hr*0.68,hr*0.52,0,Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle='#F7B6C2';
+          ctx.beginPath(); ctx.arc(hx+s*hr*0.86,hy-hr*0.68,hr*0.33,0,Math.PI*2); ctx.fill();
         }
         break;
       case 'porco':
@@ -1092,6 +1135,8 @@
       ctx.fillStyle=CREME; ctx.beginPath(); ctx.ellipse(hx,hy+hr*0.2,hr*0.66,hr*0.62,0,0,Math.PI*2); ctx.fill();
     } else if(f==='leao'){
       ctx.fillStyle=CREME; ctx.beginPath(); ctx.ellipse(hx,hy+hr*0.28,hr*0.62,hr*0.52,0,0,Math.PI*2); ctx.fill();
+    } else if(f==='rato'){
+      ctx.fillStyle='#E6E3EA'; ctx.beginPath(); ctx.ellipse(hx,hy+hr*0.42,hr*0.46,hr*0.38,0,0,Math.PI*2); ctx.fill();
     } else if(f==='hipo'){
       ctx.fillStyle='#C8B2D6'; ctx.beginPath(); ctx.ellipse(hx,hy+hr*0.45,hr*0.72,hr*0.5,0,0,Math.PI*2); ctx.fill();
     }
@@ -1212,6 +1257,35 @@
       ctx.moveTo(nx,ny+hr*0.26);
       ctx.arc(nx+hr*0.13,ny+hr*0.26,hr*0.13,Math.PI*0.5,Math.PI);
       ctx.stroke();
+    } else if(f==='galinha'){
+      // barbelinha vermelha embaixo do bico
+      ctx.fillStyle='#F0483E'; ctx.strokeStyle='#C22F28'; ctx.lineWidth=1.2;
+      for(const s of [-1,1]){ ctx.beginPath(); ctx.ellipse(hx+s*hr*0.11,hy+hr*0.64,hr*0.12,hr*0.19,0,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
+      // bico
+      ctx.fillStyle='#FFB02E'; ctx.strokeStyle='#DB8A12'; ctx.lineWidth=1.5;
+      ctx.beginPath();
+      ctx.moveTo(hx-hr*0.27,hy+hr*0.3);
+      ctx.quadraticCurveTo(hx,hy+hr*0.02, hx+hr*0.27,hy+hr*0.3);
+      ctx.quadraticCurveTo(hx+hr*0.1,hy+hr*0.5, hx,hy+hr*0.56);
+      ctx.quadraticCurveTo(hx-hr*0.1,hy+hr*0.5, hx-hr*0.27,hy+hr*0.3);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(hx-hr*0.25,hy+hr*0.31); ctx.quadraticCurveTo(hx,hy+hr*0.4, hx+hr*0.25,hy+hr*0.31); ctx.stroke();
+    } else if(f==='rato'){
+      const nx=hx, ny=hy+hr*0.24;
+      // bigodes
+      ctx.strokeStyle='rgba(70,60,80,.55)'; ctx.lineWidth=1; ctx.lineCap='round';
+      for(const s of [-1,1]) for(const dy of [-0.06,0.1]){
+        ctx.beginPath(); ctx.moveTo(hx+s*hr*0.34,hy+hr*(0.36+dy*0.4)); ctx.lineTo(hx+s*hr*1.05,hy+hr*(0.26+dy*1.6)); ctx.stroke();
+      }
+      ctx.lineCap='butt';
+      // dentinhos
+      ctx.fillStyle='#fff'; ctx.strokeStyle='#b9b3c2'; ctx.lineWidth=1;
+      for(const dx of [-0.1,0.0]){ ctx.beginPath(); ctx.rect(nx+hr*dx,ny+hr*0.26,hr*0.1,hr*0.18); ctx.fill(); ctx.stroke(); }
+      ctx.strokeStyle='#4a4352'; ctx.lineWidth=1.3;
+      ctx.beginPath(); ctx.arc(nx,ny+hr*0.08,hr*0.2,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
+      // narizinho rosa
+      ctx.fillStyle='#F27C95'; ctx.beginPath(); ctx.ellipse(nx,ny,hr*0.14,hr*0.11,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.6)'; ctx.beginPath(); ctx.arc(nx-hr*0.04,ny-hr*0.04,hr*0.035,0,Math.PI*2); ctx.fill();
     } else if(f==='sapo'){
       ctx.strokeStyle='#3a2a1a'; ctx.lineWidth=2; ctx.lineCap='round';
       ctx.beginPath(); ctx.arc(hx,hy+hr*0.05,hr*0.55,0.12*Math.PI,0.88*Math.PI); ctx.stroke();
@@ -1351,17 +1425,17 @@
   }
   function escolherAnimal(id){
     meuAnimal=id;
-    if(oponenteAnimal===id) sortearOponente();
+    if(oponenteAnimal===id || oponenteAnimal===parceiro(id)) sortearOponente();
     montarGrade(); atualizarConfronto();
   }
   function sortearOponente(){
-    const outros=IDS_ANIMAIS.filter(i=>i!==meuAnimal);
+    const outros=IDS_ANIMAIS.filter(i=>i!==meuAnimal && i!==parceiro(meuAnimal));
     oponenteAnimal=outros[Math.floor(Math.random()*outros.length)];
     atualizarConfronto();
   }
   function atualizarConfronto(){
-    document.getElementById('confMeu').textContent=ANIMAIS[meuAnimal].emoji;
-    document.getElementById('confOp').textContent=ANIMAIS[oponenteAnimal].emoji;
+    document.getElementById('confMeu').textContent=emojiTime(meuAnimal);
+    document.getElementById('confOp').textContent=emojiTime(oponenteAnimal);
   }
 
   // ----- Começar / reiniciar -----
@@ -1371,8 +1445,8 @@
     document.getElementById('golsCasa').textContent=0;
     document.getElementById('golsFora').textContent=0;
     document.getElementById('tempo').textContent=90;
-    document.getElementById('escudoCasa').textContent=ANIMAIS[meuAnimal].emoji;
-    document.getElementById('escudoFora').textContent=ANIMAIS[oponenteAnimal].emoji;
+    porEscudo('escudoCasa',meuAnimal);
+    porEscudo('escudoFora',oponenteAnimal);
     montarTimes(); resetarBola(); confetes=[];
     document.getElementById('telaInicio').classList.add('escondida');
     document.getElementById('telaFim').classList.add('escondida');
@@ -1481,8 +1555,8 @@
     document.getElementById('golsCasa').textContent=0;
     document.getElementById('golsFora').textContent=0;
     document.getElementById('tempo').textContent=90;
-    document.getElementById('escudoCasa').textContent=ANIMAIS[meuAnimal].emoji;
-    document.getElementById('escudoFora').textContent=ANIMAIS[oponenteAnimal].emoji;
+    porEscudo('escudoCasa',meuAnimal);
+    porEscudo('escudoFora',oponenteAnimal);
     montarTimes(); resetarBola(); confetes=[];
     esconderTelas();
     document.getElementById('hud').classList.remove('escondida');
@@ -1490,8 +1564,8 @@
   }
   function comecarComoGuest(hostAnimal){
     modo='guest'; oponenteAnimal=hostAnimal;
-    document.getElementById('escudoCasa').textContent=ANIMAIS[hostAnimal].emoji;
-    document.getElementById('escudoFora').textContent=ANIMAIS[meuAnimal].emoji;
+    porEscudo('escudoCasa',hostAnimal);
+    porEscudo('escudoFora',meuAnimal);
     confetes=[]; estadoGuestAnt='';
     montarTimes();
     esconderTelas();

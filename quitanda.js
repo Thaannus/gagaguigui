@@ -4,7 +4,7 @@
 'use strict';
 var $=function(i){return document.getElementById(i);},cv=$('cv'),g=cv.getContext('2d'),Q=new URLSearchParams(location.search);
 var S={cena:'vila',a:{},o:{},j:{}},rede=null,fila=[],sel=null,tomb={},cenT=0,narr=null,narN=0,imgs={},agora=0,ndx=0,cam={x:800,y:0,k:1},W=0,H=0,emJogo=false;
-var TURMA=Turma.lista.map(function(o,i){return{id:'t'+o.id,nome:o.nome,i:i};});TURMA.push({id:'tlola',nome:'Lola',i:-1});
+var TURMA=window.TURMA,DA={};TURMA.forEach(function(q){DA[q.id]=q;});
 function guarda(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
 function le(k,p){try{var v=JSON.parse(localStorage.getItem(k));return v===null?p:v;}catch(e){return p;}}
 var avT;window.avisa=function(t){var a=$('aviso');a.textContent=t;a.hidden=false;clearTimeout(avT);avT=setTimeout(function(){a.hidden=true;},3200);};
@@ -14,17 +14,16 @@ function op(o){if(rede){if(o.k==='a'||o.k==='o'){var u=fila[fila.length-1];if(u&
 
 /* ---------- imagens ---------- */
 function carrega(ch,src){var im=new Image();imgs[ch]=im;im.src=src;return im;}
-carrega('tcoqui',Originais.coqui);carrega('tlola',Originais.lola);
+TURMA.forEach(function(q){carrega(q.id,'quitanda-desenhos/'+q.id.slice(1)+'.webp');});
 function imagem(ch){var im=imgs[ch];if(im)return im.complete&&im.naturalWidth?im:null;
   if(ch[0]==='d'&&rede){imgs[ch]=new Image();var sala=rede;posta({acao:'ver',n:ch.slice(1)}).then(function(r){if(r.ok&&sala===rede)imgs[ch].src=r.d;else delete imgs[ch];}).catch(function(){setTimeout(function(){delete imgs[ch];},3000);});}
   return null;}
 
 /* ---------- desenhar um personagem: pés em 0,0 ; altura ~360 ---------- */
 function corpo(c,ch,p){
-  var im=(ch[0]==='d'||ch==='tcoqui'||ch==='tlola')?imagem(ch):0;
-  if(im===0){var t=TURMA.find(function(q){return q.id===ch;});if(t)Turma.desenha(c,t.i,0,0,1,p);return 360;}
+  var im=imagem(ch),t=DA[ch]?DA[ch].t:1;
   if(!im){c.fillStyle='rgba(74,59,92,.25)';c.beginPath();c.arc(0,-130,60,0,7);c.fill();return 200;}
-  var e=Math.min(375/im.naturalHeight,400/im.naturalWidth),w=im.naturalWidth*e,h=im.naturalHeight*e;
+  var e=t*Math.min(375/im.naturalHeight,400/im.naturalWidth),w=im.naturalWidth*e,h=im.naturalHeight*e;
   c.save();if(p.leg){c.rotate(p.leg*.07);}c.translate(0,-Math.abs(p.leg)*12);if(p.fala)c.scale(1,1+Math.sin(p.t*18)*.018);c.drawImage(im,-w/2,-h,w,h);c.restore();return h;
 }
 function prof(y){return .78*(.82+(y-610)/250*.3);}
@@ -82,7 +81,7 @@ function objeto(c,o,id){var s=tamO(o);c.fillStyle='rgba(40,25,60,.16)';if(o.dy>6
   if(/^d\d/.test(o.e)||/^dL/.test(o.e)){var im=imagem(o.e);if(im){var e=s*1.5/Math.max(im.naturalWidth,im.naturalHeight);o.w=im.naturalWidth*e;o.h=im.naturalHeight*e;c.drawImage(im,o.dx-o.w/2,o.dy-o.h,o.w,o.h);}}
   else{o.w=s;o.h=s;emoji(c,o.e,o.dx,o.dy-s*.1,s);}}
 function ator(c,a,id,limpo){
-  var s=prof(a.dy)*a.s,t=agora-(a.acI===undefined?-99:a.acI),tp=a.ac&&a.ac[0],p={t:agora,leg:a.anda?Math.sin(a.v):0,bob:0,tilt:0,blink:(agora*.7+a.x*.01)%3<.1,medo:0},y=0,rot=0,sx=a.c==='tcoqui'||a.c==='tlola'?-a.f:a.f,sy=1,fal=a.falaI!==undefined&&agora-a.falaI<Math.min(2.6,dur(a.fala[0]));
+  var s=prof(a.dy)*a.s,t=agora-(a.acI===undefined?-99:a.acI),tp=a.ac&&a.ac[0],p={t:agora,leg:a.anda?Math.sin(a.v):0,bob:0,tilt:0,blink:(agora*.7+a.x*.01)%3<.1,medo:0},y=0,rot=0,sx=DA[a.c]&&DA[a.c].e?-a.f:a.f,sy=1,fal=a.falaI!==undefined&&agora-a.falaI<Math.min(2.6,dur(a.fala[0]));
   p.fala=fal;if(fal){p.bob=Math.sin(agora*16)*4;p.tilt=Math.sin(agora*5)*.05;}
   if(tp==='pula'&&t<.75)y=-Math.sin(t/.75*Math.PI)*190;
   if(tp==='danca'&&t<4){rot=Math.sin(t*9)*.16;y=-Math.abs(Math.sin(t*9))*34;p.leg=Math.sin(t*9);if((t*1.43|0)%2)sx*=-1;}
@@ -183,7 +182,7 @@ $('bFoto').onclick=function(){var k=document.createElement('canvas');k.width=160
 
 /* ---------- escolher personagem ---------- */
 function retrato(ch,pai,src){if(src){var i=el('img','','',pai);i.src=src;i.alt='';return;}var k=el('canvas','','',pai);k.width=230;k.height=250;var c=k.getContext('2d');
-  (function pinta(){var im=imgs[ch];if(im&&!im.complete){setTimeout(pinta,120);return;}c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,230,250);if(ch==='tcoqui'||ch==='tlola'||ch[0]==='d'){c.translate(115,244);c.scale(.62,.62);}else{c.translate(115,244);c.scale(.56,.56);}corpo(c,ch,{t:0,leg:0});})();}
+  (function pinta(){var im=imgs[ch];if(im&&!im.complete){setTimeout(pinta,120);return;}c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,230,250);c.translate(115,244);c.scale(.57,.57);corpo(c,ch,{t:0,leg:0});})();}
 function usados(){var u={};Object.keys(S.a).forEach(function(i){u[S.a[i].c]=1;});return u;}
 function escolher(){
   var u=usados(),t=$('turma');t.textContent='';fecha();
@@ -253,8 +252,9 @@ function sair(){if(rede){posta({acao:'sair'}).catch(function(){});clearTimeout(r
 var sT=0;$('bSair').onclick=function(){if(agora-sT<3){sT=0;sair();}else{sT=agora;avisa('Toque de novo para sair da história.');}};
 
 /* ---------- capa ---------- */
-function capa(){var c=$('capa').getContext('2d');c.clearRect(0,0,920,330);[['tkiko',95,.62],['tbrocolia',255,.64],['tsuperovo',420,.72],['tcoqui',575,.8],['ttomatoinho',715,.66],['tcoquinho',845,.62]].forEach(function(q){c.save();c.translate(q[1],318);c.scale(q[2],q[2]);if(imgs[q[0]]?imgs[q[0]].complete:true)corpo(c,q[0],{t:0,leg:0});c.restore();});}
-capa();imgs.tcoqui.onload=capa;if(document.fonts)document.fonts.ready.then(function(){Cenas.limpa();});
+function capa(){var c=$('capa').getContext('2d');c.clearRect(0,0,920,430);
+  [['kiko','brocolia','abacaxixo','vivi','potata','laranjito','bia'],['lola','coquinho','tomatoinho','coqui','superovo','limo','mila']].forEach(function(l,f){l.forEach(function(k,i){var ch='t'+k;if(!imagem(ch))return;c.save();c.translate(72+i*129,f?424:236);c.scale(f?.56:.55,f?.56:.55);corpo(c,ch,{t:0,leg:0});c.restore();});});}
+capa();TURMA.forEach(function(q){imgs[q.id].addEventListener('load',capa);});if(document.fonts)document.fonts.ready.then(function(){Cenas.limpa();});
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('800 40px "Baloo 2"'),document.fonts.load('600 30px Fredoka')]).then(function(){Cenas.limpa();}).catch(function(){});
 $('nome').value=le('quitanda_nome','')||'';if(Q.get('sala'))$('iCod').value=Q.get('sala').slice(0,6).toUpperCase();
 tam();requestAnimationFrame(quadro);

@@ -84,6 +84,24 @@
   .votecount{margin-left:auto;font-size:14px;color:#ffd23f;}
   #voteTimer{font-weight:700;font-size:20px;color:var(--gold);}
 
+  .quem{display:flex;flex-direction:column;text-align:left;min-width:0;}
+  .dizendo{font-size:13px;font-weight:500;color:#cfc6ff;line-height:1.25;}
+  #voteMsg{font-weight:700;color:var(--gold);margin:4px 0;}
+  #voteMsg:empty{display:none;}
+  #falaBar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+  .fala{font:600 14px 'Fredoka',sans-serif;color:#fff;background:rgba(255,255,255,.12);border:0;border-radius:12px;padding:10px 12px;cursor:pointer;}
+  #skipVote.picked{outline:3px solid var(--gold);}
+  #netBtn,#playBtn{display:block;width:100%;}
+  .campo{display:block;text-align:left;font-weight:600;font-size:15px;margin-top:14px;}
+  .campo small{display:block;font-weight:500;color:#b8aee0;font-size:13px;line-height:1.35;}
+  .campo input{width:100%;margin-top:6px;font:600 18px 'Fredoka',sans-serif;padding:12px 14px;border-radius:12px;border:2px solid var(--ship-line);background:#0f0a26;color:#fff;}
+  #naveLista{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0;min-height:44px;}
+  .tripul{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border-radius:12px;padding:8px 12px;font-weight:600;}
+  .tripul i{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.5);}
+  #sairNet{position:fixed;top:10px;right:10px;z-index:7;display:none;width:44px;height:44px;border-radius:12px;border:2px solid var(--ship-line);background:rgba(22,15,51,.8);color:#fff;font-size:18px;}
+  #hud{right:60px;}
+  @media (max-width:520px){#voteList{grid-template-columns:1fr;gap:6px}.voteItem{padding:8px 10px}}
+
   /* minigame */
   #miniArea{margin:16px auto;}
   .wireRow{display:flex;justify-content:space-between;align-items:center;gap:40px;}
@@ -115,7 +133,7 @@
   .howto summary{cursor:pointer;font-weight:600;color:var(--gold);font-size:14.5px;}
   .howto .help{margin-top:10px;}
   @media (max-width:520px){.panel h1{font-size:28px}.big{font-size:34px}
-    .creator{flex-direction:column}}
+    .creator{flex-direction:column;gap:4px;padding:10px} #prev{height:112px;width:auto} .panel{padding:20px 18px}}
 </style>
 </head>
 <body>
@@ -152,15 +170,42 @@
       </div>
     </div>
 
-    <button class="btn" id="playBtn">Jogar ▶</button>
+    <button class="btn" id="netBtn">🌐 Jogar com amigos</button>
+    <button class="btn ghost" id="playBtn">Jogar sozinho</button>
     <details class="howto"><summary>Como jogar</summary>
       <div class="help">
         <p>🟢 <b>Tripulante:</b> ande pela nave e <b>complete as tarefas</b> (🛠️) para encher a barra. Achou um bichinho caído? <b>Reporte</b> e vote em quem é o impostor!</p>
-        <p>🔴 <b>Impostor:</b> finja fazer tarefas, fique perto de um bichinho sozinho e use <b>Matar</b>. Não seja descoberto na votação!</p>
+        <p>🔴 <b>Impostor:</b> finja fazer tarefas, fique perto de um bichinho sozinho e use <b>Matar</b>. Parede tampa a visão, então ataque escondido. Fingir tarefa faz os outros confiarem em você, e na reunião dá para acusar alguém!</p>
+        <p>🌐 <b>Com amigos:</b> todo mundo entra na mesma nave, sem código. Faltou gente? Os bichinhos do computador completam.</p>
         <p><b>Controles:</b> celular = arraste o lado esquerdo pra andar; PC = setas/WASD. Botões à direita: <b>Usar</b>/Reportar, <b>Matar</b>, <b>Reunião</b>. Seu papel é sempre <b>surpresa</b>!</p>
       </div>
     </details>
     <p class="small">Feito para o gagaguigui • personagens originais</p>
+  </div>
+</div>
+
+<button id="sairNet" aria-label="Sair da nave">✕</button>
+
+<!-- ONLINE: entrar -->
+<div class="overlay" id="netScreen">
+  <div class="panel">
+    <h2>🌐 Jogar com amigos</h2>
+    <label class="campo">Seu apelido<input id="netNome" maxlength="12" autocomplete="off" placeholder="Só letras, sem nome completo"></label>
+    <label class="campo">Palavra da turma (opcional)<small>Quem escreve a mesma palavra cai na mesma nave, só vocês. Em branco, entra na nave aberta a todos.</small><input id="netPal" maxlength="20" autocomplete="off"></label>
+    <p class="small" id="netErro" role="status"></p>
+    <button class="btn" id="netGo">Entrar na nave</button>
+    <button class="btn ghost" id="netVolta">Voltar</button>
+  </div>
+</div>
+
+<!-- ONLINE: esperando -->
+<div class="overlay" id="naveScreen">
+  <div class="panel">
+    <h2>🛸 Na nave</h2>
+    <div id="naveLista"></div>
+    <p id="naveTxt"></p>
+    <button class="btn" id="naveGo">Começar ▶</button>
+    <button class="btn ghost" id="naveSair">Sair</button>
   </div>
 </div>
 
@@ -189,10 +234,11 @@
   <div class="panel">
     <h2 id="voteTitle">📢 Reunião!</h2>
     <p id="voteSub"></p>
+    <p id="voteMsg"></p>
     <p>Tempo: <span id="voteTimer">20</span>s</p>
     <div id="voteList"></div>
+    <div id="falaBar"></div>
     <button class="btn ghost" id="skipVote">Pular voto</button>
-    <p class="small" id="voteMsg"></p>
   </div>
 </div>
 
@@ -203,6 +249,7 @@
     <h1 id="endTitle">—</h1>
     <p id="endSub"></p>
     <button class="btn" id="againBtn">Jogar de novo</button>
+    <button class="btn ghost" id="menuBtn">Menu</button>
   </div>
 </div>
 
@@ -296,22 +343,33 @@ const HATS = ['none','party','cap','bow','flower','crown','prop','top'];
 let chosenColor = '#4aa3ff';
 let chosenHat = 'party';
 
-const SIGHT = 165;       // raio de visão (testemunhas)
+const SIGHT = 200;       // até onde um bichinho do computador enxerga
+const VER_TRIP = 250;    // até onde a tripulação (gente de verdade) enxerga
+const VER_IMP = 350;     // o impostor enxerga mais longe
 const KILL_RANGE = 64;   // alcance pra matar
 const USE_RANGE = 60;    // alcance pra usar tarefa
 const REPORT_RANGE = 80; // alcance pra reportar corpo
 const SPEED = 175;       // px/s
-const KILL_CD = 9;       // segundos
+const KILL_CD = 17;      // segundos
+const BOT_TAREFA = 5;      // segundos que um bichinho do computador leva na tarefa
+const POR_TRIP = 8.5;       // tarefas para cada tripulante
 const MEET_CD = 18;      // segundos
 
 let players=[], me=null, impostorBot=null;
 let bodies=[];           // {x,y,color,name}
-let killCool=0, meetCool=MEET_CD;
+let meetCool=MEET_CD;     // (a espera do ataque fica em cada bichinho: p.kc)
+let NET=null;            // preenchido pelo impostor-rede.js quando é online
 let gameTime=0;          // relógio interno (segundos de jogo) p/ memória da IA
 let running=false, paused=true, state='menu';
 let last=0;
 
 function rand(a,b){return a+Math.random()*(b-a);}
+// a enxerga b? Parede tampa a visão.
+function linhaLivre(a,b){ const d=dist(a,b), n=Math.ceil(d/3); for(let i=1;i<n;i++) if(!inArea(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n)) return false; return true; }
+function enxerga(a,b,raio){ return dist(a,b)<raio && linhaLivre(a,b); }
+// bichinho do computador: só vê para o lado que está virado (bem pertinho vê tudo)
+function botVe(p,q){ const d=dist(p,q); if(d>=SIGHT) return false;
+  if(d>55 && (p.faceLeft ? q.x>p.x+20 : q.x<p.x-20)) return false; return linhaLivre(p,q); }
 function pick(a){return a[(Math.random()*a.length)|0];}
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
 
@@ -335,8 +393,18 @@ function assignRoles(){
 
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];} return a; }
 
+// cabeça de cada bichinho
+function memoria(){ return {
+  suspicion:{},          // suspicion[id] = quanto desconfio do id
+  alibi:{},              // alibi[id] = {t,x,y} última vez que vi
+  confia:{},             // confia[id] = vi fazendo tarefa (fingir conta!)
+  witnessKiller:null, goReport:false,
+  fleeT:0, fleeTo:null, nav:null, navDest:null,
+  kc:KILL_CD,            // espera do ataque
+  fz:false,              // está numa tarefa (ou fingindo)
+}; }
 function newGame(){
-  bodies=[]; tasksDone=0; killCool=0; meetCool=MEET_CD; gameTime=0;
+  bodies=[]; tasksDone=0; meetCool=MEET_CD; gameTime=0;
   // cores dos bots: distintas e diferentes da cor escolhida pelo jogador
   const botColors = shuffle(ALLCOLORS.filter(c=>c!==chosenColor)).slice(0,6);
   const names = shuffle(NAMES.slice());
@@ -347,13 +415,7 @@ function newGame(){
       color:botColors[i], name:names[i], hat:pick(HATS),
       alive:true, isImp:false, isMe:false,
       target:null, dwell:0, faceLeft:false, anim:0,
-      suspicion:{},          // suspicion[id] = quanto suspeito do id
-      alibi:{},              // alibi[id] = {t, room} último avistamento vivo
-      witnessKiller:null,    // id de quem vi matar
-      goReport:false,        // indo reportar um corpo
-      fleeT:0, fleeTo:null,  // impostor: fugir do corpo até este tempo
-      nav:null, navDest:null,// caminho atual (lista de waypoints) e destino
-    });
+      ...memoria() });
   }
   assignRoles(); // define quem é "Você" e quem é o impostor
   // aplica o personagem montado pelo jogador
@@ -361,7 +423,8 @@ function newGame(){
   impostorBot = players.find(p=>p.isImp && !p.isMe) || null;
   // tarefas: o número total escala com a tripulação
   const crew = players.filter(p=>!p.isImp).length;
-  TASKS_TOTAL = crew*4;
+  TASKS_TOTAL = Math.round(crew*POR_TRIP);
+  for(const p of players) p.bot=!p.isMe;
   showRole();
 }
 
@@ -373,20 +436,23 @@ function newGame(){
    IA dos bots
    ================================================================= */
 function pickTaskSpot(){ return pick(TASK_SPOTS); }
-// próxima tarefa = a mais próxima (menos a que acabou de fazer) -> menos viagem e menos aglomeração
+// próxima tarefa: sorteada, fugindo de onde já tem gente indo -> os bichinhos se espalham pela nave
 function nextSpot(p){
-  let best=null,bd=1e9;
-  for(const s of TASK_SPOTS){ if(s===p.lastSpot) continue; const d=dist(p,s); if(d<bd){bd=d;best=s;} }
+  let best=null,bs=1e9;
+  for(const s of TASK_SPOTS){ if(s===p.lastSpot) continue;
+    let n=0; for(const q of players) if(q!==p&&q.alive&&q.bot&&q.lastSpot===s) n++;
+    const v=dist(p,s)*.25+n*20+rand(0,420); if(v<bs){bs=v;best=s;} }
   p.lastSpot = best||TASK_SPOTS[0]; return p.lastSpot;
 }
 
-// atualiza a memória: quem cada bot viu vivo e onde (para álibis)
-function updateAwareness(){
+// atualiza a memória: quem cada bot viu vivo, onde, e quem viu trabalhando
+function updateAwareness(dt){
   for(const p of players){
-    if(!p.alive||p.isMe) continue;
+    if(!p.alive||!p.bot) continue;
     for(const q of players){
-      if(q===p||!q.alive) continue;
-      if(dist(p,q)<SIGHT){ p.alibi[q.id]={t:gameTime, room:roomAt(q.x,q.y)}; }
+      if(q===p||!q.alive||!botVe(p,q)) continue;
+      p.alibi[q.id]={t:gameTime,x:q.x,y:q.y};
+      if(q.fz) p.confia[q.id]=Math.min(5,(p.confia[q.id]||0)+dt*1.2);
     }
   }
 }
@@ -395,11 +461,11 @@ function botCrewThink(p,dt){
   if(p.wantNewGoal){ p.wantNewGoal=false; p.target=null; p.goReport=false; p.nav=null; p.navDest=null; }
   // 0) corpo largado há muito tempo sem ninguém achar -> chama reunião de emergência
   if(meetCool<=0){
-    for(const b of bodies){ if(gameTime-(b.t||0)>14){ callMeeting(p,null); return; } }
+    for(const b of bodies){ if(gameTime-(b.t||0)>32){ callMeeting(p,null); return; } }
   }
   // 1) vê um corpo (ou está indo reportar um que viu) -> corre reportar
   let near=null,bd=1e9;
-  for(const b of bodies){ const d=dist(p,b); if(d<SIGHT && d<bd){bd=d;near=b;} }
+  for(const b of bodies){ const d=dist(p,b); if(d<bd && botVe(p,b)){bd=d;near=b;} }
   if(near || p.goReport){
     const tgt = near || p.target;
     if(tgt) navToward(p,tgt,dt);
@@ -410,10 +476,10 @@ function botCrewThink(p,dt){
   // 2) tarefa normal -> contribui na barra
   if(!p.target){ const s=nextSpot(p); p.target={x:s.x+rand(-10,10),y:s.y+rand(-10,10)}; }
   navToward(p,p.target,dt);
+  p.fz=false;
   if(dist(p,p.target)<26){
-    p.dwell+=dt;
-    if(p.dwell>2.4){ p.dwell=0; p.target=null;
-      if(tasksDone<TASKS_TOTAL){ tasksDone++; updateTaskBar(); checkWin(); } }
+    p.fz=true; p.dwell+=dt;
+    if(p.dwell>BOT_TAREFA){ p.dwell=0; p.target=null; p.fz=false; tarefaFeita(p); }
   }
 }
 
@@ -437,9 +503,10 @@ function botImpThink(p,dt){
     const s = nearestOther - dist(p,q)*1.3;   // perto de mim e longe dos outros
     if(s>score){ score=s; victim=q; }
   }
-  if(victim){
+  p.fz=false;
+  if(victim && p.kc<3){
     navToward(p,victim,dt);
-    if(dist(p,victim)<KILL_RANGE && killCool<=0){
+    if(dist(p,victim)<KILL_RANGE && p.kc<=0){
       let wit=0; for(const w of players){ if(w!==p&&w!==victim&&w.alive&&dist(w,victim)<SIGHT) wit++; }
       if(wit===0) doKill(p,victim);     // recheca antes do golpe
     }
@@ -448,7 +515,7 @@ function botImpThink(p,dt){
   // sem alvo seguro: finge tarefa parado num ponto (constrói álibi)
   if(!p.target){ const s=nextSpot(p); p.target={x:s.x+rand(-10,10),y:s.y+rand(-10,10)}; }
   navToward(p,p.target,dt);
-  if(dist(p,p.target)<26){ p.dwell+=dt; if(p.dwell>3.0){p.dwell=0;p.target=null;} }
+  if(dist(p,p.target)<26){ p.fz=true; p.dwell+=dt; if(p.dwell>3.0){p.dwell=0;p.target=null;} }
 }
 
 function fleeSpotAwayFrom(b){
@@ -543,33 +610,37 @@ buildNav();   // pré-calcula a grade de navegação uma vez
    Matar / reportar / vencer
    ================================================================= */
 function doKill(killer, victim){
+  if(NET){ killer.kc=1; NET.acao({t:'m',de:killer.id,q:victim.id}); return; }   // online: quem decide é o servidor
   victim.alive=false;
   const body={x:victim.x,y:victim.y,color:victim.color,name:victim.name,t:gameTime};
   bodies.push(body);
-  killCool = KILL_CD;
-  // quem estava vendo: ganha forte suspeita e corre reportar
+  viramAtaque(killer, victim, body);
+  if(victim.isMe){ flashDeath(); }
+  checkWin();
+}
+function viramAtaque(killer, victim, body){
+  killer.kc = KILL_CD;
+  // só quem VIU mesmo (sem parede no meio e virado para lá) corre para contar
   for(const w of players){
-    if(w===killer||w===victim||!w.alive) continue;
-    if(dist(w,victim)<SIGHT){
-      w.suspicion[killer.id]=(w.suspicion[killer.id]||0)+10;
-      if(!w.isMe){ w.witnessKiller=killer.id; w.goReport=true; w.target={x:body.x,y:body.y}; }
-    }
+    if(w===killer||w===victim||!w.alive||!w.bot||w.isImp) continue;
+    if(botVe(w,body)&&botVe(w,killer)){ w.witnessKiller=killer.id; w.goReport=true; w.target={x:body.x,y:body.y}; }
   }
-  // assassino (bot) foge do corpo
-  if(!killer.isMe){
+  if(killer.bot){ // assassino (bot) foge do corpo
     killer.fleeT = gameTime+3.5;
     killer.fleeTo = fleeSpotAwayFrom(body);
     killer.target=null; killer.dwell=0;
   }
-  if(victim.isMe){ flashDeath(); }
-  checkWin();
+}
+function tarefaFeita(p){
+  if(NET){ NET.acao({t:'t',de:p.id}); return; }
+  if(tasksDone<TASKS_TOTAL){ tasksDone++; updateTaskBar(); checkWin(); }
 }
 
 function aliveCrew(){return players.filter(p=>p.alive&&!p.isImp).length;}
 function aliveImp(){return players.filter(p=>p.alive&&p.isImp).length;}
 
 function checkWin(){
-  if(state==='end') return;
+  if(NET||state==='end') return;
   if(aliveImp()===0){ endGame('crew','reuniao'); return; }
   if(aliveImp()>=aliveCrew()){ endGame('imp','kills'); return; }
   if(tasksDone>=TASKS_TOTAL){ endGame('crew','tarefas'); return; }
@@ -578,132 +649,142 @@ function checkWin(){
 /* =================================================================
    Reunião + votação
    ================================================================= */
-let voteTime=0, voteTimer=null, myVote=null, voteTally={};
+let voteTime=0, voteTimer=null, myVote=null, votei=false, voteTally={}, botVotes={}, falas={}, apurado=false;
+const FRASES=['Não fui eu!','Eu estava fazendo tarefa!','Eu estava longe!','Não sei quem foi...','Confia em mim!','Estou desconfiado...'];
+const nomeDe=p=>p?(p.isMe&&!NET?'Você':p.name):'?';
 function callMeeting(caller, body){
-  if(state!=='play') return;
+  if(NET){ NET.acao({t:'r',de:caller.id,c:body?body.id:-1}); return; }
+  if(state!=='play'&&state!=='task') return;
+  hide('miniScreen'); currentSpot=null;
+  desconfia(caller, body);
   state='meeting'; paused=true;
   // limpa corpos, todos voltam pro refeitório
   bodies=[];
-  for(const p of players){ if(p.alive){ p.x=SPAWN.x+rand(-90,90); p.y=SPAWN.y+rand(-70,70); p.target=null; p.dwell=0; p.nav=null; p.navDest=null; } }
-  myVote=null; voteTally={};
-  const sub = body ? `${caller.isMe?'Você':caller.name} encontrou ${body.name} caído!`
-                   : `${caller.isMe?'Você':caller.name} chamou reunião de emergência!`;
-  document.getElementById('voteSub').textContent = sub;
-  document.getElementById('voteMsg').textContent = '';
+  for(const p of players){ p.fz=false; if(p.alive){ p.x=SPAWN.x+rand(-90,90); p.y=SPAWN.y+rand(-70,70); p.target=null; p.dwell=0; p.nav=null; p.navDest=null; } }
+  botVotes=computeVotes();
   meetCool = MEET_CD;
-  buildVoteList();
-  voteTime = 20; document.getElementById('voteTimer').textContent=voteTime;
-  show('voteScreen');
+  abreReuniao(body ? `${nomeDe(caller)} encontrou ${body.name} caído!` : `${nomeDe(caller)} chamou reunião de emergência!`);
+  for(const id in botVotes) setTimeout(()=>{ if(state==='meeting'&&!apurado){ falas[id]=falaDoBot(players[id],botVotes[id]); mostraFalas(); } }, rand(700,5000));
+  voteTime = me.alive?25:7; document.getElementById('voteTimer').textContent=voteTime;
   clearInterval(voteTimer);
   voteTimer = setInterval(()=>{
     voteTime--; document.getElementById('voteTimer').textContent=Math.max(0,voteTime);
     if(voteTime<=0){ clearInterval(voteTimer); resolveVote(); }
   },1000);
 }
+function abreReuniao(sub){
+  myVote=null; votei=false; voteTally={}; falas={}; apurado=false;
+  document.getElementById('voteSub').textContent = sub;
+  document.getElementById('voteMsg').textContent = '';
+  buildVoteList();
+  const fb=document.getElementById('falaBar'); fb.innerHTML=''; fb.style.display=me&&me.alive?'flex':'none';
+  FRASES.forEach((t,i)=>{ const b=document.createElement('button'); b.className='fala'; b.textContent=t; b.onclick=()=>falar(i); fb.appendChild(b); });
+  document.getElementById('skipVote').style.display=me&&me.alive?'':'none';
+  show('voteScreen');
+}
+function falar(i){ if(apurado||!me.alive) return; if(NET) NET.acao({t:'f',n:i}); falas[me.id]=FRASES[i]; mostraFalas(); }
+function falaDoBot(p,v){
+  const q=players.find(x=>x.id===v.q);
+  if(!q) return pick(['Não sei quem foi...','Não vi nada!','Prefiro pular.']);
+  if(v.viu) return `Eu VI! Foi ${nomeDe(q)}!`;
+  return pick([`Acho que foi ${nomeDe(q)}.`,`Desconfio de ${nomeDe(q)}...`]);
+}
+function mostraFalas(){ for(const el of document.querySelectorAll('.dizendo')) el.textContent=falas[el.dataset.id]?'💬 '+falas[el.dataset.id]:''; }
 
 function buildVoteList(){
   const list=document.getElementById('voteList'); list.innerHTML='';
   for(const p of players){
     const div=document.createElement('div');
-    div.className='voteItem'+(p.alive?'':' dead');
-    div.innerHTML=`<span class="dot" style="background:${p.color}"></span>
-      <span>${p.isMe?'Você':p.name}</span><span class="votecount" data-c="${p.id}"></span>`;
-    if(p.alive && me.alive){
-      div.onclick=()=>{ myVote=p.id; markPicked(); };
-    }
+    div.className='voteItem'+(p.alive?'':' dead'); div.dataset.id=p.id;
+    const dot=document.createElement('span'); dot.className='dot'; dot.style.background=p.color;
+    const meio=document.createElement('span'); meio.className='quem';
+    const nm=document.createElement('span'); nm.textContent=nomeDe(p)+(NET&&p.isMe?' (você)':'');
+    const fl=document.createElement('small'); fl.className='dizendo'; fl.dataset.id=p.id;
+    meio.appendChild(nm); meio.appendChild(fl);
+    const vc=document.createElement('span'); vc.className='votecount'; vc.dataset.c=p.id;
+    div.appendChild(dot); div.appendChild(meio); div.appendChild(vc);
+    if(p.alive && me && me.alive && !p.isMe) div.onclick=()=>votar(p.id);
     list.appendChild(div);
   }
 }
-function markPicked(){
-  document.querySelectorAll('.voteItem').forEach((el,i)=>{
-    el.classList.toggle('picked', players[i].id===myVote);
-  });
+function votar(id){ // id null = pular
+  if(apurado||!me||!me.alive) return;
+  myVote=id; votei=true; markPicked();
+  if(id!==null){ falas[me.id]='Acho que foi '+nomeDe(players.find(p=>p.id===id))+'!'; mostraFalas(); }
+  if(NET) NET.acao({t:'v',de:me.id,q:id===null?-1:id}); else voteTime=Math.min(voteTime,5);
 }
+function markPicked(){
+  document.querySelectorAll('.voteItem').forEach(el=>el.classList.toggle('picked', myVote!==null&&+el.dataset.id===myVote));
+  document.getElementById('skipVote').classList.toggle('picked', votei&&myVote===null);
+}
+function mostraContagem(cont){ for(const k in cont){ const el=document.querySelector(`.votecount[data-c="${k}"]`); if(el) el.textContent='•'.repeat(cont[k]); } }
+function textoResultado(ej){ return ej?(ej.isMe&&!NET?'Você':ej.name)+' foi ejetado(a)... '+(ej.isImp?'era um IMPOSTOR! 🎉':'não era impostor. 😬'):'Ninguém foi ejetado.'; }
 
 function resolveVote(){
-  clearInterval(voteTimer);
-  voteTally={}; // targetId -> count (null = skip)
+  clearInterval(voteTimer); apurado=true;
+  voteTally={};
   const tallyAdd=(t)=>{ const k=(t===null?'skip':t); voteTally[k]=(voteTally[k]||0)+1; };
-  const botVotes=computeVotes();
   for(const p of players){
     if(!p.alive) continue;
-    if(p.isMe){ tallyAdd(me.alive?myVote:null); continue; }
-    tallyAdd(botVotes[p.id]);
+    if(p.isMe){ tallyAdd(myVote); continue; }
+    const v=botVotes[p.id]; if(!v){ tallyAdd(null); continue; }
+    // quem está em dúvida pode acreditar na SUA acusação
+    if(!v.c && me.alive && myVote!==null && myVote!==p.id && Math.random()<.45) tallyAdd(myVote);
+    else tallyAdd(v.q);
   }
-  // mostra contagem
-  for(const k in voteTally){
-    if(k==='skip') continue;
-    const el=document.querySelector(`.votecount[data-c="${k}"]`);
-    if(el) el.textContent='•'.repeat(voteTally[k]);
-  }
-  // apura
+  mostraContagem(voteTally);
   let winner=null, max=0, tie=false;
   for(const k in voteTally){
     if(voteTally[k]>max){max=voteTally[k];winner=k;tie=false;}
     else if(voteTally[k]===max){tie=true;}
   }
-  let msg;
-  if(winner===null || winner==='skip' || tie){
-    msg='Ninguém foi ejetado.';
-  } else {
-    const ej=players[+winner];
-    ej.alive=false;
-    msg = (ej.isMe?'Você':ej.name)+' foi ejetado(a)... '+(ej.isImp?'era o IMPOSTOR! 🎉':'não era o impostor. 😬');
-    if(ej.isMe) flashDeath();
-  }
-  document.getElementById('voteMsg').textContent=msg;
-  // limpa evidências do round e deixa a suspeita antiga esfriar
-  for(const p of players){
-    p.witnessKiller=null; p.goReport=false; p.target=null; p.dwell=0; p.fleeT=0;
-    p.nav=null; p.navDest=null;
-    for(const k in p.suspicion) p.suspicion[k]*=0.4;
-  }
+  let ej=null;
+  if(winner!==null && winner!=='skip' && !tie){ ej=players[+winner]; ej.alive=false; if(ej.isMe) flashDeath(); }
+  document.getElementById('voteMsg').textContent=textoResultado(ej);
+  esqueceRodada();
   setTimeout(()=>{
     hide('voteScreen');
-    if(state!=='end'){ state='play'; paused=false; killCool=Math.max(killCool,2); }
+    if(state!=='end'){ state='play'; paused=false; }
     checkWin();
-  }, 2600);
+  }, 3200);
+}
+function esqueceRodada(){
+  for(const p of players){
+    p.witnessKiller=null; p.goReport=false; p.target=null; p.dwell=0; p.fleeT=0; p.fz=false;
+    p.nav=null; p.navDest=null; p.kc=Math.max(p.kc||0,8);
+    for(const k in p.suspicion) p.suspicion[k]*=0.3;
+  }
+}
+// corpo encontrado: cada bot desconfia de quem VIU por perto (e um tiquinho de quem achou)
+function desconfia(caller, body){
+  for(const p of players){ if(!p.alive||!p.bot) continue;
+    for(const q of players){ if(q===p||!q.alive) continue;
+      let s=rand(0,1.2);
+      if(body){ const a=p.alibi[q.id]; if(a&&gameTime-a.t<9&&dist(a,body)<170) s+=rand(1,4); if(q===caller) s+=rand(0,1.3); }
+      p.suspicion[q.id]=(p.suspicion[q.id]||0)+s;
+    }
+  }
 }
 
-// decide o voto de TODOS os bots usando evidência, álibi e consenso
+// decide o voto dos bots: {q: em quem (null = pula), c: 1 se tem certeza, viu: 1 se foi testemunha}
 function computeVotes(){
-  const aliveAll = players.filter(p=>p.alive);
-  const crewBots = aliveAll.filter(p=>!p.isMe && !p.isImp);
-  const impBots  = aliveAll.filter(p=>!p.isMe && p.isImp);
-  // suspeita efetiva de v sobre t (testemunha = certeza; álibi recente = confiança)
-  const eff=(v,t)=>{
-    if(v.witnessKiller===t.id) return 999;
-    let s=(v.suspicion[t.id]||0);
-    const a=v.alibi[t.id];
-    if(a && (gameTime-a.t)<5) s-=4;   // vi vivo há pouco, longe da confusão
-    return s;
-  };
-  // suspeito líder da tripulação (soma das suspeitas positivas)
-  const totals={};
-  for(const v of crewBots) for(const t of aliveAll){ if(t===v)continue;
-    totals[t.id]=(totals[t.id]||0)+Math.max(0,eff(v,t)); }
-  let lead=null,lmax=0;
-  for(const id in totals){ if(totals[id]>lmax){lmax=totals[id];lead=+id;} }
-  const votes={};
-  // tripulantes: confiante vota no suspeito; senão entra na manada; nunca pula
-  for(const v of crewBots){
-    const others=aliveAll.filter(t=>t!==v);
-    let best=null,bv=-1e9;
-    for(const t of others){ const s=eff(v,t); if(s>bv){bv=s;best=t;} }
-    let target=best;
-    if(bv<6 && lead!=null && lead!==v.id && players[lead]&&players[lead].alive) target=players[lead];
-    if(!target) target=pick(others);
-    votes[v.id]=target.id;
+  const vivos=players.filter(p=>p.alive), votes={};
+  for(const v of vivos){ if(!v.bot||v.isImp) continue;
+    const w=v.witnessKiller!==null&&vivos.find(t=>t.id===v.witnessKiller);
+    if(w){ votes[v.id]={q:w.id,c:1,viu:1}; continue; }
+    let best=null,bs=-1e9;
+    for(const t of vivos){ if(t===v) continue; const s=(v.suspicion[t.id]||0)-(v.confia[t.id]||0); if(s>bs){bs=s;best=t;} }
+    votes[v.id]={q: bs>1.4?best.id:null, c:0};   // sem pista, pula: nada de adivinhar
   }
-  // impostores: removem o maior acusador, ou embarcam na manada para se esconder
-  for(const v of impBots){
-    let acc=null,am=0;
-    for(const t of aliveAll){ if(t===v||t.isImp)continue;
-      const s=(t.suspicion[v.id]||0); if(s>am){am=s;acc=t;} }
-    if(am>=8 && acc) votes[v.id]=acc.id;
-    else if(lead!=null && lead!==v.id && players[lead]&&players[lead].alive) votes[v.id]=lead;
-    else { const crew=aliveAll.filter(t=>!t.isImp&&t!==v); votes[v.id]=crew.length?pick(crew).id:null; }
-  }
+  // uma testemunha convence quase todos (mas dá para virar o jogo acusando alguém)
+  const teste=Object.values(votes).filter(v=>v.viu);
+  for(const id in votes){ const v=votes[id]; if(v.viu||!teste.length) continue;
+    const t=pick(teste); if(t.q!==+id && Math.random()<.85) v.q=t.q; }
+  // impostor do computador: devolve a acusação ou disfarça
+  for(const v of vivos){ if(!v.bot||!v.isImp) continue;
+    const ac=Object.keys(votes).find(k=>votes[k].q===v.id), gente=vivos.filter(t=>!t.isImp);
+    const q=ac!==undefined?+ac:(Math.random()<.5&&gente.length?pick(gente).id:null);
+    votes[v.id]={q,c:1}; }
   return votes;
 }
 
@@ -712,8 +793,7 @@ function computeVotes(){
    ================================================================= */
 let currentSpot=null;
 function openTask(spot){
-  if(!me.alive) return;
-  currentSpot=spot; paused=true; state='task';
+  currentSpot=spot; paused=true; state='task'; me.fz=true;
   const title=document.getElementById('miniTitle');
   const hint=document.getElementById('miniHint');
   const area=document.getElementById('miniArea');
@@ -721,10 +801,10 @@ function openTask(spot){
   if(me.isImp){
     // impostor finge: barra falsa
     title.textContent='Tarefa (fingida)';
-    hint.textContent='Finja que está trabalhando para enganar a tripulação...';
+    hint.textContent='Quem vir você trabalhando vai confiar mais em você. Cuidado: o jogo continua lá fora!';
     const w=document.createElement('div'); w.className='holdBtn'; w.textContent='Segure';
     let t=0,down=false;
-    const tick=()=>{ if(down){t+=0.03; w.textContent=Math.min(100,(t*40)|0)+'%';
+    const tick=()=>{ if(state!=='task'||currentSpot!==spot)return; if(down){t+=0.03; w.textContent=Math.min(100,(t*40)|0)+'%';
       if(t>=2.5){ closeTask(false); return;} } requestAnimationFrame(tick); };
     w.onpointerdown=()=>down=true; w.onpointerup=()=>down=false; w.onpointerleave=()=>down=false;
     area.appendChild(w); tick();
@@ -735,10 +815,11 @@ function openTask(spot){
   else miniTap(title,hint,area);
 }
 function closeTask(completed){
-  paused=false; state='play';
+  if(state!=='task'){ hide('miniScreen'); return; }
+  paused=false; state='play'; me.fz=false;
   hide('miniScreen');
   if(completed && currentSpot && !me.isImp){
-    if(tasksDone<TASKS_TOTAL){ tasksDone++; updateTaskBar(); checkWin(); }
+    tarefaFeita(me);
   }
   currentSpot=null;
 }
@@ -818,7 +899,7 @@ function draw(){
   }
   // pontos de tarefa
   for(const s of TASK_SPOTS){
-    const near = me.alive && !me.isImp && dist(me,s)<USE_RANGE;
+    const near = !me.assiste && !me.isImp && dist(me,s)<USE_RANGE;
     ctx.beginPath(); ctx.arc(s.x,s.y,16,0,7);
     ctx.fillStyle = near? '#ffd23f' : 'rgba(255,210,63,.35)'; ctx.fill();
     ctx.font='16px Fredoka'; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -826,21 +907,25 @@ function draw(){
   }
   ctx.textBaseline='alphabetic';
   // corpos
-  for(const b of bodies) drawBody(b);
+  const fant=!me.alive, raio=me.isImp?VER_IMP:VER_TRIP;
+  const vejo=q=>fant||q===me||enxerga(me,q,raio);
+  for(const b of bodies) if(vejo(b)) drawBody(b);
   // personagens (vivos), ordenados por y
-  const order=players.filter(p=>p.alive).sort((a,b)=>a.y-b.y);
-  for(const p of order) drawChar(p);
-  // raio de matar do jogador impostor
+  const order=players.filter(p=>(p.alive||(fant&&(NET||p.isMe)))&&vejo(p)).sort((a,b)=>a.y-b.y);
+  for(const p of order){ ctx.globalAlpha=p.alive?1:.45; drawChar(p); }
+  ctx.globalAlpha=1;
   ctx.restore();
+  // escuro em volta: cada um só enxerga perto de si
+  if(!fant){ const ex=me.x-cam.x, ey=me.y-cam.y, g=ctx.createRadialGradient(ex,ey,raio*.62,ex,ey,raio);
+    g.addColorStop(0,'rgba(11,7,28,0)'); g.addColorStop(1,'rgba(11,7,28,.9)'); ctx.fillStyle=g; ctx.fillRect(0,0,SW,SH); }
 
   // vinheta de morte
   if(deathFlash>0){
     ctx.fillStyle=`rgba(255,40,70,${0.35*deathFlash})`; ctx.fillRect(0,0,SW,SH);
   }
   if(me && !me.alive && state!=='end'){
-    ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(0,0,SW,SH);
-    ctx.fillStyle='#fff'; ctx.font='700 26px Fredoka'; ctx.textAlign='center';
-    ctx.fillText('👻 Você virou fantasma — assista ao final', SW/2, 46);
+    ctx.fillStyle='#fff'; ctx.font='600 16px Fredoka'; ctx.textAlign='center';
+    ctx.fillText(me.assiste?'👀 Assistindo: você entra na próxima':'👻 Fantasma: ainda dá para fazer tarefas', SW/2, SH-28);
   }
 }
 
@@ -940,7 +1025,7 @@ function drawChar(p){
   drawCreature(ctx, p.x, y, 18, p.color, p.hat, p.faceLeft);
   // nome
   ctx.font='600 12px Fredoka'; ctx.textAlign='center';
-  ctx.fillStyle = p.isMe? '#ffd23f':'#fff';
+  ctx.fillStyle = (me.isImp&&p.isImp&&!p.isMe)?'#ff5b6e':p.isMe? '#ffd23f':'#fff';
   ctx.fillText(p.name, p.x, y-30);
 }
 function drawBody(b){
@@ -966,7 +1051,7 @@ function shade(hex,amt){
    Input
    ================================================================= */
 const keys={};
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;keys[e.key.toLowerCase()]=true;
   if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase()))e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 
@@ -1015,18 +1100,18 @@ const btnKill=document.getElementById('btnKill');
 const btnMeet=document.getElementById('btnMeet');
 
 btnAction.onclick=()=>{
-  if(state!=='play'||!me.alive) return;
+  if(state!=='play'||me.assiste) return;
   // reportar corpo perto?
-  for(const b of bodies){ if(dist(me,b)<REPORT_RANGE){ callMeeting(me,b); return; } }
+  if(me.alive) for(const b of bodies){ if(dist(me,b)<REPORT_RANGE){ callMeeting(me,b); return; } }
   // usar tarefa perto?
   let nearest=null,bd=USE_RANGE;
   for(const s of TASK_SPOTS){ const d=dist(me,s); if(d<bd){bd=d;nearest=s;} }
   if(nearest){ show('miniScreen'); openTask(nearest); }
 };
 btnKill.onclick=()=>{
-  if(state!=='play'||!me.alive||!me.isImp||killCool>0) return;
+  if(state!=='play'||!me.alive||!me.isImp||me.kc>0) return;
   let victim=null,bd=KILL_RANGE;
-  for(const q of players){ if(q!==me&&q.alive){ const d=dist(me,q); if(d<bd){bd=d;victim=q;} } }
+  for(const q of players){ if(q!==me&&q.alive&&!q.isImp){ const d=dist(me,q); if(d<bd){bd=d;victim=q;} } }
   if(victim){ doKill(me,victim); }
 };
 btnMeet.onclick=()=>{
@@ -1036,7 +1121,9 @@ btnMeet.onclick=()=>{
 };
 // teclas de atalho
 addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT') return;
   const k=e.key.toLowerCase();
+  if(e.repeat) return;
   if(k==='e') btnAction.onclick();
   if(k===' '||k==='q') btnKill.onclick();
   if(k==='r') btnMeet.onclick();
@@ -1047,13 +1134,13 @@ function updateButtons(){
   // matar
   btnKill.style.display = (me.isImp) ? 'flex':'none';
   if(me.isImp){
-    btnKill.disabled = !(me.alive && killCool<=0 && nearVictim());
-    btnKill.textContent = killCool>0 ? Math.ceil(killCool)+'s' : 'Matar';
+    btnKill.disabled = !(me.alive && me.kc<=0 && nearVictim());
+    btnKill.textContent = me.kc>0 ? Math.ceil(me.kc)+'s' : 'Matar';
   }
   // ação (usar/reportar)
   let label='Usar', enable=false;
-  if(me.alive){
-    for(const b of bodies){ if(dist(me,b)<REPORT_RANGE){ label='📢 Reportar'; enable=true; } }
+  if(!me.assiste){
+    if(me.alive) for(const b of bodies){ if(dist(me,b)<REPORT_RANGE){ label='📢 Reportar'; enable=true; } }
     if(!enable){ for(const s of TASK_SPOTS){ if(dist(me,s)<USE_RANGE){ enable=true; if(me.isImp)label='Fingir'; } } }
   }
   btnAction.textContent=label; btnAction.disabled=!enable;
@@ -1062,7 +1149,7 @@ function updateButtons(){
   btnMeet.disabled=!canMeet;
   btnMeet.textContent = meetCool>0 ? '📢 '+Math.ceil(meetCool)+'s' : '📢 Reunião';
 }
-function nearVictim(){ for(const q of players){ if(q!==me&&q.alive&&dist(me,q)<KILL_RANGE)return true;} return false; }
+function nearVictim(){ for(const q of players){ if(q!==me&&q.alive&&!q.isImp&&dist(me,q)<KILL_RANGE)return true;} return false; }
 
 function updateTaskBar(){
   const pct=Math.round(tasksDone/TASKS_TOTAL*100);
@@ -1076,20 +1163,21 @@ function updateTaskBar(){
 function loop(ts){
   const dt=Math.min(0.05,(ts-last)/1000)||0; last=ts;
   if(running){
-    if(state==='play' && !paused){
+    if(NET) NET.passo(dt);
+    else if((state==='play' && !paused) || (state==='task' && me.isImp)){
       gameTime += dt;
-      if(killCool>0)killCool-=dt;
+      for(const p of players) if(p.kc>0) p.kc-=dt;
       if(meetCool>0)meetCool-=dt;
-      moveInput(dt);
-      updateAwareness();
+      if(state==='play') moveInput(dt);
+      updateAwareness(dt);
       for(const p of players){
+        if(state==='meeting'||state==='end') break;
         if(!p.alive||p.isMe) continue;
         if(p.isImp) botImpThink(p,dt); else botCrewThink(p,dt);
       }
     }
     if(deathFlash>0) deathFlash-=dt;
-    updateButtons();
-    draw();
+    if(me){ updateButtons(); draw(); }
   }
   requestAnimationFrame(loop);
 }
@@ -1105,7 +1193,8 @@ function showRole(){
   const big=document.getElementById('roleBig'), desc=document.getElementById('roleDesc');
   if(me.isImp){
     big.textContent='🔴 IMPOSTOR'; big.style.color='var(--imp)';
-    desc.textContent='Elimine a tripulação sem ser descoberto. Finja tarefas e ataque quando ninguém estiver olhando.';
+    desc.textContent='Parede tampa a visão: ataque longe dos outros e saia de perto. Finja tarefas para confiarem em você e, na reunião, acuse alguém!';
+    const par=players.filter(p=>p.isImp&&!p.isMe); if(par.length) desc.textContent+=' Seu parceiro é '+par.map(p=>p.name).join(', ')+'.';
     document.getElementById('rolepill').textContent='🔴 Você é o IMPOSTOR';
   }else{
     big.textContent='🟢 TRIPULANTE'; big.style.color='var(--crew)';
@@ -1152,9 +1241,9 @@ function buildCreator(){
 buildCreator();
 
 document.getElementById('playBtn').onclick=()=>{ hide('startScreen'); running=true; newGame(); };
-document.getElementById('roleGo').onclick=()=>{ hide('roleScreen'); state='play'; paused=false; updateTaskBar(); last=performance.now(); };
+document.getElementById('roleGo').onclick=()=>{ hide('roleScreen'); if(NET) return; state='play'; paused=false; updateTaskBar(); last=performance.now(); };
 document.getElementById('miniClose').onclick=()=>closeTask(false);
-document.getElementById('skipVote').onclick=()=>{ if(me.alive)myVote=null; markPicked(); };
+document.getElementById('skipVote').onclick=()=>votar(null);
 
 function endGame(side,reason){
   state='end'; paused=true; clearInterval(voteTimer);
@@ -1167,11 +1256,14 @@ function endGame(side,reason){
     tt.textContent='Impostor venceu! 🔴';
     sub.textContent='Não sobraram tripulantes suficientes.';
   }
-  icon.textContent = win ? '🎉' : '💀';
-  tt.textContent += win ? ' Você ganhou!' : ' Você perdeu.';
+  if(NET){ const im=players.filter(p=>p.isImp).map(p=>p.name); sub.textContent+=(im.length>1?' Impostores: ':' Impostor: ')+im.join(' e ')+'.'; }
+  icon.textContent = me.assiste ? '👀' : win ? '🎉' : '💀';
+  if(!me.assiste) tt.textContent += win ? ' Você ganhou!' : ' Você perdeu.';
   show('endScreen');
 }
-document.getElementById('againBtn').onclick=()=>{ hide('endScreen'); newGame(); };
+document.getElementById('againBtn').onclick=()=>{ hide('endScreen'); if(NET) NET.saguao(); else newGame(); };
+document.getElementById('menuBtn').onclick=()=>{ hide('endScreen'); if(NET) NET.sair(); else { running=false; me=null; state='menu'; show('startScreen'); } };
 </script>
+<script src="impostor-rede.js"></script>
 </body>
 </html>

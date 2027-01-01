@@ -135,10 +135,9 @@
     border-radius:14px;padding:5px 2px 4px;font-family:inherit;
     transition:transform .08s;
   }
-  .opAnimal .em{font-size:26px;line-height:1;}
-  .opAnimal.larga{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px;}
+  .opAnimal .em{font-size:26px;line-height:1;white-space:nowrap;}
+  .opAnimal.larga{grid-column:span 2;}
   .opAnimal .nm{font-size:10px;font-weight:700;color:#7a5a2a;}
-  .opAnimal.larga .nm{font-size:14px;}
   .opAnimal:active{transform:scale(.92);}
   .opAnimal.sel{border-color:#5FB23E;background:#fff;box-shadow:0 4px 0 #cfe8bf;}
   .opAnimal:focus-visible{outline:3px solid #2c5e1a;outline-offset:2px;}
@@ -302,8 +301,10 @@
     sapo:    {nome:'Sapo',   emoji:'🐸', cor:'#86C44B', corE:'#5E9A2E', orelha:'none',     rabo:'none',    focinho:'sapo',     marca:'none', olhosAlto:true},
     galinha: {nome:'Galinha',emoji:'🐔', cor:'#FFFDF6', corE:'#D9B98A', orelha:'galinha',  rabo:'galinha', focinho:'galinha',  marca:'none', corPe:'#FFB02E', corPeE:'#DB8A12', nomeTime:'A Galinha'},
     rato:    {nome:'Rato',   emoji:'🐭', cor:'#A9A6B2', corE:'#7C7888', orelha:'rato',     rabo:'rato',    focinho:'rato',     marca:'none', corPe:'#F7A9B8', corPeE:'#D67F92'},
+    pug:     {nome:'Pug',    emoji:'🐕', cor:'#E8C690', corE:'#B98F55', orelha:'pug',      rabo:'pug',     focinho:'pug',      marca:'none'},
     // Time misto: elenco = [atacante, meia, goleiro]
-    galinharato:{nome:'Galinha e Rato', emoji:'🐔🐭', elenco:['galinha','rato','rato'], nomeTime:'O time da Galinha e do Rato'},
+    galinharato:{nome:'Galinha e Rato', emoji:'🐔🐭', elenco:['galinha','rato','rato'], nomeTime:'O time da Galinha e do Rato', larga:true},
+    ratopug: {nome:'Rato e Pug', emoji:'🐭🐕', elenco:['rato','pug','pug'], nomeTime:'O time do Rato e do Pug'},
   };
   const porEscudo = (elId, id) => {
     const el=document.getElementById(elId);
@@ -906,6 +907,14 @@
         }
         break;
       }
+      case 'pug':{ // rabinho enroladinho
+        ctx.strokeStyle=corE; ctx.lineWidth=r*0.34;
+        for(let k=0;k<2;k++){
+          ctx.beginPath(); ctx.arc(x+r*0.92,topo+r*0.2,r*0.2,Math.PI*0.75,Math.PI*2.35); ctx.stroke();
+          ctx.strokeStyle=cor; ctx.lineWidth=r*0.18;
+        }
+        break;
+      }
       case 'pompom':{
         ctx.fillStyle='#fff'; ctx.strokeStyle=corE; ctx.lineWidth=1.5;
         ctx.beginPath(); ctx.arc(x+r*0.85,topo+r*0.5,r*0.28,0,Math.PI*2); ctx.fill(); ctx.stroke();
@@ -1125,6 +1134,50 @@
       ctx.strokeStyle='#7a4a2a'; ctx.lineWidth=1.4; ctx.lineCap='round';
       ctx.beginPath(); ctx.arc(hx,hy+hr*0.44,hr*0.14,0.1*Math.PI,0.9*Math.PI); ctx.stroke();
       ctx.lineCap='butt';
+      return;
+    }
+
+    if(f==='pug'){
+      // orelhinhas pretas dobradas
+      ctx.fillStyle='#4A3A30'; ctx.strokeStyle='#33271F'; ctx.lineWidth=1.5; ctx.lineJoin='round';
+      for(const s of [-1,1]){
+        ctx.beginPath();
+        ctx.moveTo(hx+s*hr*0.38,hy-hr*0.96);
+        ctx.quadraticCurveTo(hx+s*hr*1.0,hy-hr*1.0, hx+s*hr*1.08,hy-hr*0.2);
+        ctx.quadraticCurveTo(hx+s*hr*0.72,hy-hr*0.3, hx+s*hr*0.38,hy-hr*0.96);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      // ruguinhas da testa
+      ctx.strokeStyle=a.corE; ctx.lineWidth=1.4; ctx.lineCap='round';
+      for(const [yy,w] of [[-0.62,0.2],[-0.44,0.14]]){
+        ctx.beginPath(); ctx.moveTo(hx-hr*w,hy+hr*yy); ctx.quadraticCurveTo(hx,hy+hr*(yy+0.1), hx+hr*w,hy+hr*yy); ctx.stroke();
+      }
+      ctx.lineCap='butt';
+      // máscara escura do focinho
+      ctx.fillStyle='#5E4A3C';
+      ctx.beginPath(); ctx.ellipse(hx,hy+hr*0.4,hr*0.5,hr*0.4,0,0,Math.PI*2); ctx.fill();
+      // olhões
+      for(const s of [-1,1]){
+        const ex=hx+s*hr*0.42, ey=hy-hr*0.06;
+        if(fechado){
+          ctx.strokeStyle='#2a2018'; ctx.lineWidth=2.2;
+          ctx.beginPath(); ctx.arc(ex,ey,hr*0.2,1.15*Math.PI,1.85*Math.PI); ctx.stroke();
+        } else {
+          ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(ex,ey,hr*0.25,0,Math.PI*2); ctx.fill();
+          ctx.fillStyle='#2a2018'; ctx.beginPath(); ctx.arc(ex,ey+hr*0.01,hr*0.19,0,Math.PI*2); ctx.fill();
+          ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(ex+hr*0.06,ey-hr*0.07,hr*0.07,0,Math.PI*2); ctx.fill();
+        }
+      }
+      // linguinha, nariz e boca
+      ctx.fillStyle='#FF8FA3'; ctx.strokeStyle='#D9667E'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.ellipse(hx,hy+hr*0.62,hr*0.12,hr*0.18,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle='#241A14'; ctx.lineWidth=1.6;
+      ctx.beginPath();
+      ctx.arc(hx-hr*0.16,hy+hr*0.42,hr*0.16,0,Math.PI*0.9);
+      ctx.moveTo(hx+hr*0.32,hy+hr*0.42); ctx.arc(hx+hr*0.16,hy+hr*0.42,hr*0.16,0,Math.PI);
+      ctx.stroke();
+      ctx.fillStyle='#1d1410'; ctx.beginPath(); ctx.ellipse(hx,hy+hr*0.24,hr*0.15,hr*0.1,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(hx-hr*0.05,hy+hr*0.21,hr*0.035,0,Math.PI*2); ctx.fill();
       return;
     }
 
@@ -1421,7 +1474,7 @@
     for(const id of IDS_ANIMAIS){
       const a=ANIMAIS[id];
       const b=document.createElement('button');
-      b.className='opAnimal'+(a.elenco?' larga':'')+(id===meuAnimal?' sel':'');
+      b.className='opAnimal'+(a.larga?' larga':'')+(id===meuAnimal?' sel':'');
       b.innerHTML='<span class="em">'+a.emoji+'</span><span class="nm">'+a.nome+'</span>';
       b.addEventListener('click', ()=>escolherAnimal(id));
       g.appendChild(b);

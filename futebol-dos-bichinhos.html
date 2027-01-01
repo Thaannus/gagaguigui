@@ -83,7 +83,7 @@
     border-radius:18px;
     overflow-y:auto;
   }
-  .tela.escondida{display:none;}
+  .escondida{display:none !important;}
   .escolha-titulo{font-size:16px;font-weight:800;color:#8a6a3a;margin-top:-2px;}
   .modoSel{display:flex;gap:8px;}
   .opModo{
@@ -1318,7 +1318,9 @@
     ctx.textAlign='center'; ctx.textBaseline='middle';
     const s=1+Math.sin(performance.now()/120)*0.06;
     ctx.translate(W/2,H/2); ctx.scale(s,s);
-    ctx.font='800 46px Baloo 2, Comic Sans MS, sans-serif';
+    ctx.font='800 46px "Baloo 2", "Comic Sans MS", sans-serif';
+    const larg=ctx.measureText(golTexto).width, maxL=W-50;   // sempre cabe no campo
+    if(larg>maxL) ctx.scale(maxL/larg, maxL/larg);
     ctx.lineWidth=8; ctx.strokeStyle='#fff'; ctx.strokeText(golTexto,0,0);
     ctx.fillStyle='#FF7A3D'; ctx.fillText(golTexto,0,0);
     ctx.restore();

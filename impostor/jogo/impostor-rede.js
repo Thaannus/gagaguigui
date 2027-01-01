@@ -105,7 +105,7 @@ function reuniao(r){
 /* ---------- sala de espera ---------- */
 function saguao(r){
   const l=$('naveLista'), ch=r.j.map(j=>j.id+j.nome+j.cor).join();
-  if(l.dataset.ch!==ch){ l.dataset.ch=ch; l.textContent=''; r.j.forEach(j=>{ const d=document.createElement('div'),i=document.createElement('canvas'); d.className='tripul'; i.width=i.height=88; drawCreature(i.getContext('2d'),44,54,24,j.cor,j.hat,false); d.appendChild(i); d.appendChild(document.createTextNode(j.nome+(j.id===id?' (você)':''))); l.appendChild(d); }); }
+  if(l.dataset.ch!==ch){ l.dataset.ch=ch; l.textContent=''; r.j.forEach(j=>{ const d=document.createElement('div'),i=document.createElement('canvas'); d.className='tripul'; i.width=i.height=88; drawCreature(i.getContext('2d'),44,54,FANTASIA[j.hat]&&FANTASIA[j.hat].tam>1?19:24,j.cor,j.hat,false); d.appendChild(i); d.appendChild(document.createTextNode(j.nome+(j.id===id?' (você)':''))); l.appendChild(d); }); }
   const n=r.j.length, t=$('naveTxt'), b=$('naveGo');
   b.disabled=r.fase!=='espera';
   if(r.fase==='contando') t.textContent='Decolando em '+Math.ceil(r.resta)+'...';

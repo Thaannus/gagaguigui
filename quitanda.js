@@ -24,7 +24,7 @@ function corpo(c,ch,p){
   var im=imagem(ch),t=DA[ch]?DA[ch].t:1;
   if(!im){c.fillStyle='rgba(74,59,92,.25)';c.beginPath();c.arc(0,-130,60,0,7);c.fill();return 200;}
   var e=t*Math.min(375/im.naturalHeight,400/im.naturalWidth),w=im.naturalWidth*e,h=im.naturalHeight*e;
-  c.save();if(p.leg){c.rotate(p.leg*.07);}c.translate(0,-Math.abs(p.leg)*12);if(p.fala)c.scale(1,1+Math.sin(p.t*18)*.018);if(p.r)Fantasias.pinta(c,p.r,ch,w,h,p.t,0);c.drawImage(im,-w/2,-h,w,h);if(p.r)Fantasias.pinta(c,p.r,ch,w,h,p.t,1);c.restore();return p.r&&p.r[0]!=='h'?h*1.1:h;
+  c.save();if(p.leg){c.rotate(p.leg*.07);}c.translate(0,-Math.abs(p.leg)*12);if(p.fala)c.scale(1,1+Math.sin(p.t*18)*.018);if(!p.r||!Fantasias.inteira(c,p.r,ch,im,w,h)){if(p.r)Fantasias.pinta(c,p.r,ch,w,h,p.t,0);c.drawImage(im,-w/2,-h,w,h);if(p.r)Fantasias.pinta(c,p.r,ch,w,h,p.t,1);}c.restore();return p.r&&p.r[0]!=='h'?h*1.1:h;
 }
 function prof(y){return .78*(.82+(y-610)/250*.3);}
 
@@ -36,7 +36,7 @@ function meus(){return Object.keys(S.a).filter(meu);}
 function poeAtor(ch,nome,src,rp){
   var id=novoId(),n=meus().length,x=560+Math.random()*480,y=720+Math.random()*100;
   if(src&&!imgs[ch])carrega(ch,src);
-  S.a[id]={c:ch,n:nome||'',x:x,y:y,s:1,f:1,dx:x,dy:y,v:0,src:src,nasce:agora,r:rp===undefined?nova(ch):rp};sel=id;
+  S.a[id]={c:ch,n:nome||'',x:x,y:y,s:1,f:1,dx:x,dy:y,v:0,src:src,nasce:agora,r:rp||''};sel=id;
   op({k:'a+',i:id,c:ch,n:nome||'',x:x,y:y,s:1,f:1,r:S.a[id].r});return id;
 }
 function muda(id,o){var a=S.a[id];if(!a)return;Object.assign(a,o);o.k='a';o.i=id;op(o);}
@@ -149,7 +149,7 @@ function teclado(dt){var a=S.a[sel];if(!a||arr)return;var x=(tec.ArrowRight||tec
   a.x=Math.max(30,Math.min(1570,a.dx+x*22));a.y=Math.max(615,Math.min(865,a.dy+y*16));if(agora-tE>.2){tE=agora;}op({k:'a',i:sel,x:a.x,y:a.y});}
 
 /* ---------- folhas de botões ---------- */
-function fecha(){$('folha').hidden=true;if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();}
+function fecha(){$('folha').hidden=true;$('folha').style.zIndex='';if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();}
 $('fX').onclick=fecha;
 function abre(t){$('fT').textContent=t;$('fC').textContent='';$('folha').hidden=false;$('folha').scrollTop=0;return $('fC');}
 function el(t,cl,tx,pai,fn){var e=document.createElement(t);if(cl)e.className=cl;if(tx)e.textContent=tx;if(pai)pai.appendChild(e);if(fn)e.onclick=fn;return e;}
@@ -175,7 +175,7 @@ $('bMais').onclick=function(){var f=abre('Seus personagens'),l=meus();var d=el('
   if(rede)el('p','','Na sala: '+Object.keys(S.j).map(function(k){return S.j[k];}).join(', '),f);};
 function max(){return rede?4:8;}
 $('bCena').onclick=function(){var f=el('div','gr rot','',abre('Para onde a turma vai?'));Object.keys(Cenas.lista).forEach(function(k){var q=Cenas.lista[k],b=el('button','',q.i,f,function(){S.cena=k;cenT=agora;op({k:'cena',c:k});fecha();rotulo();som('danca');});el('span','',q.n,b);});};
-function rotulo(){$('bCena').textContent=Cenas.lista[S.cena].i+(innerWidth>(seg?480:360)?' Lugar':'');}
+function rotulo(){$('bFan').textContent=innerWidth>560?'🎭 Fantasia':'🎭';$('bCena').textContent=Cenas.lista[S.cena].i+(innerWidth>(seg?480:360)?' Lugar':'');}
 $('bFoto').onclick=function(){var k=document.createElement('canvas');k.width=1600;k.height=900;var s=sel,v=cam.k;cam.k=.6;desenha(k.getContext('2d'),1,0,0,1600,900,true);cam.k=v;som('pop');
   k.toBlob(function(b){var f=new File([b],'historinha-quitanda.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){navigator.share({files:[f]}).catch(function(){});return;}
     var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();avisa('Foto guardada!');});};
@@ -184,14 +184,14 @@ $('bFoto').onclick=function(){var k=document.createElement('canvas');k.width=160
 var seg='',SEG={'0eeed01dadad1bed78c595907eb5b481045923fcd0b0f89d89117140143d35a1':'g','c723012b245e8ac57ac67e62506f445fa01788c914977b6be6dd7fd6510e0cd3':'r','dd292758a87077a23e780e5d7741969db90fad34ddfa86559f02346c2214596f':'h'};
 function segredo(n){seg='';try{n=n.trim().toLowerCase().replace(/[áàã]/g,'a').replace(/[éê]/g,'e').replace(/ó/g,'o');
   crypto.subtle.digest('SHA-256',new TextEncoder().encode('fora:'+n)).then(function(b){seg=SEG[[].map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2);}).join('')]||'';$('bFan').hidden=!seg;if(emJogo)rotulo();});}catch(e){}$('bFan').hidden=true;}
-function nova(ch){if(seg!=='h')return seg;var l=Object.keys(Fantasias.herois),u={};Object.keys(S.a).forEach(function(i){u[S.a[i].r]=1;});var v=l.filter(function(k){return!u[k];});return(v.length?v:l)[0];}
-function veste(x){if(!S.a[sel])return;muda(sel,{r:x});S.a[sel].nasce=agora;som('danca');}
-$('bFan').onclick=function(){if(!precisa())return;var a=S.a[sel];if(seg!=='h'){veste(a.r?'':seg);return;}
-  var d=el('div','turma','',abre('Qual super-herói?'));Object.keys(Fantasias.herois).concat(['']).forEach(function(k){var w=el('div','p','',d),b=el('button','','',w,function(){veste(k);fecha();});retrato(a.c,b,null,k);el('span','',k?Fantasias.nome(k):'Sem fantasia',b);});};
+/* mostra o personagem com e sem fantasia e deixa escolher */
+function provador(ch,fn){var l=seg==='h'?Object.keys(Fantasias.herois):[seg],f=abre(seg==='h'?'Quer uma fantasia de super-herói?':'Quer usar a fantasia?'),d=el('div','turma','',f);
+  [''].concat(l).forEach(function(k){var w=el('div','p','',d),b=el('button','','',w,function(){$('folha').style.zIndex='';fecha();fn(k);});retrato(ch,b,null,k);el('span','',k?(seg==='h'?'':'Fantasia de ')+Fantasias.nome(k):'Sem fantasia',b);});}
+$('bFan').onclick=function(){if(!precisa())return;provador(S.a[sel].c,function(k){if(!S.a[sel])return;muda(sel,{r:k});S.a[sel].nasce=agora;som('danca');});};
 
 /* ---------- escolher personagem ---------- */
 function retrato(ch,pai,src,rp){if(src){var i=el('img','','',pai);i.src=src;i.alt='';return;}var k=el('canvas','','',pai);k.width=230;k.height=250;var c=k.getContext('2d');
-  (function pinta(){var im=imgs[ch];if(im&&!im.complete){setTimeout(pinta,120);return;}c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,230,250);c.translate(115,244);c.scale(rp?.46:.57,rp?.46:.57);corpo(c,ch,{t:0,leg:0,r:rp});})();}
+  (function pinta(){var im=imgs[ch];if(im&&!im.complete){setTimeout(pinta,120);return;}c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,230,250);c.translate(115,244);var z=rp?.47:.57;c.scale(z,z);corpo(c,ch,{t:0,leg:0,r:rp});})();}
 function usados(){var u={};Object.keys(S.a).forEach(function(i){u[S.a[i].c]=1;});return u;}
 function escolher(){
   var u=usados(),t=$('turma');t.textContent='';fecha();
@@ -201,7 +201,8 @@ function escolher(){
 function meusDes(){var l=le('quitanda_meus',[]),m=$('meus');m.textContent='';$('meusB').hidden=!l.length;
   l.forEach(function(q,i){var w=el('div','p','',m),b=el('button','','',w,function(){usaDes(q.d,q.n);});retrato(null,b,q.d);el('span','',q.n,b);
     var x=el('button','del','✕',w,function(){if(x.dataset.s){l.splice(i,1);guarda('quitanda_meus',l);meusDes();}else{x.dataset.s=1;x.textContent='?';avisa('Toque de novo para apagar o desenho.');}});x.setAttribute('aria-label','Apagar '+q.n);});}
-function entraCom(ch,nome,src){if(meus().length>=max()){avisa('Já tem '+max()+' personagens seus na história!');return;}poeAtor(ch,nome,src);$('escolha').hidden=true;$('inicio').hidden=true;emJogo=true;tam();cam.x=S.a[sel].x;rotulo();som('danca');}
+function entraCom(ch,nome,src){if(seg&&meus().length<max()){provador(ch,function(k){entra(ch,nome,src,k);});$('folha').style.zIndex=12;}else entra(ch,nome,src,'');}
+function entra(ch,nome,src,rp){if(meus().length>=max()){avisa('Já tem '+max()+' personagens seus na história!');return;}if(src&&!imgs[ch])carrega(ch,src);poeAtor(ch,nome,src,rp);$('escolha').hidden=true;$('inicio').hidden=true;emJogo=true;tam();cam.x=S.a[sel].x;rotulo();som('danca');}
 function usaDes(d,n){sobe(d).then(function(ch){entraCom(ch,n,d);}).catch(falhou);}
 function falhou(){avisa('Não consegui enviar o desenho. Tente de novo.');}
 $('eDes').onclick=function(){Folha.abre(false,function(u){

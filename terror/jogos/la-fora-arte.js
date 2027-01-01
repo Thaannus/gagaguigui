@@ -42,6 +42,20 @@ function sapo(d){d=d||{};var g=grupo(),p=g.p={},C=CORES[d.cor||0],es=new THREE.C
   var oc=d.ocu||0;if(oc===1)[-1,1].forEach(function(s){anel(h,'#c0392b',.13,.02,s*.21,.26,.24);});if(oc===2){[-1,1].forEach(function(s){esf(h,'#101018',.14,.11,.03,s*.21,.26,.25,90);});var br=cil(h,'#101018',.018,.2,0,.28,.26);br.rotation.z=Math.PI/2;}if(oc===3){var q=anel(c,'#ff8a3d',.31,.085,0,.68,.06);q.rotation.x=1.5;esf(c,'#ff8a3d',.09,.2,.05,.16,.52,.37);}if(oc===4){var q2=esf(c,'#d8332f',.36,.44,.05,0,.44,-.42);q2.rotation.x=.25;}
   ['pe','pd'].forEach(function(n,i){var s=i?1:-1,q=p[n]=grupo(g,s*.3,.3,-.08);esf(q,C,.17,.2,.26,s*.05,-.02,0);esf(q,es,.13,.04,.2,s*.09,-.26,.18);});g.t=t;g.alt=d.chap?1.75:1.45;return g;}
 
+/* pug: de quatro patas, máscara preta, ruguinhas e rabo enrolado */
+function pug(){var g=grupo(),p=g.p={},C='#e3bd88',K='#2b2224',R='#b98d5c';var c=p.corpo=grupo(g);
+  esf(c,C,.36,.34,.5,0,.56,-.08);esf(c,'#f3dcb4',.27,.29,.22,0,.52,.27);
+  p.rabo=grupo(c,0,.82,-.5);tubo(p.rabo,C,.065,[[0,-.08,.06],[0,.1,-.06],[.02,.24,.02],[.05,.17,.12],[.08,.06,.05],[.1,.1,-.02]]);
+  var k=anel(c,'#e0407f',.27,.05,0,.74,.3);k.rotation.x=1.15;esf(c,'#ffd23f',.07,.07,.05,0,.56,.53,90);
+  var h=p.cab=grupo(c,0,1,.36);esf(h,C,.37,.33,.32,0,0,0);esf(h,K,.235,.18,.17,0,-.1,.23);
+  [-1,1].forEach(function(s){esf(h,K,.12,.12,.07,s*.17,.05,.25);olho(h,s*.17,.06,.28,.1);
+    var e=grupo(h,s*.27,.24,.02);e.rotation.z=s*.5;esf(e,K,.12,.19,.07,s*.05,-.08,.05);
+    esf(h,K,.1,.085,.08,s*.075,-.14,.35);});
+  tubo(h,R,.016,[[-.13,.2,.245],[0,.165,.3],[.13,.2,.245]]);tubo(h,R,.016,[[-.1,.255,.2],[0,.225,.265],[.1,.255,.2]]);
+  esf(h,'#0c090b',.065,.045,.05,0,-.04,.41,90);p.ling=esf(h,'#ff7f9c',.055,.1,.025,0,-.25,.38);
+  [['ae',-.19,.24],['ad',.19,.24],['pe',-.2,-.36],['pd',.2,-.36]].forEach(function(q){var l=p[q[0]]=grupo(g,q[1],.38,q[2]);esf(l,C,.105,.2,.115,0,-.13,0);esf(l,K,.1,.06,.13,0,-.32,.04);});
+  g.alt=1.5;return g;}
+
 /* ---- O COMPRIDO: rosto claro, corpo que some no escuro ---- */
 function comprido(){
   var g=grupo(),p=g.p={},E='#1a151b',F='#cdc3b0',i;var q=p.quadril=grupo(g,0,1.75,0);esf(q,E,.24,.2,.18,0,0,0,50);
@@ -67,5 +81,5 @@ function fofo(){var g=grupo(),p=g.p={},c=p.corpo=grupo(g),C='#b48cf2';esf(c,C,.9
 
 function placa(tx,cor,fundo,larg){var c=document.createElement('canvas');c.width=512;c.height=112;var x=c.getContext('2d');x.font='700 58px "Baloo 2",Fredoka,Arial';x.textAlign='center';x.textBaseline='middle';if(fundo){var w=Math.min(500,x.measureText(tx).width+50);x.fillStyle=fundo;x.beginPath();x.moveTo(256-w/2+28,10);x.arcTo(256+w/2,10,256+w/2,102,28);x.arcTo(256+w/2,102,256-w/2,102,28);x.arcTo(256-w/2,102,256-w/2,10,28);x.arcTo(256-w/2,10,256+w/2,10,28);x.fill();}else{x.lineWidth=12;x.lineJoin='round';x.strokeStyle='rgba(10,6,16,.9)';x.strokeText(tx,256,60,490);}x.fillStyle=cor||'#fff';x.fillText(tx,256,60,490);
   var s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:!!fundo,fog:false,transparent:true}));s.scale.set(larg||2,(larg||2)*112/512,1);return s;}
-window.Arte={mat:mat,luz:luz,esf:esf,cil:cil,cone:cone,tubo:tubo,anel:anel,grupo:grupo,peca:peca,GE:GE,GC:GC,GK:GK,galinha:galinha,rato:rato,sapo:sapo,CORES:CORES,NCH:NCH,NOC:NOC,comprido:comprido,fofo:fofo,placa:placa};
+window.Arte={mat:mat,luz:luz,esf:esf,cil:cil,cone:cone,tubo:tubo,anel:anel,grupo:grupo,peca:peca,GE:GE,GC:GC,GK:GK,galinha:galinha,rato:rato,sapo:sapo,pug:pug,CORES:CORES,NCH:NCH,NOC:NOC,comprido:comprido,fofo:fofo,placa:placa};
 })();

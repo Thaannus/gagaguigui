@@ -27,12 +27,13 @@ function mexe($n, $fn){
   flock($fp, LOCK_UN); fclose($fp);
   return $r;
 }
-/* papel pelo apelido: 1 galinha, 2 rato, 3 sapo */
+/* papel pelo apelido: 1 galinha, 2 rato, 3 sapo, 4 pug (joga igual ao sapo) */
 function apelido($n){ return hash('sha256', 'fora:' . strtr(mb_strtolower(trim($n)), ['á'=>'a','à'=>'a','ã'=>'a','é'=>'e','ê'=>'e','ó'=>'o'])); }
 const NG = '0eeed01dadad1bed78c595907eb5b481045923fcd0b0f89d89117140143d35a1';
 const NR = 'c723012b245e8ac57ac67e62506f445fa01788c914977b6be6dd7fd6510e0cd3';
 const NX = 'dd292758a87077a23e780e5d7741969db90fad34ddfa86559f02346c2214596f';
-function papel($n){ $a = apelido($n); return $a === NG ? 1 : ($a === NR || $a === NX ? 2 : 3); }
+const NP = 'd4135fa3647fe990f236a4823811761f4d1cbc81cdec57e41937b8a640ed3c47';
+function papel($n){ $a = apelido($n); if ($a === NP) return 4; return $a === NG ? 1 : ($a === NR || $a === NX ? 2 : 3); }
 
 $acao = campo('acao');
 if ($acao === 'ping') out(['ok' => true]);

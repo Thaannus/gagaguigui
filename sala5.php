@@ -52,13 +52,18 @@ function apelido($n){ return hash('sha256', 'fora:' . strtr(mb_strtolower(trim($
 const NG = '0eeed01dadad1bed78c595907eb5b481045923fcd0b0f89d89117140143d35a1';
 const NR = 'c723012b245e8ac57ac67e62506f445fa01788c914977b6be6dd7fd6510e0cd3';
 const NX = 'dd292758a87077a23e780e5d7741969db90fad34ddfa86559f02346c2214596f';
+const NP = 'd4135fa3647fe990f236a4823811761f4d1cbc81cdec57e41937b8a640ed3c47';
+function ehPug($j){ return apelido($j['nome']) === NP; }
+/* o pug é ajudante: faz o trabalho que escolher (sem escolher, o do sapo) e não tira o lugar de ninguém */
 function papeis($s){
+  $pug = array_filter($s['j'], 'ehPug'); $s['j'] = array_diff_key($s['j'], $pug);
   $p = []; $g = null; $r = null; $n = count($s['j']);
   $ap = array_map(fn($j) => apelido($j['nome']), $s['j']); $q = array_map(fn($j) => intdiv($j['char'], 1000), $s['j']);
   foreach ($ap as $k => $a) { if ($a === NG && $g === null) $g = $k; elseif ($a === NR && $r === null) $r = $k; }
   foreach ($q as $k => $v) { if ($k === $g || $k === $r) continue; if ($v === 1 && $g === null) $g = $k; elseif ($v === 2 && $r === null) $r = $k; }
   foreach ([[3, 0, 1, 2], [0, 1, 2, 3]] as $_) foreach ($q as $k => $v) { if ($k === $g || $k === $r) continue; if ($g === null) $g = $k; elseif ($r === null) $r = $k; }
   foreach ($q as $k => $v) $p[$k] = $k === $g ? 1 : ($k === $r ? 2 : ($n >= 3 && $v === 2 && $ap[$k] === NX ? 2 : 3));
+  foreach ($pug as $k => $j) $p[$k] = intdiv($j['char'], 1000) ?: 3;
   return $p;
 }
 
@@ -141,7 +146,7 @@ if ($acao === 'troca' || $acao === 'sair') {
     foreach ($s['j'] as $k => $j) {
       $k = (string)$k; $idade = $agora - $j['visto'];
       if ($k !== '0' && $idade > 25) { unset($s['j'][$k], $s['e'][$k]); continue; }
-      $js[] = ['id' => (int)$k, 'nome' => $j['nome'], 'char' => $j['char'], 'papel' => $pap[$k] ?? 3, 'visto' => round($idade, 1)];
+      $js[] = ['id' => (int)$k, 'nome' => $j['nome'], 'char' => $j['char'], 'papel' => $pap[$k] ?? 3, 'pug' => ehPug($j) ? 1 : 0, 'visto' => round($idade, 1)];
     }
     $e = [];
     foreach ($s['e'] as $k => $v) {

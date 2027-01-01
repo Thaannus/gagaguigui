@@ -9,6 +9,7 @@ $JOGOS = [
   'van'   => ['A Última Van', 'Apocalipse zumbi em 3D. Conserte a van e fuja da cidade.', 'ultima-van.html', '#a8cf5c'],
   'parkour' => ['Parkour do Pesadelo', 'Todo mundo junto na mesma pista, sem código de sala. A senha é só deste jogo.', 'parkour.html', '#8fe36b',
     '$2y$12$3kHu.Ep/H7urQQQy8IajaeeY8MHlLanQx2GeZVHR2aPW1HGwnNBsa'],
+  'montanha' => ['Montanha-Russa do Medo', 'Entre na fila, sente com a sua dupla e segure firme. Até 8 por viagem, sem código de sala.', 'montanha.html', '#ff8a4a'],
   'barata' => ['A Barata Voadora', 'Festa do pijama com visita voadora: a Lola foge, a Coqui assiste e um chinelo resolve. De 1 a 5 jogadores. A senha é só deste jogo.', 'barata.html', '#c8e04a',
     '$2y$12$enHyLU3aC9MU2HDu5lYyEuTSQJd8PMzKeOnZkyhrSHgaGX/cfkovK'],
   'fora'  => ['O Monstro Lá Fora', 'Um enfrenta o monstro, outro cuida da base. De 1 a 5 jogadores. A senha é só deste jogo.', 'la-fora.html', '#ff9ccf',

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>A Barata Voadora</title>
+<meta name="claude:search" content="Jogo bobinho e nojento em português com a Lola e a Coqui, da Turma da Quitanda, desenhadas pela Agnes. A Lola foge de uma barata voadora na festa do pijama, a Coqui assiste comendo pipoca e acaba com tudo numa chinelada.">
+<meta name="description" content="A Lola foge de uma barata voadora e a Coqui assiste. De 1 a 5 jogadores.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--papel:#fffdf3;--tinta:#1d4a33;--verde:#2f9a5a;--azul:#3f93c4;--gosma:#c8e04a;--verm:#e2483d;--mar:#8a4523}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#d9b385;color:var(--tinta);font:17px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+h1,h2,.bt,#msg,.ac{font-family:'Baloo 2',Fredoka,sans-serif;font-weight:800;line-height:1.05;margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer}#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.pag{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto;touch-action:pan-y;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}.pag.on{display:flex}
+.col{width:100%;max-width:430px;display:flex;flex-direction:column;gap:10px}.vao{flex:1 0 210px}
+.bt{border:3px solid var(--tinta);border-radius:18px;background:var(--papel);box-shadow:0 5px 0 var(--tinta);min-height:54px;padding:7px 12px;font-size:20px;display:grid;place-items:center;text-decoration:none;color:var(--tinta)}.bt small{font:500 14px/1.25 Fredoka,sans-serif}.bt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--tinta)}.bt:disabled{opacity:.5}
+.bt.q{background:var(--gosma);font-size:25px;min-height:64px}.bt.la{background:#5c6b12;color:#fdffd9}.bt.leve{box-shadow:none;font-size:16px;min-height:46px}.bt[aria-pressed=true]{background:var(--azul);color:#fff}#bLs[aria-pressed=true]{background:#5c6b12}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tri .bt{font-size:17px;padding:5px;min-height:50px}
+#menu h1{font-size:clamp(42px,13vw,62px);text-align:center;color:var(--papel);-webkit-text-stroke:9px var(--tinta);paint-order:stroke fill}
+.fun{background:rgba(255,253,243,.95);border:3px solid var(--tinta);border-radius:22px;padding:14px}.dica{margin:0;text-align:center;font-size:15px;color:#3d6b53}.av{color:#b3261b;text-align:center;font-weight:600}.av:empty{display:none}#avM:not(:empty){background:var(--papel);border-radius:12px;padding:6px}
+input{width:100%;min-height:54px;border-radius:16px;border:3px solid var(--tinta);background:#fff;padding:8px 14px;font-size:20px;user-select:text;-webkit-user-select:text}#inCod,.cod{font:800 40px 'Baloo 2';letter-spacing:.2em;text-align:center}label{font-weight:500}
+ul{margin:0;padding-left:20px;display:grid;gap:8px}.volta{align-self:flex-start;background:var(--papel);border:3px solid var(--tinta);border-radius:14px;min-height:44px;padding:4px 14px;font-weight:600}
+#quem{display:grid;gap:5px}#quem div{display:flex;justify-content:space-between;gap:10px;background:#e7f2d6;border-radius:12px;padding:6px 12px;font-weight:600}
+#hud{position:fixed;inset:0;display:none;pointer-events:none;padding:calc(10px + env(safe-area-inset-top)) 12px}#hud.on{display:block}
+.pil{display:inline-block;background:var(--papel);border:3px solid var(--tinta);border-radius:13px;padding:3px 11px;font-weight:600}#noj{width:min(56vw,240px);height:24px;border:3px solid var(--tinta);border-radius:13px;background:var(--papel);margin-top:6px;overflow:hidden;position:relative}#noj i{position:absolute;inset:0;right:auto;background:linear-gradient(#d6ea5a,#86a81c)}#noj b{position:absolute;inset:0;font:600 13px/18px Fredoka;text-align:center}
+#msg{position:absolute;left:14px;right:14px;top:22%;text-align:center;font-size:30px;color:var(--papel);-webkit-text-stroke:7px var(--tinta);paint-order:stroke fill;opacity:0;transition:opacity .2s}#msg.on{opacity:1}
+.ac{position:absolute;pointer-events:auto;touch-action:none;border:3px solid var(--tinta);background:var(--papel);color:var(--tinta);border-radius:20px;font-size:20px;min-height:54px;padding:6px 16px;box-shadow:0 5px 0 var(--tinta)}#aX{right:12px;top:calc(10px + env(safe-area-inset-top));min-height:42px;width:44px;padding:0;box-shadow:none}
+#aS{right:16px;bottom:calc(30px + env(safe-area-inset-bottom));width:150px;height:110px;background:var(--verm);color:#fff;font-size:26px;display:none}#falas{position:absolute;left:12px;right:12px;bottom:calc(24px + env(safe-area-inset-bottom));display:none;justify-content:center;gap:8px}#falas .ac{position:static;font-size:17px;padding:6px 11px}#aC{left:50%;bottom:calc(36px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--verm);color:#fff;font-size:32px;min-height:92px;padding:8px 26px;display:none}
+#joy{position:fixed;width:112px;height:112px;margin:-56px;border:4px solid rgba(29,74,51,.5);background:rgba(255,253,243,.35);border-radius:50%;display:none;pointer-events:none}#joy i{position:absolute;left:32px;top:32px;width:40px;height:40px;border-radius:50%;background:rgba(29,74,51,.7)}
+#fim .col{margin:auto;text-align:center}#fim h2{font-size:38px}
+@media (orientation:landscape) and (max-height:520px){.vao{flex:0 0 8px}#menu{align-items:flex-end}#menu h1{font-size:38px}#msg{top:14%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<main id="menu" class="pag on"><h1>A Barata<br>Voadora</h1><div class="vao"></div><div class="col">
+  <button class="bt q" id="bVolta" style="display:none"></button>
+  <div id="soloCx" class="col"><button class="bt q" id="bJ">Jogar com a Lola</button><button class="bt la" id="bL">Modo Laura<small>O mais nojento de todos. Não jogue comendo!</small></button></div>
+  <div class="dois" id="salaCx"><button class="bt" id="bCriar">Criar sala</button><button class="bt" id="bEnt">Tenho um código</button></div>
+  <div class="av" id="avM" role="status"></div><div class="dois"><button class="bt leve" id="bComo">Como jogar</button><a class="bt leve" id="bSite" href="./">Outros jogos</a></div></div></main>
+<section id="como" class="pag" style="background:#cfe0bd"><div class="col fun" style="margin:auto"><h2 style="font-size:34px">Como jogar</h2><ul>
+  <li><b>Lola:</b> corra da barata até a Coqui perder a paciência. Se a sombra dela tremer, ela vai dar um rasante: saia da frente!</li>
+  <li><b>Barata na cabeça:</b> aperte Sacudir bem rápido.</li><li><b>Gosma</b> gruda no pé. <b>Sabonete</b> limpa.</li>
+  <li><b>Coqui:</b> assiste, come pipoca, fala bobagem e dá a chinelada no final.</li><li><b>Galinhas da Lola:</b> fogem junto, em salas de 3 a 5 pessoas.</li>
+  <li>Quem encher o medidor desmaia. Em grupo, dá para acordar depois. Se todo mundo desmaiar junto, a barata vence.</li></ul><p class="dica">No computador: setas ou WASD andam, Espaço sacode e dá a chinelada.</p><button class="bt q" data-v>Entendi</button></div></section>
+<section id="entra" class="pag" style="background:#cfe0bd"><div class="col"><button class="volta" data-v>← Voltar</button><h2 id="eT" style="font-size:36px">Entrar na sala</h2><div id="cxC"><label for="inCod">Código da sala</label><input id="inCod" inputmode="numeric" autocomplete="off" placeholder="00000"></div><div><label for="inNome">Seu apelido (não use nome e sobrenome)</label><input id="inNome" maxlength="12" autocomplete="off"></div><button class="bt q" id="bVai">Entrar</button><div class="av" id="avE" role="status"></div></div></section>
+<section id="espera" class="pag"><button class="volta" id="bDeixa">← Sair da sala</button><div class="vao"></div><div class="col fun"><div class="cod" id="cod"></div><button class="bt leve" id="bConv">Copiar convite</button><div id="quem"></div><div class="tri" id="quer"></div><p class="dica" id="dQ"></p><button class="bt leve" id="bLs" aria-pressed="false">Modo Laura: desligado</button><p class="dica" id="dL"></p><button class="bt q" id="bCom">Começar</button><p class="dica" id="dE"></p></div></section>
+<div id="hud"><div class="pil" id="h1"></div><div id="noj"><i></i><b>nojo</b></div><div id="msg" role="status"></div><button class="ac" id="aX" aria-label="Sair">✕</button><button class="ac" id="aS">Sacudir!</button><div id="falas"><button class="ac">Corre!</button><button class="ac">Hahaha!</button><button class="ac">Eca!</button></div><button class="ac" id="aC">CHINELADA!</button></div><div id="joy"><i></i></div>
+<section id="fim" class="pag"><div class="col fun"><h2 id="zT"></h2><p class="dica" id="zD" style="font-size:18px"></p><button class="bt q" id="bDe">Jogar de novo</button><button class="bt leve" id="bMe">Menu</button></div></section>
+<script src="terror-som.js"></script><script src="barata-arte.js"></script><script src="barata-desenho.js"></script><script src="barata-sala.js"></script><script src="barata.js"></script>
+</body>
+</html>

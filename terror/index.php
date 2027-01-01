@@ -9,6 +9,8 @@ $JOGOS = [
   'van'   => ['A Última Van', 'Apocalipse zumbi em 3D. Conserte a van e fuja da cidade.', 'ultima-van.html', '#a8cf5c'],
   'parkour' => ['Parkour do Pesadelo', 'Todo mundo junto na mesma pista, sem código de sala. A senha é só deste jogo.', 'parkour.html', '#8fe36b',
     '$2y$12$3kHu.Ep/H7urQQQy8IajaeeY8MHlLanQx2GeZVHR2aPW1HGwnNBsa'],
+  'barata' => ['A Barata Voadora', 'Festa do pijama com visita voadora: a Lola foge, a Coqui assiste e um chinelo resolve. De 1 a 5 jogadores. A senha é só deste jogo.', 'barata.html', '#c8e04a',
+    '$2y$12$enHyLU3aC9MU2HDu5lYyEuTSQJd8PMzKeOnZkyhrSHgaGX/cfkovK'],
   'fora'  => ['O Monstro Lá Fora', 'Um enfrenta o monstro, outro cuida da base. De 1 a 5 jogadores. A senha é só deste jogo.', 'la-fora.html', '#ff9ccf',
     '$2y$12$7EcNKeu.s8Cb8dva63va8Ou7N5Q2YCpfBTbqICXmAgdqUP1E/Ri.u'],
 ];
@@ -42,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($JOGOS[$j])) {
   if ($c >= 10) $erro = 'Muitas tentativas. Espere 10 minutos.';
   elseif (strlen($s) <= 60 && password_verify($s, $JOGOS[$j][4] ?? SENHA)) {
     @unlink($arq); $_SESSION['entrada'] = $j;
-    header('Location: ./?j=' . $j . ($sala && in_array($j, ['ratao', 'fora']) ? '&sala=' . $sala : ''), true, 303); exit;
+    header('Location: ./?j=' . $j . ($sala && in_array($j, ['ratao', 'fora', 'barata']) ? '&sala=' . $sala : ''), true, 303); exit;
   } else { @file_put_contents($arq, '<?php exit; ?>' . ($c + 1)); $erro = 'Senha errada… alguém ouviu você errar.'; }
 }
 /* ---- entrada vale uma vez só: recarregou, pede a senha de novo ---- */
@@ -51,7 +53,7 @@ elseif (isset($JOGOS[$j]) && ($_SESSION['entrada'] ?? '') === $j) {
   $h = file_get_contents(__DIR__ . '/jogos/' . $JOGOS[$j][2]);
   echo preg_replace('/<script src="([a-z0-9.-]+\.js)">/', '<script src="./?f=$1">', $h); exit;
 }
-if ($sala && $j !== 'fora') $j = 'ratao';
+if ($sala && $j !== 'fora' && $j !== 'barata') $j = 'ratao';
 $e = fn($t) => htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>

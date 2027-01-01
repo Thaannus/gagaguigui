@@ -990,7 +990,7 @@ const FANTASIA={
   rato:      {cab:'#f0d9b0',corpo:'#ffffff',pe:'#f2b8b0',tam:.82},
   ratoqueijo:{cab:'#9f9eab',corpo:'#ffffff',pe:'#f2b8b0',tam:.82},
   pug:       {cab:'#e6c391',corpo:'#e6c391',pe:'#c79d66',tam:1},
-  lince:     {cab:'#dd9f58',corpo:'#e6b273',pe:'#c5853d',tam:1},
+  lince:     {cab:'#7ed957',corpo:'#a5e87f',pe:'#55b33a',tam:1},
   ovelha:    {cab:'#ffffff',corpo:'#ffffff',pe:'#5d4a44',tam:1},
   preguica:  {cab:'#a88a68',corpo:'#987a5a',pe:'#6b533b',tam:1},
 };
@@ -1014,7 +1014,7 @@ function drawFantasiado(g,x,y,r,color,t,faceLeft){
   // orelhas de trás
   if(t==='rato') for(const e of [-12,11]){ el(e,-19,8.5,8.5,f.cab,bc); el(e,-18.5,5,5,'#ffb3c4'); }
   if(t==='ratoqueijo') for(const e of [-15,14]){ el(e,-13,8,9.5,f.cab,bc,e*.03); el(e,-12.5,4.6,6,'#ffb3c4',null,e*.03); }
-  if(t==='lince') for(const e of [-1,1]){ forma(f.cab,bc,[e*15,-8,e*14,-29,e*3,-17]); forma('#fff0dc',null,[e*12.5,-13,e*12.5,-23,e*7,-17]); linha('#2c2019',3,[e*14,-28,e*15,-33,e*17,-37]); }
+  if(t==='lince') for(const e of [-1,1]){ forma(f.cab,bc,[e*15,-8,e*14,-29,e*3,-17]); forma('#f1ffe2',null,[e*12.5,-13,e*12.5,-23,e*7,-17]); linha('#2c2019',3,[e*14,-28,e*15,-33,e*17,-37]); }
   if(t==='preguica'){ linha(bb,11,[-13,4,-22,10,-17,17]); linha(f.corpo,8,[-13,4,-22,10,-17,17]); }
   // corpo e cabeça
   if(t==='ovelha'){ // lã fofinha
@@ -1024,7 +1024,13 @@ function drawFantasiado(g,x,y,r,color,t,faceLeft){
     el(5,1,12,12.5,'#f8dcc0','#c69a78');
     for(const [a,b] of [[-4,-15],[4,-18],[12,-14]]) el(a,b,6,5.5,'#fff'); linha('#c9c3d6',1.6,[-9,-18,-4,-24,0,-20,4,-27,9,-20,15,-22,17,-14]);
   } else if(t==='galinha'||t==='pug'||t==='preguica'){ el(0,0,18,20,f.cab,bc); }
-  else { el(0,9,16,11.5,f.corpo,bb); el(0,-6,17,13.5,f.cab,bc); }
+  else { el(0,9,16,11.5,f.corpo,bb);
+    if(t==='ratoqueijo'){ // blusinha turquesa clarinha com botõezinhos
+      g.save(); g.beginPath(); g.ellipse(0,9,16,11.5,0,0,7); g.clip(); g.fillStyle='#d6fbf6'; g.fillRect(-18,-4,36,21.5); g.restore();
+      linha('#7fd6cc',1.4,[-10.5,17.5,0,18.8,10.5,17.5]); el(0,9,16,11.5,'rgba(0,0,0,0)','#7fd6cc');
+      el(-11,11,4.6,6,'#d6fbf6','#7fd6cc',.35); el(-12.5,16,2.8,2.4,f.cab,bc);   // manguinha e mãozinha
+    }
+    el(0,-6,17,13.5,f.cab,bc); }
   // visor
   if(t==='preguica'){ el(4,0,14,12,'#ecd9b8'); forma('#4f3b2a',null,[-9,-2,0,-9,10,-9,18,-1,15,5,6,1,-4,5]); }
   if(t==='pug') el(8,7,10,8,'#3b302c');
@@ -1038,15 +1044,15 @@ function drawFantasiado(g,x,y,r,color,t,faceLeft){
     for(const b of [3,6,9]){ linha('#4a475c',1.3,[13,6,19,(6+b)/2,25,b]); linha('#4a475c',1.3,[5,6,-1,(6+b)/2,-6,b]); }
     g.fillStyle='#fff'; g.strokeStyle='#8d8799'; g.lineWidth=1; g.fillRect(6.5,8,5,5); g.strokeRect(6.5,8,5,5);
     el(9,5.5,3.5,2.9,'#ff6f91');
-    if(t==='ratoqueijo'){ g.lineWidth=2; forma('#ffd23f','#c98a00',[-12,-16,13,-16,13,-24,-10,-30]); for(const [a,b,c] of [[-6,-22,2.6],[3,-20,1.9],[9,-21,1.5]]) el(a,b,c,c,'#e0a010'); linha('#ff5b6e',4,[-13,5,-5,11,4,10]); }
+    if(t==='ratoqueijo'){ g.lineWidth=2; forma('#ffd23f','#c98a00',[-12,-16,13,-16,13,-24,-10,-30]); for(const [a,b,c] of [[-6,-22,2.6],[3,-20,1.9],[9,-21,1.5]]) el(a,b,c,c,'#e0a010'); for(const b of [9.6,13,16.4]) el(1,b,1.15,1.15,'#3aa99d'); }
   } else if(t==='pug'){
     g.lineWidth=1.8; for(const e of [-1,1]){ g.beginPath(); g.moveTo(e*6,-18); g.quadraticCurveTo(e*20,-22,e*19,-4); g.quadraticCurveTo(e*12,-7,e*6,-18); g.fillStyle='#3b302c'; g.strokeStyle='#1f1815'; g.fill(); g.stroke(); }
     linha('#a87c45',1.8,[-1,-15,3,-12,7,-15]); linha('#a87c45',1.8,[0,-18,3,-16,6,-18]);   // ruguinhas
     el(9,4.5,3.4,2.4,'#120d0b'); linha('#8a746a',1.5,[3,9,6,12,9,8,12,12,15,9]); el(9,13,3,4,'#ff8fa3');
   } else if(t==='lince'){
-    for(const e of [-1,1]) forma('#fff0dc',bc,[e*13+1,0,e*21+1,3,e*17+1,6,e*19+1,11,e*11+1,10]);   // barbicha
-    el(7,6,7,5,'#fff0dc'); forma('#d9566b',null,[5.5,3.5,11.5,3.5,8.5,6.5]); linha('#6b431d',1.4,[4,8,6.5,10,8.5,7,10.5,10,13,8]);
-    for(const [a,b] of [[-10,-11],[-12,-5],[-6,-14],[-7,13],[-1,16],[5,14]]) el(a,b,1.8,1.4,'#7a4c22');
+    for(const e of [-1,1]) forma('#f1ffe2',bc,[e*13+1,0,e*21+1,3,e*17+1,6,e*19+1,11,e*11+1,10]);   // barbicha
+    el(7,6,7,5,'#f1ffe2'); forma('#d9566b',null,[5.5,3.5,11.5,3.5,8.5,6.5]); linha('#2c5a1e',1.4,[4,8,6.5,10,8.5,7,10.5,10,13,8]);
+    for(const [a,b] of [[-10,-11],[-12,-5],[-6,-14],[-7,13],[-1,16],[5,14]]) el(a,b,1.8,1.4,'#35842a');
   } else if(t==='ovelha'){
     forma('#e88f9c',null,[6.5,5,11.5,5,9,7.5]); linha('#9a6a50',1.4,[5,9,7,11,9,8,11,11,13,9]);
   } else if(t==='preguica'){

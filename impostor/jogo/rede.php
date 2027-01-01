@@ -149,7 +149,7 @@ function visao($s, $id, $t){
 }
 /* alguns apelidos secretos ganham fantasia (aqui só o embaralhado deles) */
 const FANTASIAS = ['35dda254810acf89577487fa98c30946e74bf9f065c71498bb0a0884451ec682' => 'galinha', 'a75db9ecc4101eefd52892cb6b6606b861ea8a831845ecdcd3b4520129b40f02' => 'rato', 'f49e95c45f53eb45210537d490b2c8195c9dd1587e75004ae5b4ebbe31e9097f' => 'ratoqueijo',
-  '2d684026d7fa4d7afbd4a654522154132b971bdf80b1c6a821f9b1b714a69136' => 'pug', 'ea5254dc7c84d484a06dcc657758de5f01aafb4c62954efe4ff8cbe6a8484255' => 'lince', 'de7c9db47e114ab86599504f3b7a8001279d5deabb1878f6f8e52022321d03ab' => 'ovelha', 'd7cc7fd3c47adadbd68786f505a8892cdb1918cef8fabaad96c1c4c40eca70e4' => 'preguica'];
+  '2d684026d7fa4d7afbd4a654522154132b971bdf80b1c6a821f9b1b714a69136' => 'pug', '18d98a24f97ce7c78eaefa7a7bff5010b508d56578fdaea7463ba49b40780806' => 'lince', 'ea5254dc7c84d484a06dcc657758de5f01aafb4c62954efe4ff8cbe6a8484255' => 'lince', 'de7c9db47e114ab86599504f3b7a8001279d5deabb1878f6f8e52022321d03ab' => 'ovelha', 'd7cc7fd3c47adadbd68786f505a8892cdb1918cef8fabaad96c1c4c40eca70e4' => 'preguica'];
 function fantasia($n){ return FANTASIAS[hash('sha256', 'fantasia:' . strtr(mb_strtolower(trim((string)preg_replace('/\s+/u', ' ', $n))), ['á'=>'a','à'=>'a','ã'=>'a','â'=>'a','é'=>'e','ê'=>'e','í'=>'i','ó'=>'o','ô'=>'o']))] ?? null; }
 /* apelido: só letras (sem telefone, @ ou link) e sem palavrão */
 function apelido($n){

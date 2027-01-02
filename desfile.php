@@ -34,7 +34,7 @@ function look($v, $vip){
     $x = $v[$k] ?? null; if (!is_array($x) || count($x) !== 3) return null;
     $lim = [count($c['itens']), count($D['cores']), count($D['estampas'])]; $t = [];
     for ($i = 0; $i < 3; $i++) { if (!isset($x[$i]) || !is_int($x[$i]) || $x[$i] < 0 || $x[$i] >= $lim[$i]) return null; $t[] = $x[$i]; }
-    if (isset($c['vip'][$t[0]]) && $c['vip'][$t[0]] !== $vip) $t[0] = 0;
+    $de = $c['vip'][$t[0]] ?? ''; if ($de !== '' && $de !== $vip && !($de === 'c' && $vip !== '')) $t[0] = 0; // 'c' = de todo VIP
     $r[] = $t;
   }
   return $r;

@@ -181,11 +181,11 @@ $('bFoto').onclick=function(){var k=document.createElement('canvas');k.width=160
     var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();avisa('Foto guardada!');});};
 
 /* ---------- fantasias secretas: dependem do apelido (só o resumo dele fica aqui) ---------- */
-var seg='',SEG={'0eeed01dadad1bed78c595907eb5b481045923fcd0b0f89d89117140143d35a1':'g','c723012b245e8ac57ac67e62506f445fa01788c914977b6be6dd7fd6510e0cd3':'r','dd292758a87077a23e780e5d7741969db90fad34ddfa86559f02346c2214596f':'h'};
+var seg='',SEG={'0eeed01dadad1bed78c595907eb5b481045923fcd0b0f89d89117140143d35a1':'g','c723012b245e8ac57ac67e62506f445fa01788c914977b6be6dd7fd6510e0cd3':'r','dd292758a87077a23e780e5d7741969db90fad34ddfa86559f02346c2214596f':'h','d4135fa3647fe990f236a4823811761f4d1cbc81cdec57e41937b8a640ed3c47':'p'};
 function segredo(n){seg='';try{n=n.trim().toLowerCase().replace(/[áàã]/g,'a').replace(/[éê]/g,'e').replace(/ó/g,'o');
   crypto.subtle.digest('SHA-256',new TextEncoder().encode('fora:'+n)).then(function(b){seg=SEG[[].map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2);}).join('')]||'';$('bFan').hidden=!seg;if(emJogo)rotulo();});}catch(e){}$('bFan').hidden=true;}
 /* mostra o personagem com e sem fantasia e deixa escolher */
-function provador(ch,fn){var l=seg==='h'?Object.keys(Fantasias.herois):[seg],f=abre(seg==='h'?'Quer uma fantasia de super-herói?':'Quer usar a fantasia?'),d=el('div','turma','',f);
+function provador(ch,fn){var l=seg==='h'?Object.keys(Fantasias.herois):seg==='p'?['p','m']:[seg],f=abre(seg==='h'?'Quer uma fantasia de super-herói?':'Quer usar a fantasia?'),d=el('div','turma','',f);
   [''].concat(l).forEach(function(k){var w=el('div','p','',d),b=el('button','','',w,function(){$('folha').style.zIndex='';fecha();fn(k);});retrato(ch,b,null,k);el('span','',k?(seg==='h'?'':'Fantasia de ')+Fantasias.nome(k):'Sem fantasia',b);});}
 $('bFan').onclick=function(){if(!precisa())return;provador(S.a[sel].c,function(k){if(!S.a[sel])return;muda(sel,{r:k});S.a[sel].nasce=agora;som('danca');});};
 

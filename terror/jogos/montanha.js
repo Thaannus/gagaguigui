@@ -1,5 +1,5 @@
 /* montanha.js — "Montanha-Russa do Medo": fila, trem em duplas e o passeio.
-   1 galinha (a mais assustada; tem Modo Laura), 2 rato (sombrio, mas com menos sustos), 3 sapo (no meio), 4 pug (mesmas regras do sapo). */
+   1 galinha (a mais assustada; tem Modo Laura), 2 rato (sombrio, mas com menos sustos; um dos apelidos também escolhe o Modo Laura), 3 sapo (no meio), 4 pug (mesmas regras do sapo). */
 (function(){
 'use strict';
 var $=function(i){return document.getElementById(i);},A=Arte,K=Trilho,M=K.M,O=K.O,V=THREE.Vector3,TAU=Math.PI*2,som=Som,GAL=1,RAT=2,SAP=3,PUG=4,LUG=8;
@@ -23,14 +23,15 @@ function para(t,ab){zera();var a=mon.p;a.torso.rotation.x=.18+Math.sin(t*.9)*.05
 /* cor: corações; gap: segundos entre perigos; av: aviso em segundos (0 = nenhum) */
 var NIV=[null,{cor:4,gap:2.3,av:1.05},{cor:5,gap:3.3,av:1.7},{cor:5,gap:2.9,av:1.5},{cor:3,gap:1.45,av:0}];
 var tela='menu',on=false,papel=SAP,laura=0,T=0,eu=null,camY=0,camX=0,olha=null,bt={},tec={},fase='',assiste=false,meuN=0,foraN=0,acab=0,emo=0,emoT=0,foto='',trOff=null,pulo=0;
-function regra(){return papel===PUG?SAP:papel;}function niv(){return NIV[laura?4:regra()];}
+/* regra: de quem são os sustos. No Modo Laura, são os da galinha, seja qual for o bicho */
+var podeL=0;function regra(){return laura?GAL:papel===PUG?SAP:papel;}function niv(){return NIV[laura?4:regra()];}
 function trem(){return on?Rede.trem:trOff;}function banco(){var t=trem();return t?t.as.indexOf(Rede.id):-1;}
 /* perigos do passeio: iguais para quem joga no mesmo nível na mesma volta */
 function perigos(seed){var s=(seed*7919+regra()*31+laura*101)%2147483646+1,n=niv(),l=[];function r(){s=s*16807%2147483647;return s/2147483647;}
   var t=6,ant='';while(t<K.DUR-5){t+=n.gap*(.75+r()*.6);var c=K.trecho(K.anda(t)),c2=K.trecho(K.anda(t+.6));if(/estacao|subida|topo|volta|fim/.test(c)||c2==='volta'||t>K.PAR.t-4&&t<K.PAR.t+K.PAR.d+1.5)continue;var ty='EBD'[r()*3|0];if(ty===ant&&r()<.6)ty='EBD'[r()*3|0];ant=ty;l.push({t:t,y:ty,c:c});}return l;}
 function novoPasseio(){var t=trem(),b=banco();limpaObs();eu={b:b,t0:t.t0,n:t.n,cor:niv().cor,max:niv().cor,pts:0,le:0,du:0,br:0,mao:0,maoT:0,dor:0,desm:0,des:0,inv:0,bate:0,desv:0,obs:perigos(t.n),px:0,ev:{},olhT:0,fim:0};
   var j=b>>1;eu.obs.forEach(function(o){o.r=K.anda(o.t);o.g=perigo3(o,j,b&1?-.52:.52);});camY=0;camX=0;foto='';verT=0;
-  if(papel===GAL)lugarVazio();}
+  if(regra()===GAL)lugarVazio();}
 /* ---- perigos em 3D ---- */
 var obs3=[];function limpaObs(){obs3.forEach(function(g){C.remove(g);});obs3=[];bon3.forEach(function(g){g.visible=false;});}
 function perigo3(o,j,sx){var g=A.grupo(C),b=K.carro(o.r,j,K.base()),cr={queda:'#4a3a30',bosque:'#5a4638',saida:'#5a4638',boca:'#b3455a',parque:'#b9a33a',parada:'#3a2c33',fuga:'#5a4638'}[o.c]||'#5a4638',i;g.position.copy(b.p).addScaledVector(b.t,.35);g.quaternion.copy(K.quat(b,new THREE.Quaternion()));
@@ -66,7 +67,7 @@ function gente(dt,t){
   for(k in bon)if(!ids[k]){C.remove(bon[k].g);delete bon[k];}
   /* bonecas */if(eu&&fase==='v'&&eu.vaz)eu.vaz.forEach(function(k){var g=bon3[k],b=K.carro(r,k>>1,bs);K.quat(bs,qt);g.quaternion.copy(qt);g.position.copy(b.p).addScaledVector(b.l,k&1?-.52:.52).addScaledVector(b.c,.5).addScaledVector(b.t,-.28);g.visible=r>M.topo;if(g.visible&&!(g.v)){g.v=1;}
     /* viram a cabeça devagar para você, quando você não olha */vt.copy(cam.position);g.worldToLocal(vt);var a=Math.atan2(vt.x,vt.z);if(!fotoAgora&&r>M.boca)g.h.rotation.y+=(a-g.h.rotation.y)*Math.min(1,dt*.8);else if(r<M.boca)g.h.rotation.y=0;});
-  O.bon.forEach(function(g){if(g.cs)return;var d=g.position.distanceTo(cam.position);if(d<45){vt.copy(cam.position);g.h.rotation.y+=(Math.atan2(vt.x-g.position.x,vt.z-g.position.z)-g.h.rotation.y)*Math.min(1,dt*(papel===RAT?1:3));}});
+  O.bon.forEach(function(g){if(g.cs)return;var d=g.position.distanceTo(cam.position);if(d<45){vt.copy(cam.position);g.h.rotation.y+=(Math.atan2(vt.x-g.position.x,vt.z-g.position.z)-g.h.rotation.y)*Math.min(1,dt*(regra()===RAT?1:3));}});
 }
 
 /* ================= O PASSEIO ================= */
@@ -74,7 +75,7 @@ var FALA=['…desce daqui…','…tem alguém no seu banco…','…não grita…
 function uma(k){if(eu.ev[k])return false;eu.ev[k]=1;return true;}
 function dupla(){var t=trem(),i=t&&eu?t.as[eu.b^1]:0;return i&&Rede.js[i]||null;}
 function passeio(dt,t){
-  var tt=T-eu.t0,r=K.anda(tt),c=K.trecho(r),v=K.vel(tt),med=papel===GAL;eu.r=r;eu.v=v;
+  var tt=T-eu.t0,r=K.anda(tt),c=K.trecho(r),v=K.vel(tt),med=regra()===GAL;eu.r=r;eu.v=v;
   /* gestos */var ar=bt.A||tec.KeyW||tec.ArrowUp,le=ar||eu.desm>0?0:(bt.D||tec.KeyD||tec.ArrowRight?1:0)-(bt.E||tec.KeyA||tec.ArrowLeft?1:0),du=ar||eu.desm>0?0:bt.B||tec.KeyS||tec.ArrowDown?1:0,k=1-Math.exp(-dt*13);if(du)le=0;
   eu.le+=(le-eu.le)*k;eu.du+=(du-eu.du)*k;eu.br+=((ar&&!(eu.desm>0)?1:0)-eu.br)*k;eu.dor=Math.max(0,eu.dor-dt*1.2);eu.inv-=dt;
   if(ar&&v>7&&!(eu.desm>0)){eu.pts+=dt*v*(laura?1.6:1);}
@@ -83,15 +84,15 @@ function passeio(dt,t){
     if(f>0&&f<1.1&&!o.so){o.so=1;som.chi('bandpass',500,2,.5,laura?.5:.3,o.y==='E'?-.9:o.y==='D'?.9:0,0,1700);if(o.y==='B')som.tom('sawtooth',160,90,.3,.1);}if(f>0&&f<n.av&&!av)av=o.y;});
   $('aviso').textContent=eu.desm>0?'':av==='B'?'⬇ ABAIXA!':av==='E'?'DIREITA! ➡':av==='D'?'⬅ ESQUERDA!':'';
   /* sons do trilho */cla-=dt;if(c==='subida'&&cla<=0&&v>.5){cla=.27;som.chi('highpass',1900,3,.04,.3);som.tom('square',190,120,.05,.06);}ven-=dt;if(ven<=0&&v>5){ven=.24;som.chi('bandpass',260+v*38,.7,.42,lim((v-4)*.022,0,.36),Math.sin(t)*.3);if(c!=='subida')som.chi('lowpass',190,1,.2,.28);}
-  som.clima(med?.3:papel===RAT?.18:.2,c==='boca'||c==='fuga'?.9:.3);cor-=dt;if(cor<=0){cor=med?.75:1.1;som.coracao(med?.24:.12);}
+  som.clima(med?.3:regra()===RAT?.18:.2,c==='boca'||c==='fuga'?.9:.3);cor-=dt;if(cor<=0){cor=med?.75:1.1;som.coracao(med?.24:.12);}
   /* ---- os sustos, na ordem do trilho ---- */
   if(tt>1&&uma('sai'))diz('Segure firme!');
   if(c==='subida'&&r>M.subida+14&&uma('fa1'))diz(med?sorte(FALA):'Está subindo muito…',med);
-  if(c==='subida'&&r>M.topo-22&&uma('fa2')){som.range(.4,.5);diz(med?'Tem alguém lá em cima.':papel===RAT?'O que é aquilo lá em cima?':'Ai, ai, ai…',med);}
+  if(c==='subida'&&r>M.topo-22&&uma('fa2')){som.range(.4,.5);diz(med?'Tem alguém lá em cima.':regra()===RAT?'O que é aquilo lá em cima?':'Ai, ai, ai…',med);}
   if(r>M.topo+9&&uma('des')){som.viu();gritaria();}
-  if(c==='bosque'&&uma('bo')){if(papel!==RAT)som.arranha(.4,-.5);diz('O bosque das mãos!',med);}
+  if(c==='bosque'&&uma('bo')){if(regra()!==RAT)som.arranha(.4,-.5);diz('O bosque das mãos!',med);}
   if(c==='volta'&&uma('vo')){diz('DE PONTA-CABEÇA!');gritaria();}
-  if(r>M.boca-26&&uma('bc')){som.tom('sawtooth',46,90,2.6,papel===RAT?.25:.5);diz(papel===RAT?'Ela vai engolir o trem!':'ELA ESTÁ COM FOME!',med);}
+  if(r>M.boca-26&&uma('bc')){som.tom('sawtooth',46,90,2.6,regra()===RAT?.25:.5);diz(regra()===RAT?'Ela vai engolir o trem!':'ELA ESTÁ COM FOME!',med);}
   if(r>M.boca+2&&uma('bd')){som.gosma(.8,0);som.pancada(.6);}
   if(c==='boca'&&(verT-=dt)<=0){verT=rnd(.8,1.8);som.gosma(rnd(.15,.4),rnd(-1,1));}
   if(c==='parque'&&uma('pq')){som.caixinha(0);diz(med?'As bonecas estão olhando…':'O carrossel abandonado',med);if(med)setTimeout(function(){som.risada();},1700);}
@@ -99,26 +100,26 @@ function passeio(dt,t){
   parada(tt,med);fuga(tt,r,dt,med);
   if(c==='fim'&&uma('fi')){som.solta();diz('Você está voltando!');}
   /* vulto no alto da subida */
-  var p=K.PAR;if(r<M.topo+4&&r>M.subida-4){var b=K.em(K.S0+M.topo+1,bs);mon.visible=true;para(t,med?lim((r-M.topo+16)/14,0,1):0);mon.position.copy(b.p).addScaledVector(b.l,papel===RAT?-3:-2);mon.position.y-=papel===RAT?1:.4;mon.rotation.set(0,Math.atan2(cam.position.x-mon.position.x,cam.position.z-mon.position.z),0);if(r>M.topo-7&&uma('alto')&&med){som.grito();vibra(200);eu.dor=.6;}}
+  var p=K.PAR;if(r<M.topo+4&&r>M.subida-4){var b=K.em(K.S0+M.topo+1,bs);mon.visible=true;para(t,med?lim((r-M.topo+16)/14,0,1):0);mon.position.copy(b.p).addScaledVector(b.l,regra()===RAT?-3:-2);mon.position.y-=regra()===RAT?1:.4;mon.rotation.set(0,Math.atan2(cam.position.x-mon.position.x,cam.position.z-mon.position.z),0);if(r>M.topo-7&&uma('alto')&&med){som.grito();vibra(200);eu.dor=.6;}}
   else if(!(tt>p.t&&tt<p.t+p.d+.9)&&!(r>M.fuga+4&&r<M.fim))mon.visible=false;
   if(laura&&med)nariz(tt,dt);
   if(!foto&&r>M.queda+16)tiraFoto();
   /* desmaio */if(eu.desm>0){var a=eu.desm;eu.desm-=dt;if(med)cara(2.6-eu.desm,t);$('preto').style.opacity=med?lim((1.1-eu.desm)*3,0,1)*lim(eu.desm*4,0,1)+(0):lim((2.6-eu.desm)*3,0,1)*lim(eu.desm*2,0,1);
-    if(laura&&eu.desm<=.15){eu.fora=1;return fimPasseio();}if(eu.desm<=0&&a>0){eu.cor=2;eu.inv=1.5;$('preto').style.opacity=0;susL.intensity=0;mon.visible=false;diz(papel===RAT?'O rato saiu de baixo do banco!':'Você acordou. O trem ainda está andando.');}}
+    if(laura&&eu.desm<=.15){eu.fora=1;return fimPasseio();}if(eu.desm<=0&&a>0){eu.cor=2;eu.inv=1.5;$('preto').style.opacity=0;susL.intensity=0;mon.visible=false;diz(regra()===RAT?'O rato saiu de baixo do banco!':'Você acordou. O trem ainda está andando.');}}
   if(tt>=K.DUR)fimPasseio();
 }
 function gritaria(){var t=trem(),n=t?t.as.filter(function(x){return x;}).length:1;for(var i=0;i<Math.min(5,n+1);i++)som.tom('triangle',rnd(700,1100),rnd(420,620),rnd(.9,1.6),.07,rnd(-.8,.8),i*.11);}
-function bateu(o){if(eu.inv>0)return;eu.inv=.7;eu.bate++;eu.cor--;eu.dor=1;som.pancada(.8);if(papel!==RAT)som.chi('highpass',1800,1,.25,.4);vibra(120);if(eu.cor<=0){eu.des++;eu.desm=2.6;if(papel===GAL){$('msg').className='';som.grito();vibra([300,60,300]);}else{som.viu();diz(papel===RAT?'O rato se escondeu embaixo do banco!':'Você desmaiou de susto!');}}else diz(papel===RAT?'Ai! Ele puxou seu rabo!':papel===PUG?sorte(['AU!','Puxou seu rabinho enrolado!','Isso foi uma mão?']):sorte(['AI!','Pegou no seu ombro!','Isso foi uma mão?']),1);}
+function bateu(o){if(eu.inv>0)return;eu.inv=.7;eu.bate++;eu.cor--;eu.dor=1;som.pancada(.8);if(regra()!==RAT)som.chi('highpass',1800,1,.25,.4);vibra(120);if(eu.cor<=0){eu.des++;eu.desm=2.6;if(regra()===GAL){$('msg').className='';som.grito();vibra([300,60,300]);}else{som.viu();diz(regra()===RAT?'O rato se escondeu embaixo do banco!':'Você desmaiou de susto!');}}else diz(papel===RAT?'Ai! Ele puxou seu rabo!':papel===PUG?sorte(['AU!','Puxou seu rabinho enrolado!','Isso foi uma mão?']):sorte(['AI!','Pegou no seu ombro!','Isso foi uma mão?']),1);}
 /* o trem para no escuro */
 function parada(tt,med){var p=K.PAR,u=tt-p.t;if(u<-.6||u>p.d+1){if(parada.a){parada.a=0;}return;}parada.a=1;
   if(u>0&&uma('p0')){som.pancada(.5);som.tom('sawtooth',300,40,1.2,.2);diz('O trem parou.',med);}if(u>1.4&&uma('p1'))pisca=.9;if(u>2&&uma('p2')){som.passo(.5,-.6);}
   var vem=lim((u-2.2)/(p.d-3),0,1);if(u>2.2&&u<p.d-.6){ult.pa=(ult.pa||0)-.016;if(Math.floor(u*1.6)!==ult.pp){ult.pp=Math.floor(u*1.6);som.patada(.25+vem*.4,0);}}
-  var b=K.em(K.S0+p.r+lim(24-vem*(papel===RAT?13:regra()===SAP?18:21),2,24),bs);if(u>2.2&&u<p.d){mon.visible=true;para(T,vem*.7);mon.position.copy(b.p);mon.position.y-=.1;mon.rotation.set(0,Math.atan2(cam.position.x-mon.position.x,cam.position.z-mon.position.z),0);if(u>4&&uma('p3'))diz(papel===RAT?'Tem uma coisa no trilho…':'Não faz barulho.',med);
-    if(papel===GAL&&u>p.d-.9){if(uma('p4')){$('msg').className='';som.grito();vibra([300,60,200]);eu.dor=1;}cara(u-p.d+.9,T);}}
-  else if(u>=p.d){if(uma('p5')){if(papel!==GAL){som.viu();}gritaria();pisca=.5;susL.intensity=0;diz('CORRE!',1);}mon.visible=false;}else mon.visible=false;}
+  var b=K.em(K.S0+p.r+lim(24-vem*(regra()===RAT?13:regra()===SAP?18:21),2,24),bs);if(u>2.2&&u<p.d){mon.visible=true;para(T,vem*.7);mon.position.copy(b.p);mon.position.y-=.1;mon.rotation.set(0,Math.atan2(cam.position.x-mon.position.x,cam.position.z-mon.position.z),0);if(u>4&&uma('p3'))diz(regra()===RAT?'Tem uma coisa no trilho…':'Não faz barulho.',med);
+    if(regra()===GAL&&u>p.d-.9){if(uma('p4')){$('msg').className='';som.grito();vibra([300,60,200]);eu.dor=1;}cara(u-p.d+.9,T);}}
+  else if(u>=p.d){if(uma('p5')){if(regra()!==GAL){som.viu();}gritaria();pisca=.5;susL.intensity=0;diz('CORRE!',1);}mon.visible=false;}else mon.visible=false;}
 /* ele corre atrás do trem */
 function fuga(tt,r,dt,med){if(r<M.fuga+4||r>M.fim){if(eu.fg){eu.fg=0;mon.visible=false;}return;}eu.fg=1;if(eu.desm>0)return;if(uma('f0')){som.risada();diz(med?'Ele está atrás! NÃO OLHE PARA TRÁS!':'Ele está correndo atrás do trem!',1);}
-  var q=(M.fim-r)/(M.fim-M.fuga),d=(papel===RAT?13:regra()===SAP?9:laura?3.2:5)+Math.sin(T*.9)*2+lim((.16-q)*90,0,20),dc=med?(eu.b>>1)*K.GAP+(laura?3.3:4.6)+Math.sin(T*.9)*.8+lim((.16-q)*90,0,20):4*K.GAP+d,b=K.em(K.S0+r-dc-1.3,bs);/* para a galinha, ele vem engatinhando por cima dos bancos */mon.visible=true;corre(T);mon.position.copy(b.p).addScaledVector(b.c,dc<11?1.15:.1);mon.quaternion.copy(K.quat(b,qt));if(Math.floor(T*5)!==ult.fp){ult.fp=Math.floor(T*5);som.patada(papel===RAT?.18:.35,0);}
+  var q=(M.fim-r)/(M.fim-M.fuga),d=(regra()===RAT?13:regra()===SAP?9:laura?3.2:5)+Math.sin(T*.9)*2+lim((.16-q)*90,0,20),dc=med?(eu.b>>1)*K.GAP+(laura?3.3:4.6)+Math.sin(T*.9)*.8+lim((.16-q)*90,0,20):4*K.GAP+d,b=K.em(K.S0+r-dc-1.3,bs);/* para a galinha, ele vem engatinhando por cima dos bancos */mon.visible=true;corre(T);mon.position.copy(b.p).addScaledVector(b.c,dc<11?1.15:.1);mon.quaternion.copy(K.quat(b,qt));if(Math.floor(T*5)!==ult.fp){ult.fp=Math.floor(T*5);som.patada(regra()===RAT?.18:.35,0);}
   if(med&&Math.abs(camY)>1.9){eu.olhT+=dt;if(eu.olhT>.9){eu.olhT=-3;bateu({});diz('Eu disse para não olhar!',1);}}else if(eu.olhT>0)eu.olhT=0;}
 /* Modo Laura: ele aparece sentado do seu lado, ou no banco da frente virado para você */
 function nariz(tt){if(eu.desm>0||mon.visible)return;if(eu.nz==null){eu.nz=[K.quando(M.saida+4),K.quando(M.parque+20)];}var at=null;eu.nz.forEach(function(q){if(tt>q&&tt<q+1.5)at=tt-q;});if(at==null){if(eu.nzv){eu.nzv=0;susL.intensity=0;}return;}if(!eu.nzv){eu.nzv=1;som.viu();som.range(.5,0);pisca=.4;}K.carro(eu.r,eu.b>>1,bs);K.quat(bs,qt);para(T,lim(at*1.2,0,1));mon.visible=true;mon.quaternion.copy(qt).multiply(qa.setFromAxisAngle(Y,Math.PI));mon.position.copy(bs.p).addScaledVector(bs.t,2.1).addScaledVector(bs.c,-1.55);susL.position.copy(bs.p).addScaledVector(bs.t,1).addScaledVector(bs.c,1.4);susL.intensity=1.3;}
@@ -136,7 +137,7 @@ var flash=0;
 
 /* ================= CÂMERA E LUZ ================= */
 var fv=72,bc=K.base(),q1=new THREE.Quaternion();
-function luzes(t,r,ativo){var c=K.trecho(r);verm.position.copy(c==='boca'||r>M.boca-30&&r<M.boca?K.em(K.S0+Math.max(M.boca-1,Math.min(r+7,M.parque-4)),bs).p:O.car0.position);verm.position.y+=c==='boca'?3:4;verm.intensity=(c==='boca'?.85:1.3)+Math.sin(t*2.2)*.25;/* luz pálida no rosto dele */if(mon.visible){monL.position.copy(H0).applyQuaternion(mon.quaternion).add(mon.position);var mk=cam.position.distanceTo(monL.position);vt.copy(cam.position).sub(monL.position).normalize();monL.position.addScaledVector(vt,Math.min(1.5,mk*.6));monL.intensity=mk<2?.25:papel===RAT?.75:1;}else monL.intensity=0;var cl=tema.f+14;[O.boca,O.car0].concat(O.bon).forEach(function(g){if(!g.cs)g.visible=g.position.distanceTo(cam.position)<cl;});maos.visible=fase==='v'&&tela==='jogo'&&eu&&eu.br>.04&&!fotoAgora;if(maos.visible){maos.position.copy(cam.position);maos.quaternion.copy(cam.quaternion);maos.children.forEach(function(m,i){m.position.set((i?1:-1)*(.3+Math.sin(t*9+i)*.015),-.95+eu.br*.72,-.75);m.rotation.z=(i?-1:1)*(.18+Math.sin(t*8+i*2)*.07);});}O.bo.forEach(function(e,i){e.lookAt(cam.position);e.scale.y=(t*.8+i*1.7)%5<.15?.1:1;});O.car0.rotation.y=t*.35;O.olhos.visible=Math.sin(t*.7)>-.75;
+function luzes(t,r,ativo){var c=K.trecho(r);verm.position.copy(c==='boca'||r>M.boca-30&&r<M.boca?K.em(K.S0+Math.max(M.boca-1,Math.min(r+7,M.parque-4)),bs).p:O.car0.position);verm.position.y+=c==='boca'?3:4;verm.intensity=(c==='boca'?.85:1.3)+Math.sin(t*2.2)*.25;/* luz pálida no rosto dele */if(mon.visible){monL.position.copy(H0).applyQuaternion(mon.quaternion).add(mon.position);var mk=cam.position.distanceTo(monL.position);vt.copy(cam.position).sub(monL.position).normalize();monL.position.addScaledVector(vt,Math.min(1.5,mk*.6));monL.intensity=mk<2?.25:regra()===RAT?.75:1;}else monL.intensity=0;var cl=tema.f+14;[O.boca,O.car0].concat(O.bon).forEach(function(g){if(!g.cs)g.visible=g.position.distanceTo(cam.position)<cl;});maos.visible=fase==='v'&&tela==='jogo'&&eu&&eu.br>.04&&!fotoAgora;if(maos.visible){maos.position.copy(cam.position);maos.quaternion.copy(cam.quaternion);maos.children.forEach(function(m,i){m.position.set((i?1:-1)*(.3+Math.sin(t*9+i)*.015),-.95+eu.br*.72,-.75);m.rotation.z=(i?-1:1)*(.18+Math.sin(t*8+i*2)*.07);});}O.bo.forEach(function(e,i){e.lookAt(cam.position);e.scale.y=(t*.8+i*1.7)%5<.15?.1:1;});O.car0.rotation.y=t*.35;O.olhos.visible=Math.sin(t*.7)>-.75;
   O.lua.position.set(cam.position.x-95,cam.position.y+58,cam.position.z-110);O.lua.lookAt(cam.position);if(pisca>0)pisca-=.016;}
 function camera(dt,t){
   var pe=innerWidth<innerHeight,r=raio(),cy=Math.cos(camX);
@@ -145,20 +146,20 @@ function camera(dt,t){
     /* sem arrastar, a cabeça volta para a frente */if(!olha&&document.pointerLockElement!==cv){camY*=Math.exp(-dt*1.1);camX*=Math.exp(-dt*1.1);}
     cam.quaternion.copy(q1).multiply(qa.setFromAxisAngle(Y,Math.PI+camY)).multiply(qa.setFromAxisAngle(X,-camX-.07)).multiply(qa.setFromAxisAngle(Z,-camera.le*.16));
     fv+=((pe?78:66)+(calmo?0:lim(v-8,0,12)*1.1)-fv)*Math.min(1,dt*3);if(Math.abs(cam.fov-fv)>.1){cam.fov=fv;cam.updateProjectionMatrix();}
-    var ap=fase==='v'&&parada.a&&T-eu.t0>K.PAR.t+1.4&&T-eu.t0<K.PAR.t+K.PAR.d,fr=(pisca>0&&!calmo?(Math.sin(pisca*40)>0?.1:1):1)*(ap?papel===GAL?.22:.5:1),du_=papel===GAL?laura?1.5:2:2.3;K.carro(r,0,bs);foco.position.copy(bs.p).addScaledVector(bs.c,2.4).addScaledVector(bs.t,.5);foco.target.position.copy(bs.p).addScaledVector(bs.t,14).addScaledVector(bs.c,.6);foco.intensity=du_*fr;perto.position.copy(cam.position).addScaledVector(bc.c,.7).addScaledVector(bc.t,-.3);perto.intensity=(papel===GAL?.42:.55)*fr;ceu.intensity=tema.h*(ap?.45:1);return;}
+    var ap=fase==='v'&&parada.a&&T-eu.t0>K.PAR.t+1.4&&T-eu.t0<K.PAR.t+K.PAR.d,fr=(pisca>0&&!calmo?(Math.sin(pisca*40)>0?.1:1):1)*(ap?regra()===GAL?.22:.5:1),du_=regra()===GAL?laura?1.5:2:2.3;K.carro(r,0,bs);foco.position.copy(bs.p).addScaledVector(bs.c,2.4).addScaledVector(bs.t,.5);foco.target.position.copy(bs.p).addScaledVector(bs.t,14).addScaledVector(bs.c,.6);foco.intensity=du_*fr;perto.position.copy(cam.position).addScaledVector(bc.c,.7).addScaledVector(bc.t,-.3);perto.intensity=(regra()===GAL?.42:.55)*fr;ceu.intensity=tema.h*(ap?.45:1);return;}
   if(cam.fov!==(pe?68:56)){cam.fov=fv=pe?68:56;cam.updateProjectionMatrix();}ceu.intensity=tema.h;
   if(assiste&&trem()){K.carro(r,2,bc);var a=Math.atan2(bc.t.x,bc.t.z)+camY+.5;if(camera.a==null)camera.a=a;camera.a+=Math.atan2(Math.sin(a-camera.a),Math.cos(a-camera.a))*Math.min(1,dt*2);var tun=K.trecho(r)==='boca',D=tun?3:10;cam.position.set(bc.p.x-Math.sin(camera.a)*D,bc.p.y+(tun?2.6:4.5)+camX*5,bc.p.z-Math.cos(camera.a)*D);cam.up.set(0,1,0);cam.lookAt(bc.p.x,bc.p.y+1,bc.p.z);foco.intensity=1.6;foco.position.copy(bc.p).addScaledVector(bc.c,3);foco.target.position.copy(bc.p).addScaledVector(bc.t,14);perto.position.copy(bc.p).addScaledVector(bc.c,3.4);perto.distance=14;perto.intensity=.8;return;}
   perto.distance=9;camera.a=null;var v_=bon[Rede.id],x=v_?v_.x:5,z=v_?v_.z:0,an=-Math.PI/2+.55+camY;cam.up.set(0,1,0);cam.position.set(lim(x-Math.sin(an)*5.4*cy,1.5,12.8),lim(4.9+camX*5,3.2,7.6),lim(z-Math.cos(an)*5.4*cy,-15,15));cam.lookAt(x+Math.sin(an)*1.5,3.5,z+Math.cos(an)*1.5);perto.position.set(x+1,5.2,z);perto.intensity=.5;foco.intensity=0;}
 
 /* ---- sustos da fila ---- */
-var sT=9;function fila(dt,t){som.clima(papel===GAL?.2:.1,.1);sT-=dt;est.intensity=1.1*(pisca>0&&!calmo&&Math.sin(t*50)>0?.15:1);if(mon.visible&&fase==='f'){fila.v-=dt;mon.rotation.y=Math.atan2(cam.position.x-mon.position.x,cam.position.z-mon.position.z);if(fila.v<0){mon.visible=false;pisca=.4;}}
-  if(sT<=0){sT=rnd(9,16);var r=Math.random();if(r<.35){pisca=.8;som.range(.3,rnd(-1,1));}else if(r<.6){som.risada();}else if(papel!==RAT||r<.8){/* ele fica olhando do outro lado do trilho */mon.visible=true;para(t,0);mon.position.set(-3.2,2.2,rnd(-9,9));fila.v=papel===GAL?3.5:2.2;som.range(.25,-.6);}}}
+var sT=9;function fila(dt,t){som.clima(regra()===GAL?.2:.1,.1);sT-=dt;est.intensity=1.1*(pisca>0&&!calmo&&Math.sin(t*50)>0?.15:1);if(mon.visible&&fase==='f'){fila.v-=dt;mon.rotation.y=Math.atan2(cam.position.x-mon.position.x,cam.position.z-mon.position.z);if(fila.v<0){mon.visible=false;pisca=.4;}}
+  if(sT<=0){sT=rnd(9,16);var r=Math.random();if(r<.35){pisca=.8;som.range(.3,rnd(-1,1));}else if(r<.6){som.risada();}else if(regra()!==RAT||r<.8){/* ele fica olhando do outro lado do trilho */mon.visible=true;para(t,0);mon.position.set(-3.2,2.2,rnd(-9,9));fila.v=regra()===GAL?3.5:2.2;som.range(.25,-.6);}}}
 
 /* ================= CICLO ================= */
 var ant=0,envT=0,media=.016,lt=0;
 function quadro(ms){requestAnimationFrame(quadro);var br=(ms-ant)/1000,dt=Math.min(.1,br||0),t=ms/1000;ant=ms;if(document.hidden)return;T=on?Rede.hora():Date.now()/1000;
   if(tela==='jogo'){if(br<.3){media+=(br-media)*.03;if(media>.034&&(lt+=dt)>2.5){lt=0;media=.02;if(PR>.75){PR*=.8;mede();}}}
-    estado();if(tela!=='jogo')return;gente(dt,t);if(fase==='v'){passeio(dt,t);}else if(fase==='f')fila(dt,t);if(tela==='jogo'){camera(dt,t);if(fase==='v'&&eu&&papel===GAL&&(eu.desm>0||T-eu.t0>K.PAR.t+K.PAR.d-.9&&T-eu.t0<K.PAR.t+K.PAR.d))cara(eu.desm>0?2.6-eu.desm:T-eu.t0-K.PAR.t-K.PAR.d+.9,t);hud();}luzes(t,raio());if(emoT>0)emoT-=dt;
+    estado();if(tela!=='jogo')return;gente(dt,t);if(fase==='v'){passeio(dt,t);}else if(fase==='f')fila(dt,t);if(tela==='jogo'){camera(dt,t);if(fase==='v'&&eu&&regra()===GAL&&(eu.desm>0||T-eu.t0>K.PAR.t+K.PAR.d-.9&&T-eu.t0<K.PAR.t+K.PAR.d))cara(eu.desm>0?2.6-eu.desm:T-eu.t0-K.PAR.t-K.PAR.d+.9,t);hud();}luzes(t,raio());if(emoT>0)emoT-=dt;
     flash=Math.max(0,flash-dt*2.5);}
   else if(tela!=='fim')vitrine(dt,t);
   if(tela!=='fim')R.render(C,cam);
@@ -182,9 +183,10 @@ var vit=null;function vitrine(dt,t){if(!vit){vit=[];for(var i=0;i<8;i++)vit.push
 
 /* ================= TELAS ================= */
 function vibra(p){if(navigator.vibrate)try{navigator.vibrate(p);}catch(e){}}
-var msgT;function diz(s,mau){var m=$('msg');m.textContent=s;m.className='on'+(mau&&papel!==RAT?' mau':'');clearTimeout(msgT);msgT=setTimeout(function(){m.className='';},2400);}
+var msgT;function diz(s,mau){var m=$('msg');m.textContent=s;m.className='on'+(mau&&regra()!==RAT?' mau':'');clearTimeout(msgT);msgT=setTimeout(function(){m.className='';},2400);}
 function mostra(n){tela=n;['menu','como','fim','esc'].forEach(function(k){$(k).classList.toggle('on',k===n);});$('hud').classList.toggle('on',n==='jogo');if(n!=='jogo'){solta();som.clima(n==='menu'?.1:0,0);$('dor').style.opacity=$('preto').style.opacity=0;if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();}if(n==='menu'){papel=SAP;laura=0;tema();}else if(vit&&n==='jogo'){vit.forEach(function(v){C.remove(v.g);});vit=null;mon.visible=false;}}
-function comeca(p,la){if(p===GAL&&la==null){som.pancada(.5);mostra('esc');return;}laura=p===GAL&&la?1:0;papel=p;tema();fazMaos();perto.distance=9;if(bon[Rede.id]){C.remove(bon[Rede.id].g);delete bon[Rede.id];}mostra('jogo');acorda();cartao(['',laura?'Modo Laura':'Você é a galinha','Você é o rato','Você é um sapo','Você é um pug'][p],['',laura?'Nada avisa. Só 3 corações. Se acabarem, ele arranca você do trem. Boa sorte!':'Tem coisa no escuro esperando você. Desvie, e não olhe para trás quando ele estiver atrás.','Este passeio é estranho… Desvie das mãos. Se o susto for grande, você se esconde embaixo do banco.','Desvie das mãos, levante os braços para ganhar pontos e sorria para a foto!','Au, au! Desvie das mãos, levante as patinhas para ganhar pontos e sorria para a foto!'][p],naFila);}
+var quem=GAL;function escolhe(p){quem=p;$('escT').textContent=p===RAT?'Você é o rato':'Você é a galinha';mostra('esc');}
+function comeca(p,la){if((p===GAL||podeL)&&la==null){som.pancada(.5);escolhe(p);return;}laura=la?1:0;papel=p;tema();fazMaos();perto.distance=9;if(bon[Rede.id]){C.remove(bon[Rede.id].g);delete bon[Rede.id];}mostra('jogo');acorda();cartao(['',laura?'Modo Laura':'Você é a galinha',laura?'Modo Laura':'Você é o rato','Você é um sapo','Você é um pug'][p],['',laura?'Nada avisa. Só 3 corações. Se acabarem, ele arranca você do trem. Boa sorte!':'Tem coisa no escuro esperando você. Desvie, e não olhe para trás quando ele estiver atrás.',laura?'Desta vez nem o rato escapa. Nada avisa. Só 3 corações. Se acabarem, ele arranca você do trem!':'Este passeio é estranho… Desvie das mãos. Se o susto for grande, você se esconde embaixo do banco.','Desvie das mãos, levante os braços para ganhar pontos e sorria para a foto!','Au, au! Desvie das mãos, levante as patinhas para ganhar pontos e sorria para a foto!'][p],naFila);}
 function naFila(){mostra('jogo');fase='';eu=null;assiste=false;mon.visible=false;susL.intensity=0;sT=8;if(on)Rede.quer=1;else{Rede.id=1;trOff={n:(Date.now()/1000|0)%90000,t0:Date.now()/1000+9,as:[1,0,0,0,0,0,0,0]};}}
 function cartao(t,s,f){solta();$('kT').textContent=t;$('kS').textContent=s;$('cart').className='on';som.pancada(.7);var ok=0;function v(){if(ok)return;ok=1;$('cart').className='';$('cart').onclick=null;if(tela==='jogo')f();}setTimeout(v,4600);setTimeout(function(){if(!ok)$('cart').onclick=v;},600);}
 function fimPasseio(){if(eu.fim)return;eu.fim=1;foraN=eu.n;limpaObs();mon.visible=false;susL.intensity=0;$('preto').style.opacity=0;eu.desm=0;var t=trem();eu.as=t?t.as.slice():[];eu.nom={};eu.as.forEach(function(i){if(Rede.js[i])eu.nom[i]={nome:Rede.js[i].nome,p:0};});if(on&&eu.fora)Rede.quer=2;
@@ -194,9 +196,9 @@ function rank(){if(!eu||!eu.as)return;var l=[{n:($('inN').value||'Você')+' (voc
 var trava=null;function acorda(){if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){trava=l;}).catch(function(){});}function dorme(){if(trava){trava.release().catch(function(){});trava=null;}}
 function sair(){Rede.sai();Rede.fila=[];Rede.trem=null;on=false;trOff=null;limpaObs();for(var k in bon)C.remove(bon[k].g);bon={};eu=null;fase='';susL.intensity=0;dorme();mostra('menu');}
 Rede.ao.chega=function(j){if(tela==='jogo'&&fase==='f')diz(j.nome+' entrou no parque!');};Rede.ao.vai=function(j){if(tela==='jogo'&&fase==='f')diz(j.nome+' foi embora');};Rede.ao.caiu=function(){if(on){sair();$('avM').textContent='A internet caiu. Tente entrar de novo.';}};
-$('bE').onclick=function(){var n=$('inN').value.trim().slice(0,12),b=this;if(!n){$('avM').textContent='Escreva um apelido.';return;}som.liga();ls('ratao_nome',n);b.disabled=true;$('avM').textContent='';Rede.quer=0;Rede.entra(n).then(function(r){if(!r.ok){$('avM').textContent=r.erro==='cheio'?'Os parques estão cheios. Tente daqui a pouco.':'Algo deu errado. Tente de novo.';return;}on=true;foraN=0;comeca(r.papel);}).catch(function(){$('avM').textContent='Sem conexão. Tente de novo.';}).finally(function(){b.disabled=false;});};
-$('inN').onkeydown=function(e){if(e.key==='Enter')$('bE').click();};$('inN').value=ls('ratao_nome')||'';[].forEach.call(document.querySelectorAll('[data-t]'),function(b){b.onclick=function(){som.liga();on=false;foraN=0;comeca(+b.dataset.t);};});
-$('bNo').onclick=function(){comeca(GAL,0);};$('bLa').onclick=function(){comeca(GAL,1);};$('bC').onclick=function(){mostra('como');};$('bV').onclick=function(){mostra('menu');};$('bM').onclick=sair;$('bD').onclick=function(){som.liga();if(papel===GAL)mostra('esc');else{acorda();naFila();}};
+$('bE').onclick=function(){var n=$('inN').value.trim().slice(0,12),b=this;if(!n){$('avM').textContent='Escreva um apelido.';return;}som.liga();ls('ratao_nome',n);b.disabled=true;$('avM').textContent='';Rede.quer=0;Rede.entra(n).then(function(r){if(!r.ok){$('avM').textContent=r.erro==='cheio'?'Os parques estão cheios. Tente daqui a pouco.':'Algo deu errado. Tente de novo.';return;}on=true;foraN=0;podeL=r.la?1:0;comeca(r.papel);}).catch(function(){$('avM').textContent='Sem conexão. Tente de novo.';}).finally(function(){b.disabled=false;});};
+$('inN').onkeydown=function(e){if(e.key==='Enter')$('bE').click();};$('inN').value=ls('ratao_nome')||'';[].forEach.call(document.querySelectorAll('[data-t]'),function(b){b.onclick=function(){som.liga();on=false;foraN=podeL=0;comeca(+b.dataset.t);};});
+$('bNo').onclick=function(){comeca(quem,0);};$('bLa').onclick=function(){comeca(quem,1);};$('bC').onclick=function(){mostra('como');};$('bV').onclick=function(){mostra('menu');};$('bM').onclick=sair;$('bD').onclick=function(){som.liga();if(papel===GAL||podeL)escolhe(papel);else{acorda();naFila();}};
 var cert=0;$('aX').onclick=function(){if(Date.now()-cert<2600)return sair();cert=Date.now();diz('Toque no ✕ de novo para sair');};
 $('fP').onclick=function(){emo=1;emoT=1.6;som.tom('sine',300,620,.16,.14);};$('fA').onclick=function(){emo=2;emoT=2.2;};
 $('fT').onclick=function(){if(fase==='b'){var t=trem(),b=banco();for(var i=1;i<LUG;i++){var k=(b+i)%LUG;if(!t.as[k]){if(on){Rede.lugar=k;}t.as[k]=Rede.id;t.as[b]=0;som.passo(.5);return;}}diz('O trem está cheio!');}else{assiste=!assiste;camY=camX=0;camera.a=null;mon.visible=false;}};

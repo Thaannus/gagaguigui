@@ -64,7 +64,7 @@ if ($acao === 'entrar') {
       if (count($s['j']) >= MAX_JOG) return null;
       $id = $s['prox']++; $p = papel($nome);
       $s['j'][(string)$id] = ['nome' => $nome, 'papel' => $p, 'tok' => $tok, 'visto' => microtime(true)];
-      return ['ok' => true, 'lobby' => $n, 'id' => $id, 'tok' => $tok, 'papel' => $p, 'h' => microtime(true)];
+      return ['ok' => true, 'lobby' => $n, 'id' => $id, 'tok' => $tok, 'papel' => $p, 'la' => $p === 1 || apelido($nome) === NR, 'h' => microtime(true)];
     });
     if ($r) out($r);
   }

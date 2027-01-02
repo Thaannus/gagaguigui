@@ -8,18 +8,18 @@ function guarda(k,v){try{localStorage.setItem(k,v);}catch(e){}}function pega(k){
 function agora(){return Date.now()/1000;}
 function pode(z){return!!vip&&(z===vip||z==='c');} // 'c' = de todo VIP
 function natural(k,i){var n=CAT[k].nat;return look[k][0]!==i&&n&&n[i]!==undefined?n[i]:look[k][1];}
-function comuns(q){return q.itens.length-Object.keys(q.vip||{}).length;}
+function comuns(q){return q.itens.map(function(_,i){return i;}).filter(function(i){return!(q.vip&&q.vip[i]);});}
 /* peças VIP: dependem do apelido (só o resumo dele fica aqui) */
 var vip='',vipK=3,VIPS={'710c3b9cf649959e53a7acff8c90701671c5059b0c0c9748a7db80393cd49f64':'a','2134f4069db221b4fe1ca06e6ddff348bebb480cbb309987b8a390f5c0491069':'a','6c627fc26db1aea21a724b0a032b4e064a6c58b1f28377050cb1b356c5c7fece':'a','316cf64b3a608175127a278baa20239014db8502a72c9bf94e0e6242fb272070':'b'};
 function veVip(n){var t=n.toLowerCase().replace(/[áàãâ]/g,'a').replace(/[éê]/g,'e').replace(/í/g,'i').replace(/[óô]/g,'o');
   return Promise.resolve().then(function(){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('desfile:'+t));}).then(function(b){return VIPS[Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2);}).join('')]||'';}).catch(function(){return'';})
-    .then(function(v){vip=v;if(v==='b'&&JSON.stringify(look)===JSON.stringify(PADRAO)){look=look.map(function(x){return x.slice();});look[1]=[0,15,0];look[A.ix.cima]=[0,9,0];look[A.ix.baixo]=[0,10,0];}look=look.map(function(x,k){var z=CAT[k].vip;return z&&z[x[0]]&&!pode(z[x[0]])?[0,x[1],x[2]]:x;});});}
+    .then(function(v){vip=v;if(v==='b'&&!pega('desfile_base'))poeBase('b');look=look.map(function(x,k){var z=CAT[k].vip;return z&&z[x[0]]&&!pode(z[x[0]])?[0,x[1],x[2]]:x;});});}
 function ehNada(k,i){return i===0&&/^(Nada|Nenhum)$/.test(CAT[k].itens[0]);}
 
 /* ---------- regras dos robôs (iguais às do desfile.php) ---------- */
 function lookRobo(tema){
   var T=D.temas[tema],cap=45+rnd(46),uv=T.pref.vestido&&rnd(100)<65;
-  var r=CAT.map(function(q){var p=T.pref[q.id],i=rnd(comuns(q));
+  var r=CAT.map(function(q){var p=T.pref[q.id],i=sorteia(comuns(q));
     if(p&&rnd(100)<cap)i=sorteia(p);else if(/cabeca|oculos|costas|mao|joia/.test(q.id)&&rnd(100)<70)i=0;
     if(q.id==='vestido')i=uv?sorteia(p):0;
     return[i,rnd(100)<cap?sorteia(T.cores):rnd(D.cores.length),rnd(100)<55?0:rnd(D.estampas.length)];});
@@ -63,6 +63,13 @@ var PADRAO=[[1,0,0],[2,15,0],[0,0,0],[0,13,0],[0,13,0],[0,9,0],[0,0,0],[0,16,0],
 function valido(l){return Array.isArray(l)&&l.length===CAT.length&&l.every(function(x,k){return Array.isArray(x)&&x.length===3&&x.every(function(v,i){return Number.isInteger(v)&&v>=0&&v<[CAT[k].itens.length,D.cores.length,D.estampas.length][i];});});}
 try{look=JSON.parse(pega('desfile_look'));}catch(e){}if(!valido(look))look=PADRAO;
 $('apelido').value=pega('desfile_nome')||'';
+/* com quem começar: 'a' cabelo comprido, 'b' cabelo curtinho; é para esse visual que o Reiniciar volta */
+var base=pega('desfile_base')==='b'?'b':'a';
+function poeBase(b){base=b;guarda('desfile_base',b);look=look.map(function(x){return x.slice();});look[1]=b==='b'?[11,15,0]:[2,15,0];reinicia();pintaBase();}
+function pintaBase(){['a','b'].forEach(function(b){var e=$('base-'+b);e.className=b===base?'on':'';e.setAttribute('aria-pressed',b===base);});}
+['a','b'].forEach(function(b){var e=$('base-'+b),c=document.createElement('canvas'),g,l=PADRAO.map(function(x){return x.slice();});c.width=c.height=152;g=c.getContext('2d');g.scale(.8,.8);g.translate(95,408);if(b==='b'){l[1]=[11,15,0];l[A.ix.cima]=[10,9,0];}
+  A.boneco(g,l,{t:1});e.append(c);e.onclick=function(){poeBase(b);};});
+pintaBase();
 
 /* ---------- entrar e trocar recados ---------- */
 function nomeOk(){var n=$('apelido').value.replace(/[^\p{L} ]/gu,'').replace(/\s+/g,' ').trim();if(!n){$('aviso').textContent='Escreva um apelido só com letras.';$('apelido').focus();return'';}guarda('desfile_nome',n);return n;}
@@ -123,12 +130,14 @@ function vestiario(){
   var ab=tag('div','abas'),co=tag('div'),it=tag('div'),pe2=tag('div','pe');co.id='cores';it.id='itens';
   function poeAba(k,nome){var cl=k==='vip'?'vip':'',b=botao(cl+(k===aba?' on':''),nome,function(){aba=k;som.toque(520);Array.prototype.forEach.call(ab.children,function(z){z.classList.toggle('on',z===b);});b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});conteudo();});ab.append(b);}
   if(vip)poeAba('vip','VIP');CAT.forEach(function(q,k){poeAba(k,q.nome);});
-  pe2.append(botao('bt b','Reiniciar',function(){reinicia();conteudo();som.toque(480);}),botao('bt b','Surpresa',function(){var l=lookRobo(S.tema);l[0]=[rnd(CAT[0].itens.length),0,0];if(vip)CAT.forEach(function(q,k){var z=Object.keys(q.vip||{}).filter(function(i){return pode(q.vip[i]);});if(z.length&&rnd(2)){var i=+sorteia(z);l[k]=[i,q.nat&&q.nat[i]!==undefined?q.nat[i]:l[k][1],l[k][2]];}});look=l;mudou();conteudo();som.toque(700);}),
+  pe2.append(botao('bt b','Reiniciar',function(){reinicia();conteudo();som.toque(480);}),botao('bt b','Surpresa',function(){var l=lookRobo(S.tema);[0,1,2].forEach(function(k){l[k]=look[k];});if(vip)CAT.forEach(function(q,k){var z=Object.keys(q.vip||{}).filter(function(i){return pode(q.vip[i]);});if(z.length&&rnd(2)){var i=+sorteia(z);l[k]=[i,q.nat&&q.nat[i]!==undefined?q.nat[i]:l[k][1],l[k][2]];}});if(base==='b')Object.keys(SAIAS).forEach(function(id){var k=A.ix[id];if(SAIAS[id].indexOf(l[k][0])>=0)l[k][0]=0;});look=l;mudou();conteudo();som.toque(700);}),
     botao('bt ok','Estou pronto!',function(){pronto=true;fila.pronto='1';lookMudou=true;som.toque(880);vestiario();}));
   p.append(ab,co,it,pe2);ab.querySelector('.on').scrollIntoView({inline:'center',block:'nearest'});conteudo();
 }
+/* o Surpresa não sorteia estas para quem começou com o menino (mas dá para escolher na mão) */
+var SAIAS={vestido:[1,2,3,4,9,10],baixo:[3,4,5],cima:[5],sapato:[2],cabeca:[7,10],costas:[1]};
 /* tira roupas e acessórios; pele, cabelo e rosto continuam */
-function reinicia(){look=PADRAO.map(function(x,k){return(k<3?look[k]:x).slice();});if(vip==='b'){look[A.ix.cima]=[0,9,0];look[A.ix.baixo]=[0,10,0];}mudou();}
+function reinicia(){look=PADRAO.map(function(x,k){return(k<3?look[k]:x).slice();});if(base==='b'){look[A.ix.cima]=[10,9,0];look[A.ix.baixo]=[7,10,0];}mudou();}
 function mudou(){lookMudou=true;guarda('desfile_look',JSON.stringify(look));}
 /* recorte de cada miniatura: centro x, centro y, tamanho */
 var ZOOM={pele:[0,-300,150],cabelo:[0,-292,220],rosto:[0,-294,120],vestido:[0,-130,280],cima:[0,-196,130],baixo:[0,-84,170],sapato:[0,-26,80],cabeca:[0,-350,190],oculos:[0,-296,125],costas:[0,-165,290],mao:[60,-200,170],joia:[0,-212,92],pose:[0,-225,300]};
@@ -144,7 +153,7 @@ function conteudo(){
   if(q.cor)D.cores.forEach(function(_,i){var b=botao(look[k][1]===i?'on':'','',function(){escolhe([look[k][0],i,look[k][2]]);});b.style.background=A.tintaCss(i);b.setAttribute('aria-label','Cor '+(i+1));co.append(b);});
   if(vp){var NB=['Rato','Galinha','Pug'],grupos={Rato:[],Galinha:[],Pug:[],Especiais:[]};CAT.forEach(function(z,j){Object.keys(z.vip||{}).forEach(function(i){i=+i;if(!pode(z.vip[i]))return;grupos[z.vip[i]==='c'?NB[i-(j===vx?18:j===A.ix.cabeca?18:j===A.ix.sapato?10:14)]:'Especiais'].push([z,j,i]);});});
     Object.keys(grupos).forEach(function(nome){it.append(tag('h3','',nome));grupos[nome].forEach(function(p){var z=p[0],j=p[1],i=p[2];var on=look[j][0]===i,b=botao('ouro'+(on?' on':''),'',function(){vipK=k=j;q=z;escolhe([on?0:i,natural(j,i),look[j][2]]);});b.append(mini(j,[i,natural(j,i),look[j][2]]),document.createTextNode(z.itens[i]));it.append(b);});});
-    if(k===vx&&look[vx][0]>=comuns(q))estampas();return;}
+    if(k===vx&&q.vip[look[vx][0]])estampas();return;}
   q.itens.forEach(function(n,i){if(q.vip&&q.vip[i])return;var b=botao(look[k][0]===i?'on':'','',function(){escolhe([i,look[k][1],look[k][2]]);});b.append(mini(k,[i,look[k][1],look[k][2]]),document.createTextNode(n));it.append(b);});
   function estampas(){it.append(tag('h3','','Estampa'));D.estampas.forEach(function(n,i){var b=botao(look[k][2]===i?'on':'','',function(){escolhe([look[k][0],look[k][1],i]);});b.append(mini(k,[look[k][0],look[k][1],i]),document.createTextNode(n));it.append(b);});}
   if(q.est&&!ehNada(k,look[k][0]))estampas();

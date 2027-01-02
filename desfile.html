@@ -64,6 +64,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--azul);outline-o
 #entra>*{max-width:440px;margin-left:auto;margin-right:auto;display:block;width:100%}
 h1{font:800 clamp(36px,11vw,52px)/.95 'Baloo 2';text-align:center;margin:0 0 8px}
 #entra p{text-align:center;margin:0 auto 11px;font-size:17px}
+.bases{display:flex!important;justify-content:center;gap:12px;margin-bottom:10px}.bases button{border:3px solid var(--ink);border-radius:18px;background:#fff;padding:0;width:84px;height:78px;overflow:hidden}.bases canvas{display:block;width:76px;height:76px;margin:auto}.bases .on{background:#ffd9e8;box-shadow:0 0 0 4px var(--pink)}
 #apelido{border:3px solid var(--ink);border-radius:16px;padding:11px 14px;font-size:19px;background:#fff;margin-bottom:11px;text-align:center}
 #entra .bt{margin-bottom:10px}#aviso{min-height:1.3em;color:#b3134e;margin:0 auto!important}
 @media(min-width:800px) and (orientation:landscape){#jogo{flex-direction:row}#painel,#painel.veste{width:430px;height:auto;border-top:0;border-left:4px solid var(--ink);justify-content:center;padding-top:14px}#painel.veste{justify-content:stretch}#inicio{flex-direction:row}#entra{width:430px;border-top:0;border-left:4px solid var(--ink);display:flex;flex-direction:column;justify-content:center}.lista{max-height:60vh}#itens{grid-template-columns:repeat(4,1fr)}.abas,#cores{flex-wrap:wrap}}
@@ -85,6 +86,7 @@ h1{font:800 clamp(36px,11vw,52px)/.95 'Baloo 2';text-align:center;margin:0 0 8px
   <div id="entra">
     <h1>Desfile Fashion</h1>
     <p>Monte um look para o tema, desfile e dê até 5 estrelas.</p>
+    <div class="bases" role="group" aria-label="Com quem você quer começar?"><button type="button" id="base-a" aria-label="Menina"></button><button type="button" id="base-b" aria-label="Menino"></button></div>
     <input id="apelido" maxlength="14" placeholder="Seu apelido" aria-label="Seu apelido" autocomplete="off" spellcheck="false">
     <button class="bt p" id="online">Jogar online</button>
     <button class="bt b" id="sozinho">Jogar só com robôs</button>

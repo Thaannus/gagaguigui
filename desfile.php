@@ -23,13 +23,18 @@ function apelido($n){
   foreach (['caralh','porra','merda','bosta','buceta','boceta','puta','puto','viado','foder','fodas','fodid','piroca','cacete','arrombad','punhet','xoxota','xereca','fuck','shit','bitch','nazi','hitler','estupr','sexo','penis','vagina','otario','vadia','piranha'] as $x) if (strpos($c, $x) !== false) return '';
   return in_array($c, ['cu','pau','pinto','rola','pica'], true) ? '' : $n;
 }
-/* look = uma trinca [peça, cor, estampa] por categoria; volta null se vier torto */
-function look($v, $bot = false){
+/* peças VIP: dependem do apelido (só o resumo dele fica aqui) */
+const VIPS = ['710c3b9cf649959e53a7acff8c90701671c5059b0c0c9748a7db80393cd49f64' => 'a', '2134f4069db221b4fe1ca06e6ddff348bebb480cbb309987b8a390f5c0491069' => 'a', '6c627fc26db1aea21a724b0a032b4e064a6c58b1f28377050cb1b356c5c7fece' => 'a', '316cf64b3a608175127a278baa20239014db8502a72c9bf94e0e6242fb272070' => 'b'];
+function vip($n){ return VIPS[hash('sha256', 'desfile:' . strtr(mb_strtolower(trim($n)), ['á'=>'a','à'=>'a','ã'=>'a','â'=>'a','é'=>'e','ê'=>'e','í'=>'i','ó'=>'o','ô'=>'o']))] ?? ''; }
+function comuns($c){ return count($c['itens']) - count($c['vip'] ?? []); } // as VIP ficam sempre no fim da lista
+/* look = uma trinca [peça, cor, estampa] por categoria; volta null se vier torto. Peça VIP de quem não é VIP vira a primeira da lista */
+function look($v, $vip){
   global $D; if (!is_array($v) || count($v) !== count($D['cats'])) return null; $r = [];
   foreach ($D['cats'] as $k => $c) {
     $x = $v[$k] ?? null; if (!is_array($x) || count($x) !== 3) return null;
     $lim = [count($c['itens']), count($D['cores']), count($D['estampas'])]; $t = [];
     for ($i = 0; $i < 3; $i++) { if (!isset($x[$i]) || !is_int($x[$i]) || $x[$i] < 0 || $x[$i] >= $lim[$i]) return null; $t[] = $x[$i]; }
+    if (isset($c['vip'][$t[0]]) && $c['vip'][$t[0]] !== $vip) $t[0] = 0;
     $r[] = $t;
   }
   return $r;
@@ -37,7 +42,7 @@ function look($v, $bot = false){
 function look_robo($tema){
   global $D; $T = $D['temas'][$tema]; $r = []; $caprichado = random_int(45, 90); $usaVestido = isset($T['pref']['vestido']) && random_int(0, 99) < 65;
   foreach ($D['cats'] as $c) {
-    $p = $T['pref'][$c['id']] ?? null; $i = random_int(0, count($c['itens']) - 1);
+    $p = $T['pref'][$c['id']] ?? null; $i = random_int(0, comuns($c) - 1);
     if ($p && random_int(0, 99) < $caprichado) $i = sorteia($p);
     elseif (in_array($c['id'], ['cabeca','oculos','costas','mao','joia'], true) && random_int(0, 99) < 70) $i = 0;
     if ($c['id'] === 'vestido') $i = $usaVestido ? sorteia($p) : 0;
@@ -49,11 +54,12 @@ function look_robo($tema){
 }
 /* estrelas que um robô dá: quanto mais a ver com o tema, melhor */
 function nota_robo($l, $tema){
-  global $D; $T = $D['temas'][$tema]; $a = 0; $cor = 0; $vest = 0;
+  global $D; $T = $D['temas'][$tema]; $a = 0; $cor = 0; $vest = 0; $nv = 0;
   foreach ($D['cats'] as $k => $c) if ($c['id'] === 'vestido') $vest = $l[$k][0];
   foreach ($D['cats'] as $k => $c) {
     $id = $c['id']; if ($vest && ($id === 'cima' || $id === 'baixo')) continue;
     if (in_array($l[$k][0], $T['pref'][$id] ?? [], true)) $a++;
+    if (isset($c['vip'][$l[$k][0]]) && $nv < 2) { $nv++; $a++; } // VIP combina com qualquer tema
     if (!empty($c['cor']) && $id !== 'cabelo' && !($l[$k][0] === 0 && in_array($c['itens'][0], ['Nada', 'Nenhum'], true)) && in_array($l[$k][1], $T['cores'], true)) $cor++;
   }
   if ($cor >= 2) $a++;
@@ -124,13 +130,13 @@ $acao = campo('acao');
 if ($acao === 'ping') out(['ok' => true]);
 if ($acao === 'entrar') {
   $nome = apelido(campo('nome')); if ($nome === '') out(['ok' => false, 'erro' => 'nome']);
-  $lk = look(json_decode(campo('look'), true)); if (!$lk) out(['ok' => false, 'erro' => 'look']);
+  $vip = vip($nome); $lk = look(json_decode(campo('look'), true), $vip); if (!$lk) out(['ok' => false, 'erro' => 'look']);
   $tok = bin2hex(random_bytes(8));
   for ($n = 1; $n <= LOBBIES; $n++) {
-    $r = mexe($n, function(&$s, $agora) use ($nome, $tok, $n, $lk) {
+    $r = mexe($n, function(&$s, $agora) use ($nome, $tok, $n, $lk, $vip) {
       if (count(humanos($s)) >= MAX_JOG) return null;
       $joga = $s['fase'] === 'sala' || ($s['fase'] === 'vestir' && $s['fim'] - $agora > 35); $id = (string)$s['prox']++;
-      $s['j'][$id] = ['nome' => $nome, 'tok' => $tok, 'visto' => $agora, 'joga' => $joga, 'pronto' => false, 'look' => $lk];
+      $s['j'][$id] = ['nome' => $nome, 'tok' => $tok, 'visto' => $agora, 'joga' => $joga, 'pronto' => false, 'vip' => $vip, 'look' => $lk];
       if ($s['fase'] === 'vestir' && $joga) robos($s);
       return ['lobby' => $n, 'id' => (int)$id, 'tok' => $tok] + estado($s, $id, $agora);
     });
@@ -145,7 +151,7 @@ $r = mexe($n, function(&$s, $agora) use ($id, $tok, $acao) {
   if (!isset($s['j'][$id]['tok']) || !hash_equals($s['j'][$id]['tok'], $tok)) return ['ok' => false, 'erro' => 'fora'];
   if ($acao === 'sair') { unset($s['j'][$id]); return ['ok' => true]; }
   $s['j'][$id]['visto'] = $agora;
-  if (campo('look') !== '' && strlen(campo('look')) < 400 && ($l = look(json_decode(campo('look'), true)))) $s['j'][$id]['look'] = $l;
+  if (campo('look') !== '' && strlen(campo('look')) < 400 && ($l = look(json_decode(campo('look'), true), $s['j'][$id]['vip'] ?? ''))) $s['j'][$id]['look'] = $l;
   if (campo('pronto') !== '' && $s['fase'] === 'vestir') $s['j'][$id]['pronto'] = campo('pronto') === '1';
   $alvo = (int)campo('alvo'); $est = (int)campo('est');
   if ($s['fase'] === 'desfile' && $est >= 1 && $est <= 5 && $alvo !== (int)$id)

@@ -36,11 +36,15 @@ function tira(&$s, $id){
 }
 function aparencia($c){ return is_string($c) && preg_match('/^(t[a-z]{2,12}|d\d{1,3})$/', $c) ? $c : null; }
 
+/* ninguém escreve na sala: fala é só o número de uma frase pronta, e carinha ou coisa não pode ter letra nem número */
+function frase($t){ return is_string($t) && preg_match('/^\d{1,3}$/', $t) === 1; }
+function figura($t){ return is_string($t) && preg_match('/^[^\p{L}\p{N}]+$/u', $t) === 1; }
+
 /* aplica um pedido de um jogador; devolve o id se foi recusado */
 function aplica(&$s, $id, $o){
   $k = $o['k'] ?? ''; $i = $o['i'] ?? '';
   if ($k === 'cena') { if (in_array($o['c'] ?? '', CENAS, true)) $s['cena'] = $o['c']; return null; }
-  if ($k === 'nar') { $s['nar'] = ['t' => txt($o['t'] ?? '', 90), 'n' => (int)num($o['n'] ?? 0, 0, 1e9)]; return null; }
+  if ($k === 'nar') { if (!frase($o['t'] ?? '')) return null; $s['nar'] = ['t' => $o['t'], 'n' => (int)num($o['n'] ?? 0, 0, 1e9)]; return null; }
   if (!is_string($i) || !preg_match('/^\d{1,5}_[a-z0-9]{1,10}$/', $i)) return null;
   if ($k === 'a+' || $k === 'a' || $k === 'a-') {
     if (strpos($i, $id . '_') !== 0) return null;              /* cada um só mexe nos seus */
@@ -59,14 +63,17 @@ function aplica(&$s, $id, $o){
     if (isset($o['s'])) $a['s'] = num($o['s'], .5, 1.7);
     if (isset($o['f'])) $a['f'] = $o['f'] < 0 ? -1 : 1;
     if (isset($o['r']) && is_string($o['r']) && preg_match('/^(g|r|p|m|h[1-8])?$/', $o['r'])) $a['r'] = $o['r'];   /* fantasia */
-    foreach (['ac' => 12, 'em' => 12, 'fala' => 90] as $q => $max)
-      if (isset($o[$q]) && is_array($o[$q])) $a[$q] = [txt($o[$q][0] ?? '', $max), (int)num($o[$q][1] ?? 0, 0, 1e9)];
+    if (isset($o['ac'][0]) && (!is_string($o['ac'][0]) || !preg_match('/^(pula|danca|gira|tchau|voa|medo|cai|dorme)$/', $o['ac'][0]))) unset($o['ac']);
+    if (isset($o['em'][0]) && !figura($o['em'][0])) unset($o['em']);
+    if (isset($o['fala'][0]) && !frase($o['fala'][0])) unset($o['fala']);
+    foreach (['ac' => 12, 'em' => 12, 'fala' => 3] as $q => $max)
+      if (isset($o[$q]) && is_array($o[$q]) && isset($o[$q][0])) $a[$q] = [txt($o[$q][0] ?? '', $max), (int)num($o[$q][1] ?? 0, 0, 1e9)];
     return null;
   }
   if ($k === 'o-') { unset($s['o'][$i]); return null; }
   if ($k === 'o+') {
     if (count($s['o']) >= MAX_OBJ) return $i;
-    $e = $o['e'] ?? ''; if (!is_string($e) || $e === '' || mb_strlen($e) > 8) return $i;
+    $e = $o['e'] ?? ''; if (!is_string($e) || $e === '' || mb_strlen($e) > 8 || !(figura($e) || preg_match('/^d\d{1,3}$/', $e))) return $i;
     $s['o'][$i] = ['e' => txt($e, 8), 'x' => 800, 'y' => 760, 's' => 1];
   }
   if (($k === 'o+' || $k === 'o') && isset($s['o'][$i])) {

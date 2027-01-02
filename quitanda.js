@@ -45,8 +45,17 @@ function faz(tipo){var a=S.a[sel];if(!a)return;
   if(tipo==='vira'){muda(sel,{f:-a.f});return;}
   var n=conta();a.acI=agora;muda(sel,{ac:[tipo,n]});a.acN=n;som(tipo);}
 function carinha(e){var a=S.a[sel];if(!a)return;var n=conta();a.emI=agora;a.emN=n;muda(sel,{em:[e,n]});som('pop');}
-function fala(t){var a=S.a[sel];t=t.trim();if(!a||!t)return;var n=conta();a.falaI=agora;a.falaN=n;muda(sel,{fala:[t,n]});som('fala');}
-function narra(t){t=t.trim();if(!t)return;narN=conta();narr={t:t,i:agora};op({k:'nar',t:t,n:narN});som('pop');}
+/* só frases prontas: pela internet vai o número da frase, nunca um texto */
+var FRASES=[
+['👋 Conversa',0,['Oi, turma!','Tudo bem?','Qual é o seu nome?','Eu sou novo aqui!','Você é meu amigo!','Sim!','Não!','Talvez...','Obrigado!','Por favor!','Desculpa!','Tchau, até amanhã!']],
+['🎈 Brincar',20,['Vamos brincar?','Eu começo!','Agora é a sua vez!','Vem comigo!','Me espera!','Você não me pega!','Achei você!','Ganhei!','De novo! De novo!','Vamos fazer uma festa!','Feliz aniversário!','Olha o que eu sei fazer!']],
+['😄 Sentimentos',40,['Hahaha!','Que legal!','Eu adorei!','Que susto!','Que medo!','Estou triste...','Estou bravo!','Estou com fome!','Estou com sono...','Que nojo!','Estou com saudade!','Uau!']],
+['🗺️ Aventura',60,['Socorro!','Eu salvo você!','Eu tive uma ideia!','Quem está aí?','Que barulho foi esse?','Tem um mistério aqui!','Olha ali!','Corre!','Cuidado!','Cadê todo mundo?','Foi você!','Não fui eu!','Conseguimos!']],
+['🍎 Quitanda',80,['Bem-vindos à Vila da Quitanda!','Quem quer uma fruta?','Está tudo fresquinho!','Vamos cuidar da horta!','Que delícia!','O prefeito chegou!','Reunião de emergência!']],
+['📖 Narrador',100,['Era uma vez...','Num lindo dia...','De repente...','Enquanto isso...','Mais tarde...','No dia seguinte...','Naquela noite...','E então...','E viveram felizes para sempre!','Continua...','Fim!']]];
+function frase(k){k=+k;for(var i=0;i<FRASES.length;i++){var t=FRASES[i][2][k-FRASES[i][1]];if(k>=FRASES[i][1]&&t)return t;}return'';}
+function fala(k){var a=S.a[sel],t=frase(k);if(!a||!t)return;var n=conta();a.falaI=agora;a.falaN=n;a.fala=[t,n];op({k:'a',i:sel,fala:[String(k),n]});som('fala');}
+function narra(k){narN=conta();narr={t:frase(k),i:agora};op({k:'nar',t:String(k),n:narN});som('pop');}
 function dur(t){return 3.2+t.length*.085;}
 
 /* ---------- som ---------- */
@@ -154,14 +163,8 @@ $('fX').onclick=fecha;
 function abre(t){$('fT').textContent=t;$('fC').textContent='';$('folha').hidden=false;$('folha').scrollTop=0;return $('fC');}
 function el(t,cl,tx,pai,fn){var e=document.createElement(t);if(cl)e.className=cl;if(tx)e.textContent=tx;if(pai)pai.appendChild(e);if(fn)e.onclick=fn;return e;}
 function precisa(){if(S.a[sel])return true;escolher();return false;}
-var querNar=false;
-$('bFala').onclick=function(){if(!precisa())return;var q=S.a[sel],f=abre('O que '+(q.n||'seu personagem')+' vai falar?');
-  var d=el('div','fala','',f),i=el('input','','',d);i.maxLength=90;i.placeholder='Escreva a fala aqui';i.autocomplete='off';i.setAttribute('aria-label','Fala');i.enterKeyHint='send';
-  function vai(){if(!i.value.trim())return;(querNar?narra:fala)(i.value);i.value='';fecha();}
-  el('button','bt v','Falar',d,vai);i.onkeydown=function(e){if(e.key==='Enter')vai();};
-  var l=el('label','nar','',f),b=el('input','','',l);b.type='checkbox';b.checked=querNar;b.onchange=function(){querNar=b.checked;};el('span','','Sou o narrador (aparece lá em cima: "Era uma vez...")',l);
-  var p=el('div','frases','',f);['Oi, turma!','Vamos brincar?','Socorro!','Eu tive uma ideia!','Hahaha!','Quem está aí?','Estou com fome!','Você é meu amigo!','Que medo!','Fim!'].forEach(function(t){el('button','',t,p,function(){fala(t);fecha();});});
-  i.focus();};
+$('bFala').onclick=function(){if(!precisa())return;var f=abre('O que '+(S.a[sel].n||'seu personagem')+' vai falar?');
+  FRASES.forEach(function(g){el('h3','',g[0],f);var p=el('div','frases','',f);g[2].forEach(function(t,i){el('button','',t,p,function(){(g[1]===100?narra:fala)(g[1]+i);fecha();});});});};
 $('bCara').onclick=function(){if(!precisa())return;var f=el('div','gr','',abre('Como ele está?'));['😀','😂','😍','😢','😡','😱','😴','🤔','😎','🤢','🥳','😳','❤️','💔','❓','❗','💡','⭐','🎵','💨'].forEach(function(e){el('button','',e,f,function(){carinha(e);fecha();});});};
 $('bAcao').onclick=function(){if(!precisa())return;var f=el('div','gr rot','',abre('O que ele vai fazer?'));[['🦘','Pular','pula'],['💃','Dançar','danca'],['🌀','Girar','gira'],['👋','Dar tchau','tchau'],['🦸','Voar','voa'],['🙈','Ter medo','medo'],['🤕','Cair','cai'],['💤','Dormir','dorme'],['↔️','Virar','vira'],['🔼','Crescer','maior'],['🔽','Encolher','menor']].forEach(function(q){var b=el('button','',q[0],f,function(){faz(q[2]);if(q[2]!=='maior'&&q[2]!=='menor')fecha();});el('span','',q[1],b);});};
 function poeObj(e){if(Object.keys(S.o).length>=40){avisa('Já tem muita coisa aqui! Arraste alguma para a lixeira.');return;}var id=novoId(),a=S.a[sel],x=Math.max(60,Math.min(1540,(a?a.dx:cam.x)+(a?a.f:1)*(150+Math.random()*60))),y=Math.min(880,(a?a.dy:760)+15);S.o[id]={e:e,x:x,y:y,dx:x,dy:y-60,s:1,toca:agora};op({k:'o+',i:id,e:e,x:x,y:y,s:1});som('pop');}
@@ -243,13 +246,13 @@ function volta(r0){posta({acao:'entrar',sala:r0.sala,nome:apelido(),semsala:1}).
 function fimSala(){avisa('Essa sala acabou.');sair();}
 function recebe(r){
   if(r.cena!==S.cena&&agora-cenT>2.5){S.cena=r.cena;rotulo();fecha();som('danca');}S.j=r.j;
-  if(r.nar&&r.nar.n!==narN){if(rede.viu)narr={t:r.nar.t,i:agora};narN=r.nar.n;}
+  if(r.nar&&r.nar.n!==narN){var tn=frase(r.nar.t);if(rede.viu&&tn)narr={t:tn,i:agora};narN=r.nar.n;}
   (r.nao||[]).forEach(function(i){if(S.a[i]&&meu(i)){avisa((S.a[i].n||'Esse')+' já foi escolhido por um amigo!');delete S.a[i];if(sel===i)sel=meus()[0]||null;if(!sel)escolher();}else delete S.o[i];});
   Object.keys(S.a).forEach(function(i){if(!meu(i)&&!r.a[i])delete S.a[i];});
   Object.keys(r.a).forEach(function(i){if(meu(i))return;var b=r.a[i],a=S.a[i];
     if(!a){a=S.a[i]=Object.assign({},b,{dx:b.x,dy:b.y,v:0,nasce:agora});a.falaN=b.fala&&b.fala[1];a.emN=b.em&&b.em[1];a.acN=b.ac&&b.ac[1];if(b.ac&&b.ac[0]==='dorme')a.acI=agora;if(!$('escolha').hidden)escolherAtualiza();return;}
     a.x=b.x;a.y=b.y;a.s=b.s;a.r=b.r;if(Math.abs(a.x-a.dx)<8)a.f=b.f;
-    if(b.fala&&b.fala[1]!==a.falaN){a.fala=b.fala;a.falaN=b.fala[1];a.falaI=agora;som('fala');}
+    if(b.fala&&b.fala[1]!==a.falaN){a.falaN=b.fala[1];var tf=frase(b.fala[0]);if(tf){a.fala=[tf,a.falaN];a.falaI=agora;som('fala');}}
     if(b.em&&b.em[1]!==a.emN){a.em=b.em;a.emN=b.em[1];a.emI=agora;}
     if(b.ac&&b.ac[1]!==a.acN){a.ac=b.ac;a.acN=b.ac[1];a.acI=agora;som(b.ac[0]);}});
   Object.keys(S.o).forEach(function(i){if(!r.o[i]&&!(agora-(S.o[i].toca||-9)<4))delete S.o[i];});

@@ -1,0 +1,42 @@
+window.DESFILE=
+{
+"cats":[
+{"id":"pele","nome":"Pele","itens":["Clara","Pêssego","Dourada","Canela","Marrom","Escura","Verde","Lilás"]},
+{"id":"cabelo","nome":"Cabelo","cor":1,"itens":["Curtinho","Chanel","Longo liso","Ondulado","Black power","Rabo de cavalo","Maria-chiquinha","Coque","Tranças","Moicano","Cachos"]},
+{"id":"rosto","nome":"Rosto","itens":["Feliz","Piscadinha","Estiloso","Fofo","Vampirinho","Glitter","Gatinho"]},
+{"id":"vestido","nome":"Look inteiro","cor":1,"est":1,"itens":["Nenhum","Princesa","Verão","Gala","Fada","Jardineira","Astronauta","Smoking","Casacão","Sereia","Caipira","Super-herói"]},
+{"id":"cima","nome":"Blusa","cor":1,"est":1,"itens":["Camiseta","Moletom","Regata","Camisa e gravata","Jaqueta","Bufante","Time","Futurista"]},
+{"id":"baixo","nome":"Calça e saia","cor":1,"est":1,"itens":["Calça","Boca de sino","Short","Saia rodada","Saia longa","Tutu","Rasgada"]},
+{"id":"sapato","nome":"Sapato","cor":1,"itens":["Tênis","Bota","De laço","Plataforma","Galocha","Sandália","Pantufa","Bota de neve"]},
+{"id":"cabeca","nome":"Cabeça","cor":1,"itens":["Nada","Coroa","Boné","Praia","Bruxa","Pirata","Gatinho","Laço","Unicórnio","Capacete","Flores","Anteninhas","Gorro","Palha","Cartola"]},
+{"id":"oculos","nome":"Óculos","cor":1,"itens":["Nada","Escuros","Redondos","Coração","Estrela","Máscara","Tapa-olho"]},
+{"id":"costas","nome":"Costas","cor":1,"itens":["Nada","Fada","Anjo","Morcego","Capa","Mochila","Foguete"]},
+{"id":"mao","nome":"Na mão","cor":1,"itens":["Nada","Bolsa","Varinha","Microfone","Buquê","Guarda-chuva","Sorvete","Espada","Livro","Bola","Guitarra","Pirulito"]},
+{"id":"joia","nome":"Pescoço","cor":1,"itens":["Nada","Pérolas","Coração","Cachecol","Borboleta","Medalha","Colar de flores"]},
+{"id":"pose","nome":"Pose","itens":["Tchauzinho","Na cintura","Braços pra cima","Diva"]}
+],
+"cores":["#ffffff","#3d354b","prata","#ea3b45","#ff8b3d","#ffd23f","#4fb860","#3fc9b5","#7ed0f5","#3c6fe0","#2b3a78","#8e55d9","#cbb0ff","#ff4f93","#ffb6d0","#8a5a3b","ouro","arco","#ecd0a0"],
+"estampas":["Lisa","Listras","Bolinhas","Corações","Estrelas","Xadrez","Flores","Brilho"],
+"robos":["Zeca Parafuso","Lata Linda","Bipe","Robelina","Faísca","Chip Chique","Dona Engrenagem","Pilha Pop","Antenor","Clique"],
+"temas":[
+{"nome":"Baile de princesa","bg":["#ffd0e4","#b46ad8"],"m":"coroa","cores":[13,14,12,16,8],"pref":{"vestido":[1,3],"cabeca":[1,10],"joia":[1,2],"mao":[2,4],"cabelo":[2,3,7,10],"sapato":[2]}},
+{"nome":"Fundo do mar","bg":["#8fe6f0","#1d62b8"],"m":"bolha","cores":[7,8,9,12,6],"pref":{"vestido":[9],"cabelo":[2,3,10],"joia":[1],"cabeca":[1,10],"rosto":[5]}},
+{"nome":"Halloween fofinho","bg":["#ffab4a","#4a2a75"],"m":"lua","cores":[1,4,11,6],"pref":{"cabeca":[4,6],"costas":[3,4],"rosto":[4,6],"mao":[11,2],"sapato":[1],"vestido":[4,3]}},
+{"nome":"Viagem ao espaço","bg":["#4a3fa8","#150f3d"],"m":"planeta","cores":[0,2,9,11],"pref":{"vestido":[6],"cabeca":[9,11],"costas":[6],"cima":[7],"sapato":[3,7],"oculos":[4]}},
+{"nome":"Dia de praia","bg":["#9be6ff","#ffdf8f"],"m":"sol","cores":[5,8,7,4,13],"pref":{"vestido":[2],"cima":[2],"baixo":[2],"cabeca":[3],"oculos":[1,3],"sapato":[5],"mao":[6,9],"joia":[6]}},
+{"nome":"Neve e chocolate quente","bg":["#e6f6ff","#7ba9e0"],"m":"floco","cores":[0,8,10,3],"pref":{"vestido":[8],"cima":[1],"cabeca":[12],"joia":[3],"sapato":[7,1]}},
+{"nome":"Floresta das fadas","bg":["#c9f2b0","#2f8a5a"],"m":"folha","cores":[6,7,14,12],"pref":{"vestido":[4],"costas":[1],"cabeca":[10,8],"mao":[2,4],"rosto":[5],"sapato":[2,5]}},
+{"nome":"Navio pirata","bg":["#ffcf7a","#2e6c8e"],"m":"onda","cores":[3,1,15,0,16],"pref":{"cabeca":[5],"oculos":[6],"mao":[7],"sapato":[1],"cima":[4,5],"baixo":[6,0]}},
+{"nome":"Estrela do rock","bg":["#ff5b8a","#2b1747"],"m":"raio","cores":[1,3,2,11,13],"pref":{"cima":[4],"baixo":[6],"mao":[10,3],"cabelo":[9,4],"oculos":[1,4],"sapato":[1,3],"rosto":[2]}},
+{"nome":"Super-heróis","bg":["#ffe05c","#e5483b"],"m":"raio","cores":[3,9,5,6],"pref":{"vestido":[11],"costas":[4],"oculos":[5],"sapato":[1],"pose":[1,2]}},
+{"nome":"Festa junina","bg":["#ffc35a","#7a3fa0"],"m":"bandeira","cores":[3,4,5,9],"pref":{"vestido":[10,5],"cabeca":[13],"cabelo":[6,8],"cima":[3],"sapato":[1],"mao":[4,11]}},
+{"nome":"Tapete vermelho","bg":["#f8d28a","#a3132f"],"m":"estrela","cores":[16,2,1,3],"pref":{"vestido":[3,7],"joia":[1,4],"mao":[1],"sapato":[2],"oculos":[1],"cabeca":[14],"pose":[3,1]}},
+{"nome":"Explosão de arco-íris","bg":["#ffe3f1","#8fd3ff"],"m":"arco","cores":[17,5,13,7,11],"pref":{"cabeca":[8],"oculos":[3,4],"baixo":[5],"sapato":[3],"mao":[11,5],"rosto":[5],"costas":[1]}},
+{"nome":"Mundo dos doces","bg":["#ffd9ec","#ff8fb8"],"m":"doce","cores":[14,13,7,12,5],"pref":{"mao":[6,11],"baixo":[5,3],"vestido":[1,2],"cabeca":[7],"cabelo":[6,7],"cima":[5],"sapato":[2]}},
+{"nome":"Final do campeonato","bg":["#b5f0a5","#22804a"],"m":"bola","cores":[5,6,9,3],"pref":{"cima":[6],"baixo":[2],"sapato":[0],"mao":[9],"joia":[5],"cabeca":[2],"cabelo":[5]}},
+{"nome":"Bichinho chique","bg":["#ffe2b8","#e98a6b"],"m":"pata","cores":[15,18,14,1],"pref":{"cabeca":[6],"rosto":[6],"sapato":[6],"joia":[4,1],"mao":[1],"vestido":[7,2]}},
+{"nome":"Dia de chuva","bg":["#b9d6ea","#4b6f9c"],"m":"gota","cores":[5,9,8,3],"pref":{"mao":[5],"sapato":[4],"vestido":[8],"cima":[1],"cabeca":[12]}},
+{"nome":"Festa do pijama","bg":["#cdbcff","#4b4699"],"m":"lua","cores":[12,14,8,0],"pref":{"sapato":[6],"cima":[1,0],"baixo":[0],"mao":[8,6],"rosto":[3],"cabelo":[7,8]}},
+{"nome":"Cidade do futuro","bg":["#7ef0e6","#5a2fc2"],"m":"raio","cores":[2,7,13,11],"pref":{"cima":[7],"vestido":[6],"oculos":[5,1],"sapato":[3],"cabelo":[9,1],"cabeca":[11,9],"costas":[6]}},
+{"nome":"Piquenique na primavera","bg":["#d6f5ff","#8fd07a"],"m":"flor","cores":[14,5,6,8],"pref":{"vestido":[2,5],"cabeca":[10,3],"mao":[4,8],"joia":[6],"sapato":[5,2],"cabelo":[8,3]}}
+]}

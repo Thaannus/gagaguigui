@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#16231f">
+<title>Piano do João</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone.svg">
+<style>
+:root{--f:#16231f;--f2:#20332d;--f3:#2c463d;--t:#f4ecdc;--t2:#b9c6bd;--d:#f2b632;--e:#6db3ee;--ok:#7fd18b;--er:#ff7d66}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--f);color:var(--t);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--f3);border-radius:10px;min-height:46px;padding:10px 16px}
+button:active{filter:brightness(1.15)} :focus-visible{outline:3px solid var(--e);outline-offset:2px}
+.pri{background:var(--d);color:#1b1608;font-weight:700}
+.tela{max-width:640px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 90px}
+h1{font-size:30px;letter-spacing:-.02em;line-height:1.1;margin:8px 0 6px}h2{font-size:19px;margin:30px 0 8px}
+p{margin:0 0 12px}.sub{color:var(--t2)}
+.lista{display:flex;flex-direction:column;gap:2px;border-radius:12px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:0;background:var(--f2);padding:12px 14px;min-height:60px}
+.item div{flex:1;min-width:0}.item b{display:block}.item small{color:var(--t2);display:block}
+.item i{font-style:normal;color:var(--d);white-space:nowrap;font-size:14px}.item i.falta{color:var(--t2)}
+.topo{display:flex;align-items:center;gap:8px;margin-bottom:4px}.volta{background:none;padding:8px 10px 8px 0;color:var(--t2)}
+.ops{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.ops button{flex:1 1 auto}.ops button[aria-pressed=true]{background:var(--t);color:#16231f;font-weight:700}
+label{display:block;margin:18px 0 6px;font-weight:600}
+input[type=text],textarea,select{width:100%;background:var(--f2);border:1px solid #4b675c;border-radius:10px;padding:12px;font-size:16px}
+textarea{min-height:220px;font-family:ui-monospace,Menlo,monospace;font-size:14px;white-space:pre;overflow:auto}
+input[type=range]{width:100%;accent-color:var(--d);height:34px}
+.acao{display:flex;gap:10px;margin-top:22px}.acao button{flex:1;min-height:54px}
+ol{padding-left:22px;margin:0 0 12px}li{margin:6px 0}a{color:var(--d)}
+.aviso{background:#4a2a22;border-radius:10px;padding:12px 14px;margin:12px 0}
+.achou{background:var(--f2);border-radius:10px;padding:10px 14px;margin-top:10px}
+#jogo{position:fixed;inset:0;background:var(--f);display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none}
+#jogo header{display:flex;align-items:center;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left))}
+#jogo header button{min-height:42px;padding:6px 12px;font-size:15px}#jogo header span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t2);font-size:14px}
+#jogo header button[aria-pressed=true]{background:var(--d);color:#1b1608}
+#tela{flex:1;min-height:0;width:100%;display:block}
+#barra{height:5px;background:var(--f2)}#barra div{height:100%;width:0;background:var(--d)}
+#fim{position:absolute;inset:0;background:#0f1916ee;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;overflow:auto}#fim>div{max-width:420px;width:100%}
+#fim .est{font-size:44px;letter-spacing:6px;color:var(--d)}#fim .est s{text-decoration:none;color:#3f594f}
+.medidor{height:14px;border-radius:7px;background:var(--f2);overflow:hidden}.medidor div{height:100%;width:0;background:var(--ok)}
+#nota{font-size:64px;font-weight:800;text-align:center;min-height:90px;line-height:90px}
+</style></head><body>
+<div id="app" class="tela"></div>
+<div id="jogo" hidden>
+  <header><button id="bSair" aria-label="Sair">✕</button><button id="bVolta" aria-label="Voltar um trecho">⏮</button><button id="bAdiante" aria-label="Avançar um trecho">⏭</button><span id="jTit"></span><button id="bRep" aria-pressed="false">Repetir</button><button id="bOuve" aria-pressed="false">Ouvir</button></header>
+  <div id="barra"><div></div></div><canvas id="tela"></canvas><div id="fim" hidden></div>
+</div>
+<script src="musica.js"></script><script src="ouvido.js"></script><script src="app.js"></script>
+</body></html>

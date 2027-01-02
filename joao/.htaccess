@@ -1,0 +1,5 @@
+# Pasta particular: fora do menu do site e fora do Google.
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>

@@ -8,7 +8,8 @@ function guarda(k,v){try{localStorage.setItem(k,v);}catch(e){}}function pega(k){
 function agora(){return Date.now()/1000;}
 function pode(z){return!!vip&&(z===vip||z==='c');} // 'c' = de todo VIP
 function natural(k,i){var n=CAT[k].nat;return look[k][0]!==i&&n&&n[i]!==undefined?n[i]:look[k][1];}
-function comuns(q){return q.itens.map(function(_,i){return i;}).filter(function(i){return!(q.vip&&q.vip[i]);});}
+/* com grupos, só vale o que está em algum grupo (os outros cabelos ficaram guardados no desenho, sem aparecer) */
+function comuns(q){if(q.grupos)return[].concat.apply([],Object.keys(q.grupos).map(function(n){return q.grupos[n];}));return q.itens.map(function(_,i){return i;}).filter(function(i){return!(q.vip&&q.vip[i]);});}
 /* peças VIP: dependem do apelido (só o resumo dele fica aqui) */
 var vip='',vipK=3,VIPS={'710c3b9cf649959e53a7acff8c90701671c5059b0c0c9748a7db80393cd49f64':'a','2134f4069db221b4fe1ca06e6ddff348bebb480cbb309987b8a390f5c0491069':'a','6c627fc26db1aea21a724b0a032b4e064a6c58b1f28377050cb1b356c5c7fece':'a','316cf64b3a608175127a278baa20239014db8502a72c9bf94e0e6242fb272070':'b'};
 function veVip(n){var t=n.toLowerCase().replace(/[áàãâ]/g,'a').replace(/[éê]/g,'e').replace(/í/g,'i').replace(/[óô]/g,'o');
@@ -61,7 +62,7 @@ function posta(x){var f=new FormData();Object.keys(x).forEach(function(k){f.appe
 var look=null,S=null,sessao=0,troca=null,fila={},chave='',aba=3,pronto=false,votos={},fimL=0,iniL=0,lookMudou=false,vezAtual=-1,online=false;
 var PADRAO=[[1,0,0],[2,15,0],[0,0,0],[0,13,0],[0,13,0],[0,9,0],[0,0,0],[0,16,0],[0,1,0],[0,12,0],[0,13,0],[0,16,0],[0,0,0]];
 function valido(l){return Array.isArray(l)&&l.length===CAT.length&&l.every(function(x,k){return Array.isArray(x)&&x.length===3&&x.every(function(v,i){return Number.isInteger(v)&&v>=0&&v<[CAT[k].itens.length,D.cores.length,D.estampas.length][i];});});}
-try{look=JSON.parse(pega('desfile_look'));}catch(e){}if(!valido(look))look=PADRAO;
+try{look=JSON.parse(pega('desfile_look'));}catch(e){}if(!valido(look))look=PADRAO;if(comuns(CAT[1]).indexOf(look[1][0])<0){look=look.map(function(x){return x.slice();});look[1][0]=pega('desfile_base')==='b'?11:2;}
 $('apelido').value=pega('desfile_nome')||'';
 /* com quem começar: 'a' cabelo comprido, 'b' cabelo curtinho; é para esse visual que o Reiniciar volta */
 var base=pega('desfile_base')==='b'?'b':'a';

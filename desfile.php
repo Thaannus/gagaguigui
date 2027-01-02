@@ -26,7 +26,7 @@ function apelido($n){
 /* peças VIP: dependem do apelido (só o resumo dele fica aqui) */
 const VIPS = ['710c3b9cf649959e53a7acff8c90701671c5059b0c0c9748a7db80393cd49f64' => 'a', '2134f4069db221b4fe1ca06e6ddff348bebb480cbb309987b8a390f5c0491069' => 'a', '6c627fc26db1aea21a724b0a032b4e064a6c58b1f28377050cb1b356c5c7fece' => 'a', '316cf64b3a608175127a278baa20239014db8502a72c9bf94e0e6242fb272070' => 'b'];
 function vip($n){ return VIPS[hash('sha256', 'desfile:' . strtr(mb_strtolower(trim($n)), ['á'=>'a','à'=>'a','ã'=>'a','â'=>'a','é'=>'e','ê'=>'e','í'=>'i','ó'=>'o','ô'=>'o']))] ?? ''; }
-function comuns($c){ return array_values(array_diff(array_keys($c['itens']), array_keys($c['vip'] ?? []))); } // números das peças de todo mundo
+function comuns($c){ if (isset($c['grupos'])) return array_merge(...array_values($c['grupos'])); return array_values(array_diff(array_keys($c['itens']), array_keys($c['vip'] ?? []))); } // números das peças de todo mundo
 /* look = uma trinca [peça, cor, estampa] por categoria; volta null se vier torto. Peça VIP de quem não é VIP vira a primeira da lista */
 function look($v, $vip){
   global $D; if (!is_array($v) || count($v) !== count($D['cats'])) return null; $r = [];
